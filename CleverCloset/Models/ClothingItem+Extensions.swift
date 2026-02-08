@@ -132,6 +132,86 @@ extension ClothingItem {
         guard price > 0 else { return "未设置" }
         return String(format: "¥%.2f", price)
     }
+    
+    /// 用于显示的名称 (计算属性)
+    var name: String? {
+        var components: [String] = []
+        
+        if let brand = brand, !brand.isEmpty {
+            components.append(brand)
+        }
+        
+        if let color = colors.first {
+            // 尝试将颜色 ID 转为中文显示
+            if let colorEnum = ClothingColor.from(identifier: color) {
+                components.append(colorEnum.rawValue)
+            } else {
+                components.append(color)
+            }
+        }
+        
+        if let sub = subCategory, !sub.isEmpty {
+            components.append(sub)
+        } else if let cat = categoryEnum {
+            components.append(cat.rawValue)
+        }
+        
+        return components.isEmpty ? nil : components.joined(separator: " ")
+    }
+    
+    // MARK: - 产品价值信息计算 ✨
+    
+    /// 拥有天数（从购买日期到今天）
+    var daysOwned: Int {
+        guard let purchaseDate = purchaseDate else { return 0 }
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: purchaseDate, to: Date()).day ?? 0
+        return max(0, days)
+    }
+    
+    /// 平均每天成本（总价 / 拥有天数）
+    var costPerDay: Double {
+        guard price > 0, daysOwned > 0 else { return 0 }
+        return price / Double(daysOwned)
+    }
+    
+    
+    /// 拥有天数显示文本
+    var daysOwnedText: String {
+        guard daysOwned > 0 else { return "未设置购买日期" }
+        if daysOwned < 30 {
+            return "\(daysOwned)天"
+        } else if daysOwned < 365 {
+            let months = daysOwned / 30
+            return "\(months)个月"
+        } else {
+            let years = daysOwned / 365
+            let months = (daysOwned % 365) / 30
+            if months > 0 {
+                return "\(years)年\(months)个月"
+            } else {
+                return "\(years)年"
+            }
+        }
+    }
+    
+    /// 平均每天成本显示文本
+    var costPerDayText: String {
+        guard costPerDay > 0 else { return "¥0.00/天" }
+        return String(format: "¥%.2f/天", costPerDay)
+    }
+    
+    /// 每次穿着成本显示文本
+    var costPerWearText: String {
+        guard price > 0 else { return "未设置价格" }
+        if wearCount == 0 {
+            return "尚未穿着"
+        }
+        if let cpw = costPerWear {
+            return String(format: "¥%.2f/次", cpw)
+        }
+        return "¥0.00/次"
+    }
 }
 
 // MARK: - 查询辅助

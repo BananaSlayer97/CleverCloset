@@ -21,10 +21,26 @@ struct ClothesListView: View {
     @State private var selectedImageForAdd: NSImage?
     
     @State private var isTargeted = false // 拖拽状态
+    @State private var showSemanticSearch = false // AI 语义搜索
+    @State private var semanticQuery = ""
+    
+    // ✨ 视图模式
+    enum ViewMode: String, CaseIterable {
+        case list = "列表"
+        case grid = "网格"
+        
+        var icon: String {
+            switch self {
+            case .list: return "list.bullet"
+            case .grid: return "square.grid.2x2"
+            }
+        }
+    }
+    @State private var viewMode: ViewMode = .list
     
     var body: some View {
         Group {
-            FilteredList(filter: filter, selection: $selection, animation: animation)
+            FilteredList(filter: filter, selection: $selection, animation: animation, viewMode: $viewMode)
         }
         .navigationTitle("衣橱")
         .searchable(text: $filter.searchText, prompt: "搜索品牌、类别...")
@@ -35,6 +51,30 @@ struct ClothesListView: View {
                         Label("筛选", systemImage: filter.isFiltering ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                     }
                     .foregroundColor(filter.isFiltering ? AppColors.primary : .secondary)
+                    
+                    Button(action: { 
+                        HapticManager.shared.medium()
+                        showSemanticSearch = true 
+                    }) {
+                        Image(systemName: "sparkles")
+                            .symbolEffect(.bounce, value: showSemanticSearch)
+                            .rippleEffect() // Phase 13 Ripple
+                    }
+                    .foregroundColor(AppColors.primary)
+                    .ccTapEffect() // Phase 13 Tap Scale
+                    
+                    // ✨ 视图模式切换
+                    Button(action: {
+                        HapticManager.shared.light()
+                        withAnimation(AppAnimations.smooth) {
+                            viewMode = viewMode == .list ? .grid : .list
+                        }
+                    }) {
+                        Image(systemName: viewMode.icon)
+                            .symbolEffect(.bounce, value: viewMode)
+                    }
+                    .foregroundColor(.secondary)
+                    .ccTapEffect()
                     
                     // 添加菜单
                     Menu {
@@ -68,6 +108,11 @@ struct ClothesListView: View {
         }
         .sheet(isPresented: $showFilterSheet) {
             FilterSheetView(filter: filter)
+        }
+        .sheet(isPresented: $showSemanticSearch) {
+            SemanticSearchSheet(query: $semanticQuery) { result in
+                filter.applySemanticFilter(result)
+            }
         }
         // 拖拽支持
         .onDrop(of: [.image, .fileURL], isTargeted: $isTargeted) { providers in
@@ -123,13 +168,15 @@ struct FilteredList: View {
     @ObservedObject var filter: ClothingFilter
     @Binding var selection: ClothingItem?
     var animation: Namespace.ID
+    @Binding var viewMode: ClothesListView.ViewMode // ✨ 改为 @Binding
     
     @FetchRequest private var clothItems: FetchedResults<ClothingItem>
     
-    init(filter: ClothingFilter, selection: Binding<ClothingItem?>, animation: Namespace.ID) {
+    init(filter: ClothingFilter, selection: Binding<ClothingItem?>, animation: Namespace.ID, viewMode: Binding<ClothesListView.ViewMode>) {
         self.filter = filter
         self._selection = selection
         self.animation = animation
+        self._viewMode = viewMode
         
         _clothItems = FetchRequest<ClothingItem>(
             sortDescriptors: filter.sortDescriptors,
@@ -162,13 +209,48 @@ struct FilteredList: View {
                         )
                     }
                 } else {
-                    List(selection: $selection) {
-                        ForEach(clothItems) { item in
-                            NavigationLink(value: item) {
-                                EnhancedClothingRow(item: item, animation: animation)
+                    // ✨ 根据视图模式切换显示
+                    if viewMode == .list {
+                        // 列表视图
+                        List(selection: $selection) {
+                            // 按大类分组显示
+                            ForEach(groupedItems, id: \.category.identifier) { group in
+                                Section {
+                                    ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
+                                        NavigationLink(value: item) {
+                                            EnhancedClothingRow(item: item, animation: animation, index: index)
+                                        }
+                                    }
+                                } header: {
+                                    HStack {
+                                        Text(group.category.rawValue)
+                                            .font(AppFonts.headline(16))
+                                            .foregroundColor(.primary)
+                                        Spacer()
+                                        Text("\(group.items.count)件")
+                                            .font(AppFonts.caption(12))
+                                            .foregroundColor(.secondary)
+                                    }
+                                    .padding(.vertical, 4)
+                                }
                             }
                         }
-                        .onDelete(perform: deleteItems)
+                        .listStyle(.inset)
+                    } else {
+                        // ✨ 网格视图
+                        ScrollView {
+                            LazyVGrid(columns: [
+                                GridItem(.adaptive(minimum: 180, maximum: 220), spacing: 16)
+                            ], spacing: 16) {
+                                ForEach(Array(clothItems.enumerated()), id: \.element.id) { index, item in
+                                    NavigationLink(value: item) {
+                                        GridClothingCard(item: item, animation: animation)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(16)
+                        }
                     }
                 }
             }
@@ -178,6 +260,20 @@ struct FilteredList: View {
             withAnimation {
                 weatherCondition = weather.condition
             }
+        }
+    }
+    
+    // ✨ 按大类分组
+    private var groupedItems: [(category: ClothingCategory, items: [ClothingItem])] {
+        let grouped = Dictionary(grouping: clothItems) { item -> ClothingCategory in
+            return item.categoryEnum ?? .accessory
+        }
+        
+        // 按预定义顺序排序
+        let order: [ClothingCategory] = [.top, .bottom, .dress, .outer, .shoes, .accessory]
+        return order.compactMap { category in
+            guard let items = grouped[category], !items.isEmpty else { return nil }
+            return (category, Array(items))
         }
     }
     
@@ -222,6 +318,7 @@ struct FilteredList: View {
 struct EnhancedClothingRow: View {
     let item: ClothingItem
     var animation: Namespace.ID
+    var index: Int = 0
     
     @State private var isHovered = false
     
@@ -307,10 +404,9 @@ struct EnhancedClothingRow: View {
         .padding(.horizontal, 4)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(isHovered ? Color.primary.opacity(0.04) : Color.clear)
+                .fill(isHovered ? AppColors.primary.opacity(0.08) : Color.clear)
         )
-        .scaleEffect(isHovered ? 1.01 : 1.0)
-        .animation(AppAnimations.quick, value: isHovered)
+        .animation(.easeInOut(duration: 0.2), value: isHovered)
         .onHover { hovering in
             isHovered = hovering
         }
@@ -388,6 +484,7 @@ struct ClothingThumbnailView: View {
                     Image(nsImage: image)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
+                        .matchedGeometryEffect(id: "thumb-\(item.objectID)", in: animation)
                 } else {
                     Image(nsImage: image)
                         .resizable()
@@ -460,5 +557,75 @@ struct QuickFilterBar: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 12)
         }
+    }
+}
+
+// MARK: - Grid Clothing Card ✨
+
+struct GridClothingCard: View {
+    let item: ClothingItem
+    var animation: Namespace.ID
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // 图片
+            if let imagePath = item.imagePath,
+               let image = ImageManager.shared.loadImage(relativePath: imagePath) {
+                Image(nsImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(height: 200)
+                    .clipped()
+                    .cornerRadius(12)
+            } else {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color.gray.opacity(0.2))
+                        .frame(height: 200)
+                    Image(systemName: "tshirt.fill")
+                        .font(.system(size: 48))
+                        .foregroundColor(.gray.opacity(0.5))
+                }
+            }
+            
+            // 信息
+            VStack(alignment: .leading, spacing: 4) {
+                if let name = item.name {
+                    Text(name)
+                        .font(AppFonts.headline(14))
+                        .lineLimit(2)
+                } else {
+                    Text(item.categoryEnum?.rawValue ?? "未分类")
+                        .font(AppFonts.headline(14))
+                        .foregroundColor(.secondary)
+                }
+                
+                HStack {
+                    if item.price > 0 {
+                        Text(item.priceText)
+                            .font(AppFonts.caption(12))
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                    if item.wearCount > 0 {
+                        HStack(spacing: 2) {
+                            Image(systemName: "figure.walk")
+                                .font(.system(size: 10))
+                            Text("\(item.wearCount)")
+                                .font(AppFonts.caption(12))
+                        }
+                        .foregroundColor(.secondary)
+                    }
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.bottom, 8)
+        }
+        .background(.ultraThinMaterial)
+        .cornerRadius(16)
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.primary.opacity(0.1), lineWidth: 0.5)
+        )
     }
 }

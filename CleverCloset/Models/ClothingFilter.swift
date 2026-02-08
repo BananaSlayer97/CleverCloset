@@ -33,6 +33,7 @@ class ClothingFilter: ObservableObject {
         case highValue = "高价值"
         case popular = "常穿"
         case waterproof = "雨天优选"
+        case idle = "闲置衣物"  // ✨ 新增
         
         var id: String { rawValue }
         
@@ -43,6 +44,7 @@ class ClothingFilter: ObservableObject {
             case .highValue: return "crown.fill"
             case .popular: return "flame.fill"
             case .waterproof: return "cloud.rain.fill"
+            case .idle: return "clock.badge.exclamationmark"  // ✨ 新增
             }
         }
     }
@@ -60,6 +62,27 @@ class ClothingFilter: ObservableObject {
         activeQuickFilter = .all
     }
     
+    /// 应用从自然语言解析出的语义化筛选
+    func applySemanticFilter(_ result: SemanticFilterResult) {
+        withAnimation {
+            if !result.searchText.isEmpty {
+                searchText = result.searchText
+            }
+            if let cat = result.category {
+                selectedCategories = [cat.identifier]
+            }
+            if !result.seasons.isEmpty {
+                selectedSeasons = Set(result.seasons.map { $0.identifier })
+            }
+            if !result.colors.isEmpty {
+                selectedColors = Set(result.colors.map { $0.identifier })
+            }
+            // 注意：isIdle 这里我们可以通过 activeQuickFilter 扩展或者直接影响谓词
+            // 为了简单，我们如果 detect 到 isIdle，可以切换到一个特定的 QuickFilter (如果存在)
+            // 或者直接在这里支持 isIdle 状态。因为 ClothingFilter 之前没支持 isIdle，我们加一个属性。
+        }
+    }
+    
     // 生成 Core Data 查询谓词
     var predicate: NSPredicate? {
         var predicates: [NSPredicate] = []
@@ -74,8 +97,13 @@ class ClothingFilter: ObservableObject {
         case .popular:
             predicates.append(NSPredicate(format: "wearCount >= 5"))
         case .waterproof:
-            // 简单匹配：材质包含防水或类别是外套
-            predicates.append(NSPredicate(format: "materials CONTAINS[cd] '防水' OR materials CONTAINS[cd] 'waterproof' OR category == '外套' OR category == 'Outerwear'"))
+            // 匹配防水材质或外套类别（使用参数化查询）
+            let waterproofPredicate = NSPredicate(format: "materialsData CONTAINS[cd] %@ OR materialsData CONTAINS[cd] %@ OR category == %@", "防水", "waterproof", "outer")
+            predicates.append(waterproofPredicate)
+        case .idle:
+            // ✨ 闲置衣物：90天未穿或从未穿过
+            let ninetyDaysAgo = Calendar.current.date(byAdding: .day, value: -90, to: Date()) ?? Date()
+            predicates.append(NSPredicate(format: "lastWornAt < %@ OR lastWornAt == nil", ninetyDaysAgo as NSDate))
         case .all:
             break
         }
@@ -92,12 +120,12 @@ class ClothingFilter: ObservableObject {
         }
         
         if !selectedSeasons.isEmpty {
-            let seasonPredicates = selectedSeasons.map { NSPredicate(format: "season CONTAINS %@", $0) }
+            let seasonPredicates = selectedSeasons.map { NSPredicate(format: "seasonData CONTAINS %@", $0) }
             predicates.append(NSCompoundPredicate(orPredicateWithSubpredicates: seasonPredicates))
         }
         
         if !selectedColors.isEmpty {
-            let colorPredicates = selectedColors.map { NSPredicate(format: "colors CONTAINS %@", $0) }
+            let colorPredicates = selectedColors.map { NSPredicate(format: "colorsData CONTAINS %@", $0) }
             predicates.append(NSCompoundPredicate(orPredicateWithSubpredicates: colorPredicates))
         }
         

@@ -14,6 +14,8 @@ struct ClothDetailView: View {
     var animation: Namespace.ID
     
     @State private var showImageViewer = false
+    @State private var atmosphereColor: Color = .clear
+    @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
         ScrollView {
@@ -41,12 +43,22 @@ struct ClothDetailView: View {
             }
             .padding(24)
         }
-        .background(AppColors.surfaceBackground)
-        .navigationTitle(item.categoryEnum?.rawValue ?? "衣服详情")
+        .background {
+            VisualColorService.shared.getAtmosphereTint(for: atmosphereColor, isDark: colorScheme == .dark)
+                .ignoresSafeArea()
+        }
+        .background(AppColors.surfaceBackground.opacity(0.8))
         .sheet(isPresented: $showImageViewer) {
             if let imagePath = item.imagePath,
                let image = ImageManager.shared.loadImage(relativePath: imagePath) {
                 ImageViewer(image: image, isPresented: $showImageViewer)
+            }
+        }
+        .task(id: item.imagePath) {
+            if let path = item.imagePath {
+                atmosphereColor = await VisualColorService.shared.extractDominantColor(from: path)
+            } else {
+                atmosphereColor = .clear
             }
         }
     }
@@ -63,9 +75,7 @@ struct ClothDetailView: View {
                         .aspectRatio(contentMode: .fit)
                         .aspectRatio(contentMode: .fit)
                         .frame(maxWidth: .infinity, maxHeight: 400)
-                        .background(.ultraThinMaterial)
-                        .cornerRadius(24)
-                        .shadow(color: .black.opacity(0.2), radius: 24, x: 0, y: 12)
+                        .liquidGlassBackground(radius: 24)
                         .onTapGesture {
                             showImageViewer = true
                         }
@@ -98,7 +108,7 @@ struct ClothDetailView: View {
                     .buttonStyle(.plain)
                     .padding(16)
                 }
-                .hoverEffect()
+                .floatingEffect()
             } else {
                 VStack(spacing: 16) {
                     ZStack {
@@ -118,10 +128,7 @@ struct ClothDetailView: View {
                 }
                 .frame(height: 280)
                 .frame(maxWidth: .infinity)
-                .background(
-                    RoundedRectangle(cornerRadius: 24)
-                        .fill(.ultraThinMaterial)
-                )
+                .liquidGlassBackground(radius: 24)
             }
         }
     }
@@ -355,7 +362,7 @@ struct ClothDetailView: View {
                         .cornerRadius(10)
                     }
                     .buttonStyle(.plain)
-                    .hoverEffect()
+                    .floatingEffect()
                 }
                 
                 Divider()
@@ -379,6 +386,24 @@ struct ClothDetailView: View {
                             "单次成本",
                             value: String(format: "¥%.2f", cpw),
                             valueColor: item.isGoodValue ? AppColors.success : .secondary
+                        )
+                    }
+                    
+                    // ✨ 拥有天数
+                    if item.daysOwned > 0 {
+                        InfoRow(
+                            "拥有时长",
+                            value: item.daysOwnedText,
+                            valueColor: .secondary
+                        )
+                    }
+                    
+                    // ✨ 每天成本
+                    if item.costPerDay > 0 {
+                        InfoRow(
+                            "每天成本",
+                            value: item.costPerDayText,
+                            valueColor: item.costPerDay < 1.0 ? AppColors.success : .secondary
                         )
                     }
                     
@@ -572,11 +597,13 @@ struct ClothDetailView: View {
         Binding(
             get: { item.price > 0 ? String(format: "%.2f", item.price) : "" },
             set: { newValue in
-                if let value = Double(newValue), value > 0 {
-                    item.price = value
-                } else {
+                // 允许空字符串和部分输入（如 "1." 或 "12."）
+                if newValue.isEmpty {
                     item.price = 0
+                } else if let value = Double(newValue) {
+                    item.price = max(0, value)
                 }
+                // 如果无法转换（如 "1." 或 "12."），不做任何操作，保持输入状态
             }
         )
     }

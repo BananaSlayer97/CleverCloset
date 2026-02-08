@@ -13,32 +13,47 @@ struct LaunchView: View {
     @State private var textOpacity: Double = 0
     @State private var blurRadius: CGFloat = 10
     
+    // Phase 13: 叙事动效状态
+    @State private var currentSymbol = "tshirt.fill"
+    @State private var meshPoints: [SIMD2<Float>] = [
+        [0.0, 0.0], [0.5, 0.0], [1.0, 0.0],
+        [0.0, 0.5], [0.5, 0.5], [1.0, 0.5],
+        [0.0, 1.0], [0.5, 1.0], [1.0, 1.0]
+    ]
+    
     var body: some View {
         ZStack {
-            // 背景渐变
-            AppColors.gradientPrimary
-                .ignoresSafeArea()
+            // 动态流体背景 (Phase 13)
+            MeshGradient(width: 3, height: 3, points: meshPoints, colors: [
+                AppColors.primary.opacity(0.8), AppColors.secondary.opacity(0.6), AppColors.primary,
+                AppColors.secondary, AppColors.primary.opacity(0.5), AppColors.secondary.opacity(0.7),
+                AppColors.primary.opacity(0.9), AppColors.primary, AppColors.secondary
+            ])
+            .ignoresSafeArea()
+            .hueRotation(.degrees(iconOpacity * 30)) // 随出现变色
             
             VStack(spacing: 24) {
                 Spacer()
                 
-                // Logo 区域
+                // Logo 叙事区域 (Phase 13)
                 ZStack {
                     Circle()
                         .fill(.ultraThinMaterial)
                         .frame(width: 140, height: 140)
                         .blur(radius: blurRadius)
                     
-                    Image(systemName: "tshirt.fill")
+                    Image(systemName: currentSymbol)
                         .font(.system(size: 60))
                         .foregroundColor(.white)
+                        .contentTransition(.symbolEffect(.replace)) // SF Symbols 17+ 连贯切换
                 }
                 .scaleEffect(iconScale)
                 .opacity(iconOpacity)
+                .shadow(color: .white.opacity(0.3), radius: 20, x: 0, y: 10)
                 
                 VStack(spacing: 8) {
                     Text("CleverCloset")
-                        .font(AppFonts.title(36))
+                        .font(AppFonts.title(36).weight(.bold))
                         .foregroundColor(.white)
                         .tracking(2)
                     
@@ -52,26 +67,52 @@ struct LaunchView: View {
                 
                 Spacer()
                 
-                // 底部标语
-                Text("Manage your style, redefine your closet.")
-                    .font(AppFonts.caption(12))
-                    .foregroundColor(.white.opacity(0.5))
-                    .padding(.bottom, 20)
+                // 进度条微动效
+                Capsule()
+                    .fill(.white.opacity(0.2))
+                    .frame(width: 100, height: 4)
+                    .overlay(alignment: .leading) {
+                        Capsule()
+                            .fill(.white)
+                            .frame(width: iconOpacity * 100, height: 4)
+                    }
+                    .padding(.bottom, 40)
                     .opacity(textOpacity)
             }
         }
         .onAppear {
-            DispatchQueue.main.async {
-                withAnimation(.easeOut(duration: 1.0)) {
-                    iconScale = 1.0
-                    iconOpacity = 1.0
-                    blurRadius = 0
-                }
-                
-                withAnimation(.easeOut(duration: 1.0).delay(0.5)) {
-                    textOpacity = 1.0
+            startAnimations()
+        }
+    }
+    
+    private func startAnimations() {
+        // 1. 基础出场
+        withAnimation(.spring(response: 1.2, dampingFraction: 0.8)) {
+            iconScale = 1.0
+            iconOpacity = 1.0
+            blurRadius = 0
+        }
+        
+        // 2. 文字入场
+        withAnimation(.easeOut(duration: 1.0).delay(0.5)) {
+            textOpacity = 1.0
+        }
+        
+        // 3. 符号叙事切换 (Phase 13)
+        let symbols = ["sparkles", "heart.fill", "tshirt.fill"]
+        for (index, symbol) in symbols.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index + 1) * 0.8) {
+                withAnimation(.spring()) {
+                    currentSymbol = symbol
                 }
             }
+        }
+        
+        // 4. 背景流体动画
+        withAnimation(.easeInOut(duration: 4.0).repeatForever(autoreverses: true)) {
+            meshPoints[4] = [0.2, 0.4]
+            meshPoints[1] = [0.4, 0.1]
+            meshPoints[7] = [0.6, 0.9]
         }
     }
 }

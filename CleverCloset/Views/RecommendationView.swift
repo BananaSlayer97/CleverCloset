@@ -77,7 +77,7 @@ struct RecommendationView: View {
                     .cornerRadius(12)
                 }
                 .buttonStyle(.plain)
-                .hoverEffect()
+                .magneticHover()
                 .padding(.top, 8)
             }
             .padding(24)
@@ -241,13 +241,10 @@ struct RecommendationCard: View {
                 .cornerRadius(10)
             }
             .buttonStyle(.plain)
-            .hoverEffect()
         }
         .padding(20)
-        .background(isHovered ? Color.primary.opacity(0.03) : .clear)
-        .background(.ultraThinMaterial)
-        .cornerRadius(20)
-        .shadow(color: .black.opacity(isHovered ? 0.1 : 0.05), radius: isHovered ? 15 : 8, x: 0, y: isHovered ? 8 : 4)
+        .liquidGlassBackground(radius: 20, opacity: isHovered ? 1.0 : 0.85)
+        .floatingEffect()
         .scaleEffect(isHovered ? 1.01 : 1.0)
         .opacity(appeared ? 1.0 : 0)
         .offset(y: appeared ? 0 : 20)

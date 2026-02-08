@@ -33,6 +33,9 @@ struct SettingsView: View {
             // AI 服务
             aiSection
             
+            // 外观与视觉 (Phase 9)
+            visualSection
+            
             // 数据管理
             dataManagementSection
             
@@ -249,6 +252,73 @@ struct SettingsView: View {
         .padding(.vertical, 8)
     }
     
+    // MARK: - 外观与视觉 (Phase 9)
+    
+    private var visualSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 16) {
+                // 动态背景开关
+                Toggle("动态网格背景", isOn: Binding(
+                    get: { ThemeManager.shared.enableMeshGradient },
+                    set: { ThemeManager.shared.enableMeshGradient = $0 }
+                ))
+                .toggleStyle(.switch)
+                
+                Divider()
+                
+                // 玻璃不透明度
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("玻璃透明度")
+                        Spacer()
+                        Text("\(Int(ThemeManager.shared.glassOpacity * 100))%")
+                            .font(AppFonts.mono(12))
+                            .foregroundColor(.secondary)
+                    }
+                    Slider(value: Binding(
+                        get: { ThemeManager.shared.glassOpacity },
+                        set: { ThemeManager.shared.glassOpacity = $0 }
+                    ), in: 0.1...1.0)
+                }
+                
+                // 模糊/阴影强度
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("视觉保真度 (模糊与阴影)")
+                        Spacer()
+                        Text(String(format: "%.1fx", ThemeManager.shared.glassBlurIntensity))
+                            .font(AppFonts.mono(12))
+                            .foregroundColor(.secondary)
+                    }
+                    Slider(value: Binding(
+                        get: { ThemeManager.shared.glassBlurIntensity },
+                        set: { ThemeManager.shared.glassBlurIntensity = $0 }
+                    ), in: 0.5...2.0)
+                }
+                
+                // 颗粒感级别
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("玻璃颗粒感 (Texture)")
+                        Spacer()
+                        Text(String(format: "%.3f", ThemeManager.shared.glassNoiseIntensity))
+                            .font(AppFonts.mono(12))
+                            .foregroundColor(.secondary)
+                    }
+                    Slider(value: Binding(
+                        get: { ThemeManager.shared.glassNoiseIntensity },
+                        set: { ThemeManager.shared.glassNoiseIntensity = $0 }
+                    ), in: 0.0...0.1)
+                }
+            }
+            .padding(.vertical, 8)
+        } header: {
+            SectionHeader("外观与视觉", icon: "paintbrush.pointed.fill")
+        } footer: {
+            Text("调整 Liquid Glass 2.0 的渲染细节。降低保真度可显著减少 GPU 占用并延长电池寿命。")
+        }
+    }
+    
     // MARK: - 数据管理
     
     private var dataManagementSection: some View {
@@ -391,7 +461,7 @@ private struct EditableAIConfig {
 
 // MARK: - 备份文档类型
 
-struct BackupDocument: FileDocument {
+struct BackupDocument: FileDocument, @unchecked Sendable {
     static var readableContentTypes: [UTType] { [.zip] }
     
     var fileWrapper: FileWrapper

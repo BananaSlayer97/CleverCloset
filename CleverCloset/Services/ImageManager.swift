@@ -48,7 +48,7 @@ actor ImageManager {
     }
     
     /// 创建图片目录（如果不存在）
-    private func createImageDirectoryIfNeeded() {
+    nonisolated private func createImageDirectoryIfNeeded() {
         let fileManager = FileManager.default
         if !fileManager.fileExists(atPath: imageDirectory.path) {
             do {
@@ -57,7 +57,9 @@ actor ImageManager {
                 print("图片目录已创建: \(imageDirectory.path)")
                 #endif
             } catch {
-                ErrorHandler.shared.handle(error, context: "创建图片目录")
+                Task {
+                    await ErrorHandler.shared.handle(error, context: "创建图片目录")
+                }
             }
         }
     }
@@ -94,7 +96,7 @@ actor ImageManager {
             #endif
             return fileName
         } catch {
-            ErrorHandler.shared.handle(AppError.imageSaveFailed(error), context: "保存图片")
+            await ErrorHandler.shared.handle(AppError.imageSaveFailed(error), context: "保存图片")
             return nil
         }
     }
@@ -185,7 +187,7 @@ actor ImageManager {
             print("图片已删除: \(url.path)")
             #endif
         } catch {
-            ErrorHandler.shared.handle(AppError.imageDeleteFailed(error), context: "删除图片")
+            await ErrorHandler.shared.handle(AppError.imageDeleteFailed(error), context: "删除图片")
         }
     }
     

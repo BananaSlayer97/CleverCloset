@@ -56,6 +56,18 @@ struct OutfitRecommendation: Identifiable {
     let score: Double
 }
 
+struct PredictiveTip: Identifiable {
+    let id = UUID()
+    let title: String
+    let subtitle: String
+    let icon: String
+    let severity: TipSeverity
+    
+    enum TipSeverity {
+        case info, warning, ritual
+    }
+}
+
 // MARK: - 推荐服务
 
 class OutfitRecommendationService {
@@ -105,6 +117,22 @@ class OutfitRecommendationService {
             condition: condition,
             humidity: Double.random(in: 40...80)
         )
+    }
+    
+    /// 模拟 3 日天气预报
+    func getThreeDayForecast() -> [WeatherInfo] {
+        var forecasts: [WeatherInfo] = []
+        for i in 1...3 {
+            let weather = simulateWeather()
+            // 简单模拟趋势：每过一天温度可能变化
+            let baseTemp = weather.temperature
+            forecasts.append(WeatherInfo(
+                temperature: baseTemp + Double(i) * 1.5,
+                condition: weather.condition,
+                humidity: weather.humidity
+            ))
+        }
+        return forecasts
     }
     
     // MARK: - 生成推荐
@@ -178,6 +206,57 @@ class OutfitRecommendationService {
         }
         
         return recommendations.sorted { $0.score > $1.score }
+    }
+    
+    /// 生成智慧管家预测建议
+    func generatePredictiveTips(items: [ClothingItem], forecast: [WeatherInfo]) -> [PredictiveTip] {
+        var tips: [PredictiveTip] = []
+        
+        guard let tomorrow = forecast.first else { return [] }
+        
+        // 1. 降温预警
+        let currentWeather = simulateWeather() // 简化逻辑
+        if tomorrow.temperature < currentWeather.temperature - 5 {
+            tips.append(PredictiveTip(
+                title: "气温骤降预警",
+                subtitle: "明天将降温 \(Int(currentWeather.temperature - tomorrow.temperature))°C，建议翻出厚外套或围巾。",
+                icon: "thermometer.snowflake",
+                severity: .warning
+            ))
+        }
+        
+        // 2. 雨天提醒
+        if forecast.contains(where: { $0.condition == .rainy }) {
+            tips.append(PredictiveTip(
+                title: "连阴雨预警",
+                subtitle: "未来 3 天有雨，建议准备好防水鞋靴或深色外衣。",
+                icon: "cloud.heavyrain.fill",
+                severity: .warning
+            ))
+        }
+        
+        // 3. 闲置激活 (智慧管家式提醒)
+        let idleCount = items.filter { $0.isIdle }.count
+        if idleCount > 5 {
+            tips.append(PredictiveTip(
+                title: "唤醒衣橱计划",
+                subtitle: "你有 \(idleCount) 件心头好已许久未见阳光，试着在下一个晴天穿上它们吧。",
+                icon: "sparkles",
+                severity: .info
+            ))
+        }
+        
+        // 4. 季节切换仪式感
+        if tomorrow.temperature > 25 && currentWeather.temperature <= 25 {
+            tips.append(PredictiveTip(
+                title: "初夏穿搭启程",
+                subtitle: "温度回升，是时候检查你的夏装库存并进行搭配实验了。",
+                icon: "leaf.fill",
+                severity: .ritual
+            ))
+        }
+        
+        return tips
     }
     
     // MARK: - 核心评估逻辑

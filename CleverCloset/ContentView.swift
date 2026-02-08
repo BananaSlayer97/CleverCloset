@@ -1,4 +1,4 @@
-    //
+//
 //  ContentView.swift
 //  CleverCloset
 //
@@ -34,88 +34,99 @@ struct ContentView: View {
     @State private var selectedSidebar: SidebarItem? = .closet
     @State private var selectedItem: ClothingItem?
     
-    @StateObject private var clipboardMonitor = ClipboardMonitor.shared
-    @State private var showBatchImportSheet = false
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+    @State private var isInspectorPresented: Bool = false
     
     var body: some View {
-        NavigationSplitView {
-            // ... (侧边栏保持不变)
-            List(SidebarItem.allCases, selection: $selectedSidebar) { item in
-                NavigationLink(value: item) {
-                    Label(item.rawValue, systemImage: item.icon)
+        ZStack {
+            // 全局 Atmosphere 氛围层 (Phase 13)
+            MeshGradientView(primaryColor: atmosphereColor)
+                .opacity(0.35)
+                .blur(radius: 40)
+                .ignoresSafeArea()
+                .animation(.easeInOut(duration: 1.5), value: selectedSidebar)
+            
+            NavigationSplitView(columnVisibility: $columnVisibility) {
+                // 侧边栏 (Phase 12 Custom)
+                SidebarView(selection: $selectedSidebar)
+                    .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 260)
+            } content: {
+                // 主要内容列表区域
+                Group {
+                    switch selectedSidebar {
+                    case .dashboard:
+                        DashboardView()
+                    case .closet:
+                        ClothesListView(selection: $selectedItem, animation: animation)
+                    case .recommendation:
+                        RecommendationView()
+                    case .timeline:
+                        OutfitTimelineView()
+                    case .settings:
+                        SettingsView()
+                    case .none:
+                        Text("选择一个分类")
+                    }
                 }
-            }
-            .navigationTitle("CleverCloset")
-            .listStyle(.sidebar)
-        } content: {
-            // 内容区域
-            switch selectedSidebar {
-            case .dashboard:
-                DashboardView()
-            case .closet:
-                ClothesListView(selection: $selectedItem, animation: animation)
-            case .recommendation:
-                RecommendationView()
-            case .timeline:
-                OutfitTimelineView()
-            case .settings:
-                SettingsView()
-            case .none:
-                Text("选择一个分类")
-            }
-        } detail: {
-            // 详情区域
-            switch selectedSidebar {
-            case .dashboard, .recommendation, .settings:
-                EmptyView()
-            case .closet:
-                if let item = selectedItem {
-                    ClothDetailView(item: item, animation: animation)
-                        .id(item.id) // 强制重置视图以触发动画
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        if selectedSidebar == .closet {
+                            Button {
+                                withAnimation(.spring()) {
+                                    isInspectorPresented.toggle()
+                                }
+                            } label: {
+                                Label("检查器", systemImage: "sidebar.right")
+                            }
+                        }
+                    }
+                }
+            } detail: {
+                // 详情区域 (Inspector) - 仅在衣橱模块显示
+                if selectedSidebar == .closet {
+                    ZStack {
+                        if let item = selectedItem {
+                            ClothDetailView(item: item, animation: animation)
+                                .id(item.id)
+                        } else {
+                            ContentUnavailableView(
+                                "预览中心",
+                                systemImage: "sidebar.right",
+                                description: Text("在列表中选择衣物以在此处查看详情")
+                            )
+                        }
+                    }
+                    .frame(minWidth: 300)
+                    .background(VisualEffectView(material: .sidebar, blendingMode: .withinWindow))
                 } else {
-                    ContentUnavailableView(
-                        "选择一件衣服",
-                        systemImage: "tshirt",
-                        description: Text("从列表中选择一件衣服查看详情")
-                    )
+                    // 其他模块不显示 detail 区域
+                    EmptyView()
                 }
-            case .timeline:
-                // ... (保持不变)
-                ContentUnavailableView(
-                    "穿搭记录",
-                    systemImage: "calendar",
-                    description: Text("点击左侧记录查看详情")
-                )
-            case .none:
+            }
+            .accentColor(AppColors.primary)
+            .inspector(isPresented: $isInspectorPresented) {
+                // 占位
                 EmptyView()
             }
-        }
-        .overlay(alignment: .top) {
-            if let message = ThemeManager.shared.toastMessage {
-                ToastView(message: message, type: ThemeManager.shared.toastType)
-                    .padding(.top, 20)
-                    .zIndex(100)
+            .overlay(alignment: .top) {
+                if let message = ThemeManager.shared.toastMessage {
+                    ToastView(message: message, type: ThemeManager.shared.toastType)
+                        .padding(.top, 20)
+                        .zIndex(100)
+                }
             }
-        }
-        .preferredColorScheme(ThemeManager.shared.colorScheme)
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            ClipboardMonitor.shared.checkClipboard()
-        }
-        .sheet(isPresented: $showBatchImportSheet) {
-            BatchImportView()
-        }
-        .alert("检测到新图片", isPresented: $clipboardMonitor.showImportPrompt) {
-            Button("导入") {
-                clipboardMonitor.importCurrent()
-                showBatchImportSheet = true
-            }
-            Button("忽略", role: .cancel) {
-                clipboardMonitor.ignoreCurrent()
-            }
-        } message: {
-            if let image = clipboardMonitor.detectedImage {
-                Text("剪贴板中有一张图片，是否添加到批量导入队列？")
-            }
+            .preferredColorScheme(ThemeManager.shared.colorScheme)
+        } // 这里的 } 闭合了顶层的 ZStack
+    }
+    
+    private var atmosphereColor: Color {
+        guard let sidebar = selectedSidebar else { return AppColors.primary }
+        switch sidebar {
+        case .dashboard: return AppColors.primary
+        case .closet: return AppColors.secondary
+        case .recommendation: return .purple
+        case .timeline: return .orange
+        case .settings: return .gray
         }
     }
 }

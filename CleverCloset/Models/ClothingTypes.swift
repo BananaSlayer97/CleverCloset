@@ -11,6 +11,7 @@ import Foundation
 enum ClothingCategory: String, CaseIterable, Codable {
     case top = "上衣"
     case bottom = "裤子"
+    case dress = "裙装"  // ✨ 新增
     case outer = "外套"
     case shoes = "鞋子"
     case accessory = "配饰"
@@ -19,6 +20,7 @@ enum ClothingCategory: String, CaseIterable, Codable {
         switch self {
         case .top: return "top"
         case .bottom: return "bottom"
+        case .dress: return "dress"  // ✨ 新增
         case .outer: return "outer"
         case .shoes: return "shoes"
         case .accessory: return "accessory"
@@ -37,21 +39,34 @@ enum ClothingSubCategory: String, CaseIterable, Codable {
     case shirt = "衬衫"
     case sweater = "毛衣"
     case hoodie = "卫衣"
+    case vest = "背心"  // ✨ 新增
+    case tank = "吊带"  // ✨ 新增
     
     // 裤子
     case jeans = "牛仔裤"
     case trousers = "休闲裤"
     case shorts = "短裤"
+    case slacks = "西裤"  // ✨ 新增
+    case leggings = "打底裤"  // ✨ 新增
+    
+    // 裙装 ✨ 新增分类
+    case dress = "连衣裙"
+    case skirt = "半身裙"
+    case pleatedSkirt = "百褶裙"
+    case aLineSkirt = "A字裙"
     
     // 外套
     case jacket = "夹克"
     case coat = "大衣"
     case downJacket = "羽绒服"
+    case trenchCoat = "风衣"  // ✨ 新增
     
     // 鞋子
     case sneakers = "运动鞋"
     case boots = "靴子"
     case sandals = "凉鞋"
+    case heels = "高跟鞋"  // ✨ 新增
+    case loafers = "乐福鞋"  // ✨ 新增
     
     var identifier: String {
         return rawValue

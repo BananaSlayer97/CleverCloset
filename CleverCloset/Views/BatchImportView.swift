@@ -14,7 +14,7 @@ struct BatchImportView: View {
     @StateObject private var service = BatchAddingService.shared
     
     @State private var isTargeted = false
-    @State private var selectedItemID: UUID?
+    @State private var selectedItemID: IdentifiableUUID? // ✨ 使用包装类型
     
     var body: some View {
         VStack(spacing: 0) {
@@ -73,7 +73,7 @@ struct BatchImportView: View {
                                 BatchItemCard(item: item)
                                     .onTapGesture {
                                         if item.status == .success {
-                                            selectedItemID = item.id
+                                            selectedItemID = IdentifiableUUID(uuid: item.id)
                                         }
                                     }
                                     .contextMenu {
@@ -89,8 +89,8 @@ struct BatchImportView: View {
                         }
                         .padding()
                     }
-                    .sheet(item: $selectedItemID) { id in
-                        EditBatchItemView(itemID: id)
+                    .sheet(item: $selectedItemID) { item in
+                        EditBatchItemView(itemID: item.uuid)
                     }
                 }
             }
@@ -296,6 +296,9 @@ extension NSItemProvider {
     }
 }
 
-extension UUID: Identifiable {
-    public var id: UUID { self }
+// ✨ 为 UUID 提供 Identifiable 包装，避免直接扩展 UUID 触发 Swift 6 警告
+struct IdentifiableUUID: Identifiable {
+    let uuid: UUID
+    var id: UUID { uuid }
 }
+

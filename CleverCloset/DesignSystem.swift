@@ -6,18 +6,26 @@
 //
 
 import SwiftUI
+import Combine
 
 // MARK: - 主题管理器
 
-@Observable
-class ThemeManager {
+class ThemeManager: ObservableObject {
     static let shared = ThemeManager()
     
-    var colorScheme: ColorScheme? = nil // nil = 跟随系统
+    @Published var colorScheme: ColorScheme? = nil // nil = 跟随系统
+    
+    // 视觉保真度控制 (Phase 9)
+    @AppStorage("glassOpacity") var glassOpacity: Double = 0.8
+    @AppStorage("glassBlurIntensity") var glassBlurIntensity: Double = 1.0
+    @AppStorage("glassNoiseIntensity") var glassNoiseIntensity: Double = 0.02
+    @AppStorage("enableMeshGradient") var enableMeshGradient: Bool = true
     
     // 全局通知状态
-    var toastMessage: String? = nil
-    var toastType: ToastType = .info
+    @Published var toastMessage: String? = nil
+    @Published var toastType: ToastType = .info
+    
+    private init() {}
     
     func showToast(_ message: String, type: ToastType = .info) {
         toastMessage = message
@@ -42,6 +50,24 @@ class ThemeManager {
             colorScheme = nil
         }
     }
+}
+
+// MARK: - 触觉反馈管理器 (macOS 适配)
+
+class HapticManager {
+    static let shared = HapticManager()
+    
+    func play(_ pattern: NSHapticFeedbackManager.FeedbackPattern) {
+        NSHapticFeedbackManager.defaultPerformer.perform(pattern, performanceTime: .now)
+    }
+    
+    // 快捷分级反馈
+    func light() { play(.generic) }
+    func medium() { play(.alignment) }
+    func heavy() { play(.levelChange) }
+    func selection() { play(.generic) }
+    func success() { play(.generic) } // macOS feedback is limited, using generic as baseline
+    func error() { play(.alignment) }
 }
 
 // MARK: - 调色板 (支持深/浅色)
@@ -137,6 +163,10 @@ enum AppAnimations {
     static let smooth = Animation.easeInOut(duration: 0.3)
     static let bouncy = Animation.spring(response: 0.5, dampingFraction: 0.6)
     static let slow = Animation.easeInOut(duration: 0.5)
+    
+    // 极致质感曲线 (Phase 12)
+    static let elastic = Animation.interpolatingSpring(stiffness: 120, damping: 10)
+    static let liquid = Animation.spring(response: 0.6, dampingFraction: 0.8)
 }
 
 // MARK: - 卡片样式
@@ -153,13 +183,116 @@ struct GlassCard<Content: View>: View {
     var body: some View {
         content
             .padding(padding)
-            .background(.ultraThinMaterial)
+            .liquidGlassBackground()
             .cornerRadius(16)
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
-            )
             .shadow(color: .black.opacity(0.08), radius: 8, x: 0, y: 4)
+    }
+}
+
+// MARK: - Liquid Glass 2.0 核心效果
+
+struct LiquidGlassModifier: ViewModifier {
+    var radius: CGFloat
+    var opacity: Double? = nil
+    var borderColor: Color = .white.opacity(0.2)
+    var atmosphereTint: Color = .clear
+    
+    @State private var isHovered = false
+    @State private var mouseLocation: CGPoint = .zero
+    @Environment(\.colorScheme) var colorScheme
+    private var theme: ThemeManager { ThemeManager.shared }
+    
+    func body(content: Content) -> some View {
+        content
+            .background {
+                ZStack {
+                    // 1. 基底模糊 (支持氛围渲染)
+                    atmosphereTint
+                    
+                    VisualEffectView(material: .hudWindow, blendingMode: .withinWindow)
+                        .opacity(opacity ?? theme.glassOpacity)
+                    
+                    // 2. 噪点颗粒感 (纹理)
+                    Image(systemName: "circle.fill")
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .opacity(theme.glassNoiseIntensity)
+                        .blendMode(.overlay)
+                        
+                    // 动态内发光 (Phase 12/13 升级)
+                    if isHovered {
+                        GeometryReader { geo in
+                            Circle()
+                                .fill(RadialGradient(
+                                    colors: [
+                                        (colorScheme == .dark ? Color.white : Color.blue).opacity(isHovered ? 0.18 : 0.05),
+                                        .clear
+                                    ],
+                                    center: .center,
+                                    startRadius: 0,
+                                    endRadius: 120
+                                ))
+                                .frame(width: 240, height: 240)
+                                // 响应式高光随动 (Phase 13)
+                                .offset(
+                                    x: (mouseLocation.x - geo.size.width / 2) * 1.2 + geo.size.width / 2 - 120,
+                                    y: (mouseLocation.y - geo.size.height / 2) * 1.2 + geo.size.height / 2 - 120
+                                )
+                                .blur(radius: 25)
+                                .blendMode(.screen)
+                        }
+                    }
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: radius))
+            .overlay {
+                // 3. 边缘高光 (内发光)
+                RoundedRectangle(cornerRadius: radius)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                .white.opacity(isHovered ? 0.5 : (0.35 * theme.glassBlurIntensity)),
+                                .white.opacity(0.05),
+                                .black.opacity(0.05),
+                                .black.opacity(isHovered ? 0.2 : (0.15 * theme.glassBlurIntensity))
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: isHovered ? 1.2 : 0.8
+                    )
+            }
+            // 4. 环境光感阴影
+            .shadow(color: .black.opacity(isHovered ? 0.1 : 0.06), radius: isHovered ? 15 : 1, x: 0, y: isHovered ? 10 : 1)
+            .shadow(color: .black.opacity(0.12 * theme.glassBlurIntensity), radius: isHovered ? 20 : 12, x: 0, y: isHovered ? 12 : 8)
+            .onContinuousHover { phase in
+                switch phase {
+                case .active(let location):
+                    isHovered = true
+                    mouseLocation = location
+                case .ended:
+                    isHovered = false
+                }
+            }
+            .animation(AppAnimations.liquid, value: isHovered)
+    }
+}
+
+struct VisualEffectView: NSViewRepresentable {
+    var material: NSVisualEffectView.Material
+    var blendingMode: NSVisualEffectView.BlendingMode
+    
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = material
+        view.blendingMode = blendingMode
+        view.state = .active
+        return view
+    }
+    
+    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
+        nsView.material = material
+        nsView.blendingMode = blendingMode
     }
 }
 
@@ -321,8 +454,8 @@ struct HoverEffect: ViewModifier {
     func body(content: Content) -> some View {
         content
             .scaleEffect(isHovered ? 1.02 : 1.0)
-            .shadow(color: .black.opacity(isHovered ? 0.15 : 0.05), radius: isHovered ? 12 : 6, x: 0, y: isHovered ? 6 : 3)
-            .animation(AppAnimations.quick, value: isHovered)
+            .shadow(color: .black.opacity(isHovered ? 0.12 : 0.04), radius: isHovered ? 10 : 4, x: 0, y: isHovered ? 5 : 2)
+            .animation(AppAnimations.liquid, value: isHovered)
             .onHover { hovering in
                 isHovered = hovering
             }
@@ -330,15 +463,185 @@ struct HoverEffect: ViewModifier {
 }
 
 extension View {
-    func hoverEffect() -> some View {
-        modifier(HoverEffect())
-    }
-    
     func divider() -> some View {
         VStack(spacing: 0) {
             self
             Divider()
         }
+    }
+    
+    /// 高级玻璃背景封装 (Liquid Glass 2.0 + Phase 9 Atmosphere)
+    func liquidGlassBackground(radius: CGFloat = 16, opacity: Double? = nil, borderColor: Color = .white.opacity(0.2), atmosphereTint: Color = .clear) -> some View {
+        modifier(LiquidGlassModifier(radius: radius, opacity: opacity, borderColor: borderColor, atmosphereTint: atmosphereTint))
+    }
+    
+    /// 3D 浮动效果
+    func floatingEffect() -> some View {
+        self.modifier(FloatingModifier())
+    }
+    
+    /// 通用悬停缩放与阴影效果 (macOS 兼容)
+    func ccHoverEffect() -> some View {
+        self.modifier(HoverEffect())
+    }
+    
+    /// 触发系统级触感反馈 (Phase 12)
+    func hapticFeedback(_ pattern: NSHapticFeedbackManager.FeedbackPattern = .generic) -> some View {
+        self.simultaneousGesture(TapGesture().onEnded {
+            HapticManager.shared.play(pattern)
+        })
+    }
+    
+    /// 脉冲发光效果 (Phase 12)
+    func pulseEffect(isActive: Bool = true) -> some View {
+        self.modifier(PulseModifier(isActive: isActive))
+    }
+    
+    /// 涟漪扩散动效 (Phase 13)
+    func rippleEffect() -> some View {
+        self.modifier(RippleModifier())
+    }
+    
+    /// 交互式点击缩放反馈 (Phase 13)
+    func ccTapEffect() -> some View {
+        self.modifier(TapScaleModifier())
+    }
+}
+
+struct TapScaleModifier: ViewModifier {
+    @State private var isPressed = false
+    
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isPressed ? 0.96 : 1.0)
+            .animation(.spring(response: 0.2, dampingFraction: 0.5), value: isPressed)
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in 
+                        if !isPressed {
+                            HapticManager.shared.light()
+                            isPressed = true 
+                        }
+                    }
+                    .onEnded { _ in isPressed = false }
+            )
+    }
+}
+
+struct PulseModifier: ViewModifier {
+    let isActive: Bool
+    @State private var pulse: CGFloat = 1.0
+    
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(pulse)
+            .opacity(2.0 - Double(pulse))
+            .onAppear {
+                if isActive {
+                    withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: false)) {
+                        pulse = 1.4
+                    }
+                }
+            }
+    }
+}
+
+struct RippleModifier: ViewModifier {
+    @State private var rippleScale: CGFloat = 1.0
+    @State private var rippleOpacity: Double = 0
+    
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                Circle()
+                    .stroke(AppColors.primary.opacity(rippleOpacity), lineWidth: 1.5)
+                    .scaleEffect(rippleScale)
+            }
+            .onAppear {
+                withAnimation(.easeOut(duration: 1.5).repeatForever(autoreverses: false)) {
+                    rippleScale = 2.5
+                    rippleOpacity = 0.6
+                }
+                withAnimation(.easeOut(duration: 1.5).delay(0.3).repeatForever(autoreverses: false)) {
+                    rippleOpacity = 0
+                }
+            }
+    }
+}
+
+// MARK: - Mesh Gradient (Phase 9)
+
+struct MeshGradientView: View {
+    var primaryColor: Color = AppColors.primary
+    @State private var t: CGFloat = 0.0
+    private let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
+    private var theme: ThemeManager { ThemeManager.shared }
+    
+    var body: some View {
+        if theme.enableMeshGradient {
+            TimelineView(.animation) { timeline in
+                Canvas { context, size in
+                    // 在 macOS 上使用 Canvas 模拟 Mesh Gradient 效果 (由于 MeshGradient 是 iOS 18+ 特性)
+                    // 我们使用多个弥散性渐变圆来实现类似效果
+                    let time = timeline.date.timeIntervalSinceReferenceDate
+                    
+                    // 背景色
+                    context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(AppColors.surfaceBackground))
+                    
+                    // 动态色块 1
+                    drawBlob(in: context, size: size, color: primaryColor.opacity(0.15), 
+                            offset: animate(time, speed: 0.4, radius: 100))
+                    
+                    // 动态色块 2
+                    drawBlob(in: context, size: size, color: AppColors.secondary.opacity(0.1), 
+                            offset: animate(time, speed: 0.3, radius: 150, phase: .pi))
+                    
+                    // 动态色块 3
+                    drawBlob(in: context, size: size, color: AppColors.accent.opacity(0.1), 
+                            offset: animate(time, speed: 0.5, radius: 120, phase: .pi/2))
+                }
+                .blur(radius: 60)
+                .ignoresSafeArea()
+            }
+        } else {
+            AppColors.surfaceBackground
+                .ignoresSafeArea()
+        }
+    }
+    
+    private func drawBlob(in context: GraphicsContext, size: CGSize, color: Color, offset: CGPoint) {
+        let center = CGPoint(x: size.width/2 + offset.x, y: size.height/2 + offset.y)
+        context.fill(
+            Path(ellipseIn: CGRect(x: center.x - 200, y: center.y - 200, width: 400, height: 400)),
+            with: .radialGradient(Gradient(colors: [color, color.opacity(0)]), 
+                                center: center, 
+                                startRadius: 0, 
+                                endRadius: 200)
+        )
+    }
+    
+    private func animate(_ time: TimeInterval, speed: Double, radius: CGFloat, phase: Double = 0) -> CGPoint {
+        let angle = time * speed + phase
+        return CGPoint(x: CGFloat(Foundation.cos(angle)) * radius, y: CGFloat(Foundation.sin(angle)) * radius)
+    }
+}
+
+// MARK: - 3D 悬浮效果
+
+struct FloatingModifier: ViewModifier {
+    @State private var offset: CGSize = .zero
+    @State private var rotation: Double = 0
+    
+    func body(content: Content) -> some View {
+        content
+            .offset(offset)
+            .rotation3DEffect(.degrees(rotation), axis: (x: 1, y: 1, z: 0))
+            .onHover { hovering in
+                withAnimation(.interactiveSpring(response: 0.5, dampingFraction: 0.6)) {
+                    offset = hovering ? CGSize(width: -2, height: -4) : .zero
+                    rotation = hovering ? 2 : 0
+                }
+            }
     }
 }
 
@@ -396,7 +699,7 @@ struct EmptyStateView: View {
                     .cornerRadius(12)
                 }
                 .buttonStyle(.plain)
-                .hoverEffect()
+                .ccHoverEffect()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
