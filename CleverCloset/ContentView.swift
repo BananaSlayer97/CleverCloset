@@ -30,12 +30,13 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
 struct ContentView: View {
     @Environment(\.managedObjectContext) private var viewContext
+    @Namespace private var animation
     @State private var selectedSidebar: SidebarItem? = .closet
     @State private var selectedItem: ClothingItem?
     
     var body: some View {
         NavigationSplitView {
-            // 侧边栏
+            // ... (侧边栏保持不变)
             List(SidebarItem.allCases, selection: $selectedSidebar) { item in
                 NavigationLink(value: item) {
                     Label(item.rawValue, systemImage: item.icon)
@@ -49,7 +50,7 @@ struct ContentView: View {
             case .dashboard:
                 DashboardView()
             case .closet:
-                ClothesListView(selection: $selectedItem)
+                ClothesListView(selection: $selectedItem, animation: animation)
             case .recommendation:
                 RecommendationView()
             case .timeline:
@@ -66,7 +67,8 @@ struct ContentView: View {
                 EmptyView()
             case .closet:
                 if let item = selectedItem {
-                    ClothDetailView(item: item)
+                    ClothDetailView(item: item, animation: animation)
+                        .id(item.id) // 强制重置视图以触发动画
                 } else {
                     ContentUnavailableView(
                         "选择一件衣服",
@@ -75,6 +77,7 @@ struct ContentView: View {
                     )
                 }
             case .timeline:
+                // ... (保持不变)
                 ContentUnavailableView(
                     "穿搭记录",
                     systemImage: "calendar",
@@ -82,6 +85,13 @@ struct ContentView: View {
                 )
             case .none:
                 EmptyView()
+            }
+        }
+        .overlay(alignment: .top) {
+            if let message = ThemeManager.shared.toastMessage {
+                ToastView(message: message, type: ThemeManager.shared.toastType)
+                    .padding(.top, 20)
+                    .zIndex(100)
             }
         }
         .preferredColorScheme(ThemeManager.shared.colorScheme)

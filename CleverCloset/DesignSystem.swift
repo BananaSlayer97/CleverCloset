@@ -15,6 +15,24 @@ class ThemeManager {
     
     var colorScheme: ColorScheme? = nil // nil = 跟随系统
     
+    // 全局通知状态
+    var toastMessage: String? = nil
+    var toastType: ToastType = .info
+    
+    func showToast(_ message: String, type: ToastType = .info) {
+        toastMessage = message
+        toastType = type
+        
+        // 自动隐藏
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+            if self.toastMessage == message {
+                withAnimation(.spring()) {
+                    self.toastMessage = nil
+                }
+            }
+        }
+    }
+    
     func toggleTheme() {
         if colorScheme == nil {
             colorScheme = .dark
@@ -137,7 +155,63 @@ struct GlassCard<Content: View>: View {
             .padding(padding)
             .background(.ultraThinMaterial)
             .cornerRadius(16)
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+            )
             .shadow(color: .black.opacity(0.08), radius: 8, x: 0, y: 4)
+    }
+}
+
+// MARK: - Toast 通知组件
+
+enum ToastType {
+    case info, success, warning, error
+    
+    var color: Color {
+        switch self {
+        case .info: return AppColors.info
+        case .success: return AppColors.success
+        case .warning: return AppColors.warning
+        case .error: return AppColors.danger
+        }
+    }
+    
+    var icon: String {
+        switch self {
+        case .info: return "info.circle.fill"
+        case .success: return "checkmark.circle.fill"
+        case .warning: return "exclamationmark.triangle.fill"
+        case .error: return "xmark.circle.fill"
+        }
+    }
+}
+
+struct ToastView: View {
+    let message: String
+    let type: ToastType
+    
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: type.icon)
+                .foregroundColor(type.color)
+                .font(.title3)
+            
+            Text(message)
+                .font(AppFonts.body(14))
+                .foregroundColor(.primary)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(.ultraThinMaterial)
+        .background(type.color.opacity(0.05))
+        .cornerRadius(30)
+        .overlay(
+            Capsule()
+                .stroke(type.color.opacity(0.2), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
+        .transition(.move(edge: .top).combined(with: .opacity))
     }
 }
 
@@ -259,6 +333,13 @@ extension View {
     func hoverEffect() -> some View {
         modifier(HoverEffect())
     }
+    
+    func divider() -> some View {
+        VStack(spacing: 0) {
+            self
+            Divider()
+        }
+    }
 }
 
 // MARK: - 空状态视图
@@ -320,6 +401,132 @@ struct EmptyStateView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(40)
+    }
+}
+
+// MARK: - 骨架屏组件
+
+struct SkeletonView: View {
+    @State private var isAnimating = false
+    
+    var body: some View {
+        RoundedRectangle(cornerRadius: 8)
+            .fill(
+                LinearGradient(
+                    colors: [
+                        Color.primary.opacity(0.05),
+                        Color.primary.opacity(0.12),
+                        Color.primary.opacity(0.05)
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .mask(RoundedRectangle(cornerRadius: 8))
+            .overlay(
+                GeometryReader { geo in
+                    Color.white.opacity(0.2)
+                        .frame(width: geo.size.width * 0.3)
+                        .blur(radius: 20)
+                        .offset(x: isAnimating ? geo.size.width : -geo.size.width * 0.5)
+                }
+            )
+            .onAppear {
+                withAnimation(.linear(duration: 1.5).repeatForever(autoreverses: false)) {
+                    isAnimating = true
+                }
+            }
+    }
+}
+// MARK: - 庆祝动效 (Confetti)
+
+struct ConfettiParticle: Identifiable {
+    let id = UUID()
+    let color: Color
+    let shape: AnyView
+    var x: CGFloat
+    var y: CGFloat
+    var rotation: Double
+    var scale: CGFloat
+    var opacity: Double
+}
+
+struct ConfettiView: View {
+    @Binding var isPresented: Bool
+    @State private var particles: [ConfettiParticle] = []
+    
+    private let colors: [Color] = [.red, .blue, .green, .yellow, .pink, .purple, .orange]
+    private let shapes: [AnyView] = [
+        AnyView(Rectangle().frame(width: 8, height: 8)),
+        AnyView(Circle().frame(width: 8, height: 8)),
+        AnyView(Capsule().frame(width: 10, height: 4))
+    ]
+    
+    var body: some View {
+        ZStack {
+            if isPresented {
+                ForEach(particles) { particle in
+                    particle.shape
+                        .foregroundColor(particle.color)
+                        .scaleEffect(particle.scale)
+                        .rotationEffect(.degrees(particle.rotation))
+                        .offset(x: particle.x, y: particle.y)
+                        .opacity(particle.opacity)
+                }
+            }
+        }
+        .onAppear {
+            if isPresented {
+                triggerParticles()
+            }
+        }
+        .onChange(of: isPresented) { _, newValue in
+            if newValue {
+                triggerParticles()
+            }
+        }
+    }
+    
+    private func triggerParticles() {
+        particles = (0..<60).map { _ in
+            ConfettiParticle(
+                color: colors.randomElement() ?? .blue,
+                shape: shapes.randomElement() ?? AnyView(Circle()),
+                x: 0,
+                y: 0,
+                rotation: Double.random(in: 0...360),
+                scale: CGFloat.random(in: 0.5...1.5),
+                opacity: 1.0
+            )
+        }
+        
+        for i in 0..<particles.count {
+            let angle = Double.random(in: -70...(-110)) * .pi / 180
+            let velocity = Double.random(in: 10...30)
+            let dx = cos(angle) * velocity
+            let dy = sin(angle) * velocity
+            
+            withAnimation(.easeOut(duration: 2.0)) {
+                particles[i].x += dx * 20
+                particles[i].y += dy * 20
+                particles[i].rotation += Double.random(in: 180...720)
+                particles[i].opacity = 0
+            }
+        }
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            isPresented = false
+        }
+    }
+}
+
+extension View {
+    func confettiOverlay(isPresented: Binding<Bool>) -> some View {
+        ZStack {
+            self
+            ConfettiView(isPresented: isPresented)
+                .allowsHitTesting(false)
+        }
     }
 }
 
@@ -467,3 +674,176 @@ extension Color {
         )
     }
 }
+
+// MARK: - 颜色映射
+
+enum ColorMapping {
+    /// 根据颜色 ID 获取 SwiftUI Color
+    static func color(for identifier: String) -> Color {
+        switch identifier {
+        case "white": return .white
+        case "black": return Color(hex: "1C1C1E")
+        case "gray": return .gray
+        case "red": return Color(hex: "FF3B30")
+        case "blue": return Color(hex: "007AFF")
+        case "green": return Color(hex: "34C759")
+        case "yellow": return Color(hex: "FFCC00")
+        case "brown": return Color(hex: "A2845E")
+        case "pink": return Color(hex: "FF2D55")
+        case "purple": return Color(hex: "AF52DE")
+        case "orange": return Color(hex: "FF9500")
+        case "navy": return Color(hex: "000080")
+        case "beige": return Color(hex: "F5F5DC")
+        default: return .gray
+        }
+    }
+    
+    /// 根据颜色判断文字颜色
+    static func foregroundColor(for identifier: String) -> Color {
+        switch identifier {
+        case "white", "beige", "yellow":
+            return .black
+        default:
+            return .white
+        }
+    }
+}
+
+// MARK: - 颜色标签按钮
+
+struct ColorTagButton: View {
+    let color: ClothingColor
+    let isSelected: Bool
+    let action: () -> Void
+    
+    @State private var isHovered = false
+    
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(ColorMapping.color(for: color.identifier))
+                    .frame(width: 14, height: 14)
+                    .overlay(
+                        Circle()
+                            .stroke(Color.primary.opacity(0.2), lineWidth: 1)
+                    )
+                
+                Text(color.rawValue)
+                    .font(AppFonts.caption())
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(isSelected ? ColorMapping.color(for: color.identifier).opacity(0.2) : Color.secondary.opacity(0.1))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(isSelected ? ColorMapping.color(for: color.identifier) : Color.clear, lineWidth: 2)
+            )
+            .scaleEffect(isHovered ? 1.05 : 1.0)
+        }
+        .buttonStyle(.plain)
+        .animation(AppAnimations.quick, value: isHovered)
+        .animation(AppAnimations.quick, value: isSelected)
+        .onHover { hovering in
+            isHovered = hovering
+        }
+    }
+}
+
+// MARK: - 季节标签按钮
+
+struct SeasonTagButton: View {
+    let season: Season
+    let isSelected: Bool
+    let action: () -> Void
+    
+    @State private var isHovered = false
+    
+    private var seasonColor: Color {
+        switch season {
+        case .spring: return Color(hex: "8BC34A")
+        case .summer: return Color(hex: "FF9800")
+        case .autumn: return Color(hex: "795548")
+        case .winter: return Color(hex: "03A9F4")
+        }
+    }
+    
+    private var seasonIcon: String {
+        switch season {
+        case .spring: return "leaf"
+        case .summer: return "sun.max"
+        case .autumn: return "wind"
+        case .winter: return "snowflake"
+        }
+    }
+    
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: seasonIcon)
+                    .font(.system(size: 11))
+                    .foregroundColor(isSelected ? seasonColor : .secondary)
+                
+                Text(season.rawValue)
+                    .font(AppFonts.caption())
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(isSelected ? seasonColor.opacity(0.15) : Color.secondary.opacity(0.08))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(isSelected ? seasonColor : Color.clear, lineWidth: 2)
+            )
+            .foregroundColor(isSelected ? seasonColor : .secondary)
+            .scaleEffect(isHovered ? 1.05 : 1.0)
+        }
+        .buttonStyle(.plain)
+        .animation(AppAnimations.quick, value: isHovered)
+        .animation(AppAnimations.quick, value: isSelected)
+        .onHover { hovering in
+            isHovered = hovering
+        }
+    }
+}
+
+// MARK: - 材质标签按钮
+
+struct MaterialTagButton: View {
+    let material: ClothingMaterial
+    let isSelected: Bool
+    let action: () -> Void
+    
+    @State private var isHovered = false
+    
+    var body: some View {
+        Button(action: action) {
+            Text(material.rawValue)
+                .font(AppFonts.caption())
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(isSelected ? AppColors.primary.opacity(0.15) : Color.secondary.opacity(0.08))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(isSelected ? AppColors.primary : Color.clear, lineWidth: 2)
+                )
+                .foregroundColor(isSelected ? AppColors.primary : .secondary)
+                .scaleEffect(isHovered ? 1.05 : 1.0)
+        }
+        .buttonStyle(.plain)
+        .animation(AppAnimations.quick, value: isHovered)
+        .animation(AppAnimations.quick, value: isSelected)
+        .onHover { hovering in
+            isHovered = hovering
+        }
+    }
+}
+

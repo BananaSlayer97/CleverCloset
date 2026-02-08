@@ -1,0 +1,169 @@
+/* 
+  Localizable.strings (English)
+  CleverCloset
+  
+  Created by CleverCloset on 2026/2/8.
+*/
+
+// MARK: - General
+
+"app_name" = "CleverCloset";
+"cancel" = "Cancel";
+"confirm" = "Confirm";
+"save" = "Save";
+"delete" = "Delete";
+"edit" = "Edit";
+"done" = "Done";
+"add" = "Add";
+"close" = "Close";
+"search" = "Search";
+"loading" = "Loading...";
+"error" = "Error";
+"success" = "Success";
+"warning" = "Warning";
+
+// MARK: - Sidebar Navigation
+
+"sidebar_closet" = "My Closet";
+"sidebar_dashboard" = "Dashboard";
+"sidebar_recommendation" = "Outfit Ideas";
+"sidebar_timeline" = "Outfit Diary";
+"sidebar_profile" = "Profile";
+
+// MARK: - Closet
+
+"closet_empty_title" = "Your closet is empty";
+"closet_empty_description" = "Tap the + button to add your first item";
+"closet_add_clothing" = "Add Clothing";
+"closet_search_placeholder" = "Search brands, categories...";
+
+// MARK: - Quick Filters
+
+"filter_all" = "All";
+"filter_recent" = "Recently Added";
+"filter_high_value" = "High Value";
+"filter_popular" = "Most Worn";
+"filter_waterproof" = "Waterproof";
+
+// MARK: - Sorting
+
+"sort_date_desc" = "Newest First";
+"sort_date_asc" = "Oldest First";
+"sort_wear_count_desc" = "Most Worn";
+"sort_price_desc" = "Highest Price";
+"sort_price_asc" = "Lowest Price";
+
+// MARK: - Clothing Categories
+
+"category_top" = "Tops";
+"category_bottom" = "Bottoms";
+"category_outerwear" = "Outerwear";
+"category_dress" = "Dresses";
+"category_shoes" = "Shoes";
+"category_accessory" = "Accessories";
+"category_bag" = "Bags";
+"category_underwear" = "Underwear";
+
+// MARK: - Seasons
+
+"season_spring" = "Spring";
+"season_summer" = "Summer";
+"season_autumn" = "Autumn";
+"season_winter" = "Winter";
+
+// MARK: - Weather
+
+"weather_sunny" = "Sunny";
+"weather_cloudy" = "Cloudy";
+"weather_rainy" = "Rainy";
+"weather_snowy" = "Snowy";
+"weather_windy" = "Windy";
+
+// MARK: - Dashboard
+
+"dashboard_title" = "Dashboard";
+"dashboard_greeting_morning" = "Good Morning ☀️";
+"dashboard_greeting_afternoon" = "Good Afternoon 🌤️";
+"dashboard_greeting_evening" = "Good Evening 🌙";
+"dashboard_welcome" = "Welcome back to CleverCloset";
+"dashboard_total_items" = "Total Items";
+"dashboard_total_wears" = "Total Wears";
+"dashboard_closet_value" = "Closet Value";
+"dashboard_avg_cpv" = "Avg CPV";
+"dashboard_idle_items" = "Idle Items";
+"dashboard_avg_wear" = "Avg Wears";
+"dashboard_most_worn" = "Most Worn";
+"dashboard_least_worn" = "Least Worn";
+"dashboard_milestone" = "🎉 Milestone reached: %d items digitized!";
+
+// MARK: - Recommendations
+
+"recommendation_title" = "Outfit Ideas";
+"recommendation_today" = "Today's Picks";
+"recommendation_refresh" = "Refresh Suggestions";
+"recommendation_wear_this" = "Wear This";
+"recommendation_empty_title" = "No recommendations available";
+"recommendation_empty_description" = "Add some clothes to get started";
+"recommendation_confirm_title" = "Confirm Today's Outfit";
+"recommendation_saved" = "Outfit recorded! Have a great day! ✨";
+
+// MARK: - Add Clothing
+
+"add_clothing_title" = "Add New Item";
+"add_clothing_select_image" = "Select Image";
+"add_clothing_drop_hint" = "Drop image here";
+"add_clothing_ai_recognize" = "AI Recognize";
+"add_clothing_recognizing" = "Recognizing...";
+"add_clothing_category" = "Category";
+"add_clothing_subcategory" = "Subcategory";
+"add_clothing_brand" = "Brand";
+"add_clothing_price" = "Price";
+"add_clothing_materials" = "Materials";
+"add_clothing_colors" = "Colors";
+"add_clothing_seasons" = "Seasons";
+"add_clothing_notes" = "Notes";
+"add_clothing_success" = "Item added successfully 👕";
+
+// MARK: - Item Details
+
+"detail_basic_info" = "Basic Info";
+"detail_usage_stats" = "Usage Stats";
+"detail_service_record" = "Wear History";
+"detail_wear_count" = "Times Worn";
+"detail_last_worn" = "Last Worn";
+"detail_created_at" = "Added On";
+"detail_cpv" = "Cost Per Wear";
+"detail_never_worn" = "Never worn";
+"detail_record_wear" = "Record Today's Wear";
+"detail_copy_info" = "Copy Info";
+
+// MARK: - Outfit Diary
+
+"timeline_title" = "Outfit Diary";
+"timeline_add_record" = "Add Record";
+"timeline_empty_title" = "No outfit records yet";
+"timeline_empty_description" = "Start logging your daily outfits";
+"timeline_items_count" = "%d items";
+
+// MARK: - Settings
+
+"settings_title" = "Settings";
+"settings_api_keys" = "API Keys";
+"settings_weather_api" = "Weather API";
+"settings_openai_api" = "OpenAI API";
+"settings_backup" = "Backup & Restore";
+"settings_about" = "About";
+
+// MARK: - Error Messages
+
+"error_save_failed" = "Save failed";
+"error_load_failed" = "Load failed";
+"error_network" = "Network unavailable";
+"error_ai_service" = "AI service temporarily unavailable";
+"error_try_again" = "Please try again later";
+
+// MARK: - Toast Messages
+
+"toast_item_removed" = "Item removed";
+"toast_wear_recorded" = "Wear recorded";
+"toast_copied" = "Copied to clipboard";

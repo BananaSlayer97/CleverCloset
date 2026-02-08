@@ -96,7 +96,25 @@ enum ClothingColor: String, CaseIterable, Codable {
     case beige = "米色"
     
     var identifier: String {
-        return rawValue
+        switch self {
+        case .white: return "white"
+        case .black: return "black"
+        case .gray: return "gray"
+        case .red: return "red"
+        case .blue: return "blue"
+        case .green: return "green"
+        case .yellow: return "yellow"
+        case .brown: return "brown"
+        case .pink: return "pink"
+        case .purple: return "purple"
+        case .orange: return "orange"
+        case .navy: return "navy"
+        case .beige: return "beige"
+        }
+    }
+    
+    static func from(identifier: String) -> ClothingColor? {
+        return allCases.first { $0.identifier == identifier }
     }
 }
 

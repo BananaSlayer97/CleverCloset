@@ -1,0 +1,169 @@
+/* 
+  Localizable.strings (Simplified Chinese)
+  CleverCloset
+  
+  Created by CleverCloset on 2026/2/8.
+*/
+
+// MARK: - 通用
+
+"app_name" = "CleverCloset";
+"cancel" = "取消";
+"confirm" = "确定";
+"save" = "保存";
+"delete" = "删除";
+"edit" = "编辑";
+"done" = "完成";
+"add" = "添加";
+"close" = "关闭";
+"search" = "搜索";
+"loading" = "加载中...";
+"error" = "错误";
+"success" = "成功";
+"warning" = "警告";
+
+// MARK: - 侧边栏导航
+
+"sidebar_closet" = "我的衣橱";
+"sidebar_dashboard" = "数据概览";
+"sidebar_recommendation" = "穿搭推荐";
+"sidebar_timeline" = "穿搭日记";
+"sidebar_profile" = "我的";
+
+// MARK: - 衣橱
+
+"closet_empty_title" = "衣橱空空如也";
+"closet_empty_description" = "点击右上角 + 按钮添加第一件衣服";
+"closet_add_clothing" = "添加衣物";
+"closet_search_placeholder" = "搜索品牌、分类...";
+
+// MARK: - 快速筛选
+
+"filter_all" = "全部";
+"filter_recent" = "最近添加";
+"filter_high_value" = "高价值";
+"filter_popular" = "热门单品";
+"filter_waterproof" = "防雨装备";
+
+// MARK: - 排序
+
+"sort_date_desc" = "最新添加";
+"sort_date_asc" = "最早添加";
+"sort_wear_count_desc" = "穿得最多";
+"sort_price_desc" = "价格最高";
+"sort_price_asc" = "价格最低";
+
+// MARK: - 衣物类别
+
+"category_top" = "上衣";
+"category_bottom" = "裤子";
+"category_outerwear" = "外套";
+"category_dress" = "裙装";
+"category_shoes" = "鞋子";
+"category_accessory" = "配饰";
+"category_bag" = "包包";
+"category_underwear" = "内衣";
+
+// MARK: - 季节
+
+"season_spring" = "春季";
+"season_summer" = "夏季";
+"season_autumn" = "秋季";
+"season_winter" = "冬季";
+
+// MARK: - 天气
+
+"weather_sunny" = "晴天";
+"weather_cloudy" = "多云";
+"weather_rainy" = "雨天";
+"weather_snowy" = "雪天";
+"weather_windy" = "大风";
+
+// MARK: - 仪表盘
+
+"dashboard_title" = "数据概览";
+"dashboard_greeting_morning" = "早上好 ☀️";
+"dashboard_greeting_afternoon" = "下午好 🌤️";
+"dashboard_greeting_evening" = "晚上好 🌙";
+"dashboard_welcome" = "欢迎回到 CleverCloset";
+"dashboard_total_items" = "总衣服数";
+"dashboard_total_wears" = "总穿着次数";
+"dashboard_closet_value" = "衣橱总价值";
+"dashboard_avg_cpv" = "平均 CPV";
+"dashboard_idle_items" = "闲置衣物";
+"dashboard_avg_wear" = "平均穿着";
+"dashboard_most_worn" = "穿得最多";
+"dashboard_least_worn" = "最久没穿";
+"dashboard_milestone" = "🎉 达成里程碑：衣橱已数字化 %d 件单品！";
+
+// MARK: - 推荐
+
+"recommendation_title" = "穿搭推荐";
+"recommendation_today" = "今日推荐";
+"recommendation_refresh" = "换一批推荐";
+"recommendation_wear_this" = "穿这套";
+"recommendation_empty_title" = "无法生成推荐";
+"recommendation_empty_description" = "请先添加一些衣服到衣橱";
+"recommendation_confirm_title" = "确认今日穿搭";
+"recommendation_saved" = "今日穿搭已记录，愿你有美好的一天！✨";
+
+// MARK: - 添加衣物
+
+"add_clothing_title" = "添加新衣物";
+"add_clothing_select_image" = "选择图片";
+"add_clothing_drop_hint" = "拖放图片到此处";
+"add_clothing_ai_recognize" = "AI 识别";
+"add_clothing_recognizing" = "正在识别...";
+"add_clothing_category" = "类别";
+"add_clothing_subcategory" = "子类别";
+"add_clothing_brand" = "品牌";
+"add_clothing_price" = "价格";
+"add_clothing_materials" = "材质";
+"add_clothing_colors" = "颜色";
+"add_clothing_seasons" = "适用季节";
+"add_clothing_notes" = "备注";
+"add_clothing_success" = "新衣物已成功入库 👕";
+
+// MARK: - 衣物详情
+
+"detail_basic_info" = "基本信息";
+"detail_usage_stats" = "使用统计";
+"detail_service_record" = "服役记录";
+"detail_wear_count" = "穿着次数";
+"detail_last_worn" = "最近穿着";
+"detail_created_at" = "入库时间";
+"detail_cpv" = "单次成本";
+"detail_never_worn" = "从未穿过";
+"detail_record_wear" = "记录今日穿着";
+"detail_copy_info" = "复制信息";
+
+// MARK: - 穿搭日记
+
+"timeline_title" = "穿搭日记";
+"timeline_add_record" = "添加记录";
+"timeline_empty_title" = "暂无穿搭记录";
+"timeline_empty_description" = "开始记录你的每日穿搭吧";
+"timeline_items_count" = "%d 件单品";
+
+// MARK: - 设置
+
+"settings_title" = "设置";
+"settings_api_keys" = "API 密钥";
+"settings_weather_api" = "天气 API";
+"settings_openai_api" = "OpenAI API";
+"settings_backup" = "备份与恢复";
+"settings_about" = "关于";
+
+// MARK: - 错误信息
+
+"error_save_failed" = "保存失败";
+"error_load_failed" = "加载失败";
+"error_network" = "网络连接不可用";
+"error_ai_service" = "AI 服务暂时不可用";
+"error_try_again" = "请稍后重试";
+
+// MARK: - Toast 消息
+
+"toast_item_removed" = "单品已移除";
+"toast_wear_recorded" = "穿着记录已保存";
+"toast_copied" = "已复制到剪贴板";

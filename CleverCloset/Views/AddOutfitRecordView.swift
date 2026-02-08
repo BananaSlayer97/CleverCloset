@@ -18,8 +18,8 @@ struct AddOutfitRecordView: View {
         animation: .default)
     private var allItems: FetchedResults<ClothingItem>
     
-    // 选中的衣物 ID
-    @State private var selectedItemIDs: Set<UUID> = []
+    // 选中的衣物
+    @State private var selectedItems: Set<ClothingItem> = []
     
     // 日期和备注
     @State private var date = Date()
@@ -33,7 +33,10 @@ struct AddOutfitRecordView: View {
         if let record = existingRecord {
             _date = State(initialValue: record.date ?? Date())
             _note = State(initialValue: record.note ?? "")
-            _selectedItemIDs = State(initialValue: Set(record.itemIDs.compactMap { UUID(uuidString: $0) }))
+            // 从 Core Data set 初始化
+            if let items = record.items as? Set<ClothingItem> {
+                _selectedItems = State(initialValue: items)
+            }
         }
     }
     
@@ -83,7 +86,7 @@ struct AddOutfitRecordView: View {
                 saveRecord()
             }
             .keyboardShortcut(.defaultAction)
-            .disabled(selectedItemIDs.isEmpty)
+            .disabled(selectedItems.isEmpty)
         }
         .padding()
         .background(Color(NSColor.windowBackgroundColor))
@@ -107,7 +110,7 @@ struct AddOutfitRecordView: View {
                             ForEach(categoryItems) { item in
                                 ClothingSelectionRow(
                                     item: item,
-                                    isSelected: selectedItemIDs.contains(item.id ?? UUID())
+                                    isSelected: selectedItems.contains(item)
                                 ) {
                                     toggleSelection(item)
                                 }
@@ -127,17 +130,18 @@ struct AddOutfitRecordView: View {
                 Text("已选择")
                     .font(.headline)
                 Spacer()
-                Text("\(selectedItemIDs.count) 件")
+                Text("\(selectedItems.count) 件")
                     .foregroundColor(.secondary)
             }
             .padding(.horizontal)
             .padding(.top)
             
-            if selectedItemIDs.isEmpty {
+            if selectedItems.isEmpty {
                 Spacer()
                 VStack(spacing: 8) {
                     Image(systemName: "tshirt")
-                        .font(.system(size: 48))
+                    /*.font(.system(size: 48))*/ // SwiftUI macOS bug with system font sizing sometimes
+                        .font(.largeTitle)
                         .foregroundColor(.secondary)
                     Text("点击左侧衣物添加")
                         .font(.caption)
@@ -148,7 +152,7 @@ struct AddOutfitRecordView: View {
             } else {
                 ScrollView {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 12) {
-                        ForEach(selectedItems, id: \.self) { item in
+                        ForEach(Array(selectedItems)) { item in
                             SelectedItemCell(item: item) {
                                 toggleSelection(item)
                             }
@@ -173,19 +177,11 @@ struct AddOutfitRecordView: View {
     
     // MARK: - 辅助
     
-    private var selectedItems: [ClothingItem] {
-        allItems.filter { item in
-            guard let id = item.id else { return false }
-            return selectedItemIDs.contains(id)
-        }
-    }
-    
     private func toggleSelection(_ item: ClothingItem) {
-        guard let id = item.id else { return }
-        if selectedItemIDs.contains(id) {
-            selectedItemIDs.remove(id)
+        if selectedItems.contains(item) {
+            selectedItems.remove(item)
         } else {
-            selectedItemIDs.insert(id)
+            selectedItems.insert(item)
         }
     }
     
@@ -193,19 +189,30 @@ struct AddOutfitRecordView: View {
         let record = existingRecord ?? OutfitRecord.create(in: viewContext)
         record.date = date
         record.note = note.isEmpty ? nil : note
-        record.itemIDs = selectedItemIDs.map { $0.uuidString }
         
-        // 更新衣物的穿着统计
-        for item in selectedItems {
-            item.wearCount += 1
-            item.lastWornAt = date
+        // 更新衣物关系
+        // 先移除旧的 (如果是编辑) - 其实不用显式移除，直接覆盖关系即可?
+        // Set relationship
+        record.items = selectedItems as NSSet
+        
+        // 更新衣物的穿着统计 (如果是新建记录)
+        // 注意：如果是编辑记录，统计逻辑会比较复杂（比如移除了一件衣服，要减去次数吗？）
+        // 为简单起见，且这只是 V1，我们只在新建时增加计数。
+        // 或者：每次保存时， recalculated wear count? No, that's expensive.
+        // Let's just create new logic for now: only increment if new record.
+        
+        if existingRecord == nil {
+            for item in selectedItems {
+                item.recordWear()
+            }
         }
+        // 如果是编辑，逻辑比较复杂（需要比较 diff），暂不处理统计数据的回滚。
         
         do {
             try viewContext.save()
             dismiss()
         } catch {
-            print("保存失败: \(error)")
+            ErrorHandler.shared.handleSaveError(error, context: "保存穿搭记录")
         }
     }
 }
@@ -238,7 +245,7 @@ struct ClothingSelectionRow: View {
                 
                 // 选中标记
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundColor(isSelected ? .blue : .secondary)
+                    .foregroundColor(isSelected ? AppColors.primary : .secondary)
                     .font(.title2)
             }
             .contentShape(Rectangle())
@@ -275,8 +282,10 @@ struct SelectedItemCell: View {
                 // 移除按钮
                 Button(action: onRemove) {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.red)
-                        .background(Color.white.clipShape(Circle()))
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, .red) // White toggle, Red background
+                        .font(.system(size: 16))
+                        .background(Circle().fill(.red).frame(width: 14, height: 14)) // extra background just in case
                 }
                 .buttonStyle(.plain)
                 .offset(x: 5, y: -5)
@@ -287,9 +296,4 @@ struct SelectedItemCell: View {
                 .lineLimit(1)
         }
     }
-}
-
-#Preview {
-    AddOutfitRecordView()
-        .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
 }

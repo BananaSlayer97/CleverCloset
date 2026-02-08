@@ -194,7 +194,7 @@ struct EnhancedOutfitRecordRow: View {
                 
                 // 统计信息
                 HStack(spacing: 12) {
-                    Label("\(record.itemIDs.count) 件", systemImage: "tshirt")
+                    Label("\(record.clothingItems.count) 件", systemImage: "tshirt")
                     if isToday {
                         Text("今天")
                             .padding(.horizontal, 8)
@@ -243,7 +243,7 @@ struct EnhancedOutfitRecordRow: View {
     }
     
     private var clothingItems: [ClothingItem] {
-        record.fetchClothingItems(in: context)
+        record.clothingItems
     }
 }
 

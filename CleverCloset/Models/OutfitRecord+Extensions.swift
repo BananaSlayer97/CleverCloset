@@ -20,47 +20,28 @@ extension OutfitRecord {
         return record
     }
     
-    // MARK: - 衣物 ID 访问
+    // MARK: - 衣物访问
     
-    /// 获取衣物 ID 列表
-    var itemIDs: [String] {
-        get { clothingItemIDs ?? [] }
-        set { clothingItemIDs = newValue }
+    /// 获取关联的 ClothingItem 列表 (按创建时间排序)
+    var clothingItems: [ClothingItem] {
+        let set = items as? Set<ClothingItem> ?? []
+        return set.sorted { $0.createdAt ?? Date() > ($1.createdAt ?? Date()) }
     }
     
-    /// 添加衣物 ID
-    func addItem(id: UUID) {
-        var ids = itemIDs
-        let idString = id.uuidString
-        if !ids.contains(idString) {
-            ids.append(idString)
-            itemIDs = ids
-        }
+    /// 添加衣物
+    func addClothingItem(_ item: ClothingItem) {
+        addToItems(item)
     }
     
-    /// 移除衣物 ID
-    func removeItem(id: UUID) {
-        var ids = itemIDs
-        ids.removeAll { $0 == id.uuidString }
-        itemIDs = ids
+    /// 移除衣物
+    func removeClothingItem(_ item: ClothingItem) {
+        removeFromItems(item)
     }
     
     /// 检查是否包含某衣物
-    func contains(itemID: UUID) -> Bool {
-        itemIDs.contains(itemID.uuidString)
-    }
-    
-    // MARK: - 获取关联的衣物
-    
-    /// 获取关联的 ClothingItem 列表
-    func fetchClothingItems(in context: NSManagedObjectContext) -> [ClothingItem] {
-        let uuids = itemIDs.compactMap { UUID(uuidString: $0) }
-        guard !uuids.isEmpty else { return [] }
-        
-        let request: NSFetchRequest<ClothingItem> = ClothingItem.fetchRequest()
-        request.predicate = NSPredicate(format: "id IN %@", uuids)
-        
-        return (try? context.fetch(request)) ?? []
+    func contains(_ item: ClothingItem) -> Bool {
+        let set = items as? Set<ClothingItem> ?? []
+        return set.contains(item)
     }
     
     // MARK: - 日期格式化

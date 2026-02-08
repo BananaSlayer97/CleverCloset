@@ -11,6 +11,7 @@ import CoreData
 struct ClothDetailView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @ObservedObject var item: ClothingItem
+    var animation: Namespace.ID
     
     @State private var showImageViewer = false
     
@@ -34,6 +35,9 @@ struct ClothDetailView: View {
                 
                 // 使用统计
                 usageStatisticsCard
+                
+                // 服役记录 (新功能)
+                serviceRecordSection
             }
             .padding(24)
         }
@@ -53,30 +57,71 @@ struct ClothDetailView: View {
         Group {
             if let imagePath = item.imagePath,
                let image = ImageManager.shared.loadImage(relativePath: imagePath) {
-                Image(nsImage: image)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(maxWidth: .infinity, maxHeight: 320)
-                    .clipped()
-                    .cornerRadius(20)
-                    .shadow(color: .black.opacity(0.15), radius: 20, x: 0, y: 10)
-                    .onTapGesture {
-                        showImageViewer = true
+                ZStack(alignment: .bottomTrailing) {
+                    Image(nsImage: image)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .aspectRatio(contentMode: .fit)
+                        .frame(maxWidth: .infinity, maxHeight: 400)
+                        .background(.ultraThinMaterial)
+                        .cornerRadius(24)
+                        .shadow(color: .black.opacity(0.2), radius: 24, x: 0, y: 12)
+                        .onTapGesture {
+                            showImageViewer = true
+                        }
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 24)
+                                .stroke(
+                                    LinearGradient(
+                                        colors: [Color.white.opacity(0.3), Color.clear],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    lineWidth: 1
+                                )
+                        )
+                    
+                    // 查看大图按钮
+                    Button(action: { showImageViewer = true }) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            Text("查看大图")
+                        }
+                        .font(AppFonts.caption())
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(.ultraThinMaterial)
+                        .background(Color.black.opacity(0.3))
+                        .cornerRadius(20)
                     }
-                    .hoverEffect()
-            } else {
-                VStack(spacing: 12) {
-                    Image(systemName: "photo")
-                        .font(.system(size: 64))
-                        .foregroundStyle(AppColors.gradientPrimary)
-                    Text("暂无图片")
-                        .font(AppFonts.body())
-                        .foregroundColor(.secondary)
+                    .buttonStyle(.plain)
+                    .padding(16)
                 }
-                .frame(height: 200)
+                .hoverEffect()
+            } else {
+                VStack(spacing: 16) {
+                    ZStack {
+                        Circle()
+                            .fill(AppColors.gradientPrimary)
+                            .frame(width: 100, height: 100)
+                        Image(systemName: "photo.on.rectangle.angled")
+                            .font(.system(size: 44))
+                            .foregroundColor(.white)
+                    }
+                    Text("暂无图片")
+                        .font(AppFonts.headline())
+                        .foregroundColor(.secondary)
+                    Text("点击上方添加图片")
+                        .font(AppFonts.caption())
+                        .foregroundColor(.secondary.opacity(0.7))
+                }
+                .frame(height: 280)
                 .frame(maxWidth: .infinity)
-                .background(.ultraThinMaterial)
-                .cornerRadius(20)
+                .background(
+                    RoundedRectangle(cornerRadius: 24)
+                        .fill(.ultraThinMaterial)
+                )
             }
         }
     }
@@ -147,9 +192,13 @@ struct ClothDetailView: View {
                 
                 HStack(spacing: 10) {
                     ForEach(Season.allCases, id: \.identifier) { season in
-                        Toggle(season.rawValue, isOn: seasonBinding(for: season))
-                            .toggleStyle(.button)
-                            .tint(AppColors.primary)
+                        SeasonTagButton(
+                            season: season,
+                            isSelected: item.season.contains(season.identifier),
+                            action: {
+                                toggleSeason(season)
+                            }
+                        )
                     }
                 }
             }
@@ -160,11 +209,15 @@ struct ClothDetailView: View {
             VStack(alignment: .leading, spacing: 12) {
                 SectionHeader("颜色", icon: "paintpalette")
                 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 75))], spacing: 8) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 90))], spacing: 8) {
                     ForEach(ClothingColor.allCases, id: \.identifier) { color in
-                        Toggle(color.rawValue, isOn: colorBinding(for: color))
-                            .toggleStyle(.button)
-                            .tint(AppColors.primary)
+                        ColorTagButton(
+                            color: color,
+                            isSelected: item.colors.contains(color.identifier),
+                            action: {
+                                toggleColor(color)
+                            }
+                        )
                     }
                 }
             }
@@ -180,11 +233,15 @@ struct ClothDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader("材质", icon: "scissors")
             
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 75))], spacing: 8) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 8) {
                 ForEach(ClothingMaterial.allCases, id: \.identifier) { material in
-                    Toggle(material.rawValue, isOn: materialBinding(for: material))
-                        .toggleStyle(.button)
-                        .tint(AppColors.primary)
+                    MaterialTagButton(
+                        material: material,
+                        isSelected: item.materials.contains(material.identifier),
+                        action: {
+                            toggleMaterial(material)
+                        }
+                    )
                 }
             }
         }
@@ -336,6 +393,90 @@ struct ClothDetailView: View {
         .cornerRadius(20)
     }
     
+    // MARK: - 服役记录
+    
+    private var serviceRecordSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            SectionHeader("服役记录", icon: "clock.arrow.circlepath")
+            
+            if item.outfitRecords.isEmpty {
+                HStack {
+                    Spacer()
+                    VStack(spacing: 8) {
+                        Image(systemName: "calendar.badge.plus")
+                            .font(.system(size: 32))
+                            .foregroundColor(.secondary.opacity(0.5))
+                        Text("尚无穿着记录")
+                            .font(AppFonts.caption())
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(.vertical, 20)
+                    Spacer()
+                }
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(item.outfitRecords.prefix(10).enumerated()), id: \.offset) { index, record in
+                        HStack(alignment: .top, spacing: 16) {
+                            // 时间轴线
+                            VStack(spacing: 0) {
+                                Circle()
+                                    .fill(index == 0 ? AppColors.primary : .secondary.opacity(0.5))
+                                    .frame(width: 8, height: 8)
+                                    .padding(.top, 4)
+                                
+                                if index != item.outfitRecords.prefix(10).count - 1 {
+                                    Rectangle()
+                                        .fill(Color.secondary.opacity(0.2))
+                                        .frame(width: 2)
+                                        .frame(maxHeight: .infinity)
+                                }
+                            }
+                            
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(record.date?.formatted(date: .abbreviated, time: .omitted) ?? "未知日期")
+                                    .font(AppFonts.headline(14))
+                                
+                                if let note = record.note, !note.isEmpty {
+                                    Text(note)
+                                        .font(AppFonts.caption())
+                                        .foregroundColor(.secondary)
+                                }
+                                
+                                // 穿搭包含的其他单品 (排除当前单品)
+                                let otherItems = record.items?.allObjects as? [ClothingItem] ?? []
+                                let filtered = otherItems.filter { $0.id != item.id }
+                                
+                                if !filtered.isEmpty {
+                                    ScrollView(.horizontal, showsIndicators: false) {
+                                        HStack(spacing: 8) {
+                                            ForEach(filtered) { other in
+                                                ClothingThumbnailView(item: other, animation: animation)
+                                                    .frame(width: 32, height: 32)
+                                                    .cornerRadius(6)
+                                            }
+                                        }
+                                    }
+                                    .padding(.top, 4)
+                                }
+                            }
+                            .padding(.bottom, 20)
+                        }
+                    }
+                    
+                    if item.outfitRecords.count > 10 {
+                        Text("及其他 \(item.outfitRecords.count - 10) 条记录")
+                            .font(AppFonts.caption())
+                            .foregroundColor(.secondary)
+                            .padding(.leading, 24)
+                    }
+                }
+            }
+        }
+        .padding(20)
+        .background(.ultraThinMaterial)
+        .cornerRadius(20)
+    }
+    
     // MARK: - Bindings
     
     private var categoryBinding: Binding<String> {
@@ -446,7 +587,42 @@ struct ClothDetailView: View {
         do {
             try viewContext.save()
         } catch {
-            print("保存失败: \(error)")
+            ErrorHandler.shared.handleSaveError(error, context: "更新衣物详情")
         }
+    }
+    
+    // MARK: - Toggle 方法
+    
+    private func toggleSeason(_ season: Season) {
+        var seasons = item.season
+        if seasons.contains(season.identifier) {
+            seasons.removeAll { $0 == season.identifier }
+        } else {
+            seasons.append(season.identifier)
+        }
+        item.season = seasons
+        save()
+    }
+    
+    private func toggleColor(_ color: ClothingColor) {
+        var colors = item.colors
+        if colors.contains(color.identifier) {
+            colors.removeAll { $0 == color.identifier }
+        } else {
+            colors.append(color.identifier)
+        }
+        item.colors = colors
+        save()
+    }
+    
+    private func toggleMaterial(_ material: ClothingMaterial) {
+        var materials = item.materials
+        if materials.contains(material.identifier) {
+            materials.removeAll { $0 == material.identifier }
+        } else {
+            materials.append(material.identifier)
+        }
+        item.materials = materials
+        save()
     }
 }

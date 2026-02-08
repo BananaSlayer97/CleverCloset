@@ -37,8 +37,12 @@ struct RecommendationView: View {
                 
                 // 推荐列表
                 if isLoading {
-                    ProgressView("正在生成推荐...")
-                        .frame(maxWidth: .infinity, minHeight: 200)
+                    VStack(spacing: 16) {
+                        ForEach(0..<3, id: \.self) { _ in
+                            SkeletonView()
+                                .frame(height: 200)
+                        }
+                    }
                 } else if recommendations.isEmpty {
                     EmptyStateView(
                         icon: "sparkles",
@@ -351,8 +355,10 @@ struct WearRecommendationSheet: View {
         
         let record = OutfitRecord.create(in: context)
         record.date = date
-        record.itemIDs = recommendation.items.compactMap { $0.id?.uuidString }
         record.note = note.isEmpty ? nil : note
+        
+        // 添加衣物关系
+        recommendation.items.forEach { record.addClothingItem($0) }
         
         // 更新穿着统计
         for item in recommendation.items {
@@ -362,9 +368,10 @@ struct WearRecommendationSheet: View {
         
         do {
             try context.save()
+            ThemeManager.shared.showToast("今日穿搭已记录，愿你有美好的一天！✨", type: .success)
             dismiss()
         } catch {
-            print("保存失败: \(error)")
+            ErrorHandler.shared.handleSaveError(error, context: "记录穿搭")
             isSaving = false
         }
     }

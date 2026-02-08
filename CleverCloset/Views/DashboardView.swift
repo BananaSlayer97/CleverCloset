@@ -23,6 +23,8 @@ struct DashboardView: View {
     private var allRecords: FetchedResults<OutfitRecord>
     
     @State private var selectedTab = 0
+    @State private var isLoading = true
+    @State private var showMilestoneCelebration = false
     
     var body: some View {
         ScrollView {
@@ -36,6 +38,9 @@ struct DashboardView: View {
                 // 图表区域
                 chartsSection
                 
+                // 色彩占比分析 (Pie Chart)
+                colorDistributionSection
+                
                 // 排行榜
                 HStack(alignment: .top, spacing: 20) {
                     mostWornSection
@@ -46,6 +51,32 @@ struct DashboardView: View {
         }
         .background(AppColors.surfaceBackground)
         .navigationTitle("数据概览")
+        .onAppear {
+            if allItems.count > 0 && isLoading {
+                // 模拟加载感
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    withAnimation {
+                        isLoading = false
+                    }
+                    checkMilestones()
+                }
+            } else if allItems.isEmpty {
+                isLoading = false
+            }
+        }
+    }
+    
+    private func checkMilestones() {
+        // 里程碑：每 10 件衣服庆祝一次
+        let count = allItems.count
+        if count > 0 && count % 10 == 0 {
+            let lastCelebrated = UserDefaults.standard.integer(forKey: "LastCelebratedMilestone")
+            if count > lastCelebrated {
+                showMilestoneCelebration = true
+                ThemeManager.shared.showToast("🎉 达成里程碑：衣橱已数字化 \(count) 件单品！", type: .success)
+                UserDefaults.standard.set(count, forKey: "LastCelebratedMilestone")
+            }
+        }
     }
     
     // MARK: - 欢迎区域
@@ -82,34 +113,61 @@ struct DashboardView: View {
     // MARK: - 统计卡片
     
     private var statisticsCards: some View {
-        HStack(spacing: 16) {
-            GradientStatCard(
-                title: "总衣服数",
-                value: "\(allItems.count)",
-                icon: "tshirt.fill",
-                gradient: AppColors.gradientPrimary
-            )
+        VStack(spacing: 16) {
+            HStack(spacing: 16) {
+                if isLoading {
+                    ForEach(0..<4, id: \.self) { _ in
+                        SkeletonView()
+                            .frame(height: 140)
+                    }
+                } else {
+                    GradientStatCard(
+                        title: "总衣服数",
+                        value: "\(allItems.count)",
+                        icon: "tshirt.fill",
+                        gradient: AppColors.gradientPrimary
+                    )
+                    
+                    GradientStatCard(
+                        title: "总穿着次数",
+                        value: "\(totalWearCount)",
+                        icon: "figure.walk",
+                        gradient: AppColors.gradientSecondary
+                    )
+                    
+                    GradientStatCard(
+                        title: "衣橱总价值",
+                        value: String(format: "¥%.0f", totalClosetValue),
+                        icon: "banknote.fill",
+                        gradient: AppColors.gradientWarm
+                    )
+                    
+                    GradientStatCard(
+                        title: "平均 CPV",
+                        value: String(format: "¥%.1f", averageCPV),
+                        icon: "chart.pie.fill",
+                        gradient: AppColors.gradientCool
+                    )
+                }
+            }
+            .confettiOverlay(isPresented: $showMilestoneCelebration)
+
             
-            GradientStatCard(
-                title: "总穿着次数",
-                value: "\(totalWearCount)",
-                icon: "figure.walk",
-                gradient: AppColors.gradientSecondary
-            )
-            
-            GradientStatCard(
-                title: "闲置衣物",
-                value: "\(idleItemsCount)",
-                icon: "exclamationmark.triangle.fill",
-                gradient: AppColors.gradientWarm
-            )
-            
-            GradientStatCard(
-                title: "平均穿着",
-                value: String(format: "%.1f", averageWearCount),
-                icon: "chart.bar.fill",
-                gradient: AppColors.gradientCool
-            )
+            HStack(spacing: 16) {
+                GradientStatCard(
+                    title: "闲置衣物",
+                    value: "\(idleItemsCount)",
+                    icon: "exclamationmark.triangle.fill",
+                    gradient: LinearGradient(colors: [.orange, .red], startPoint: .topLeading, endPoint: .bottomTrailing)
+                )
+                
+                GradientStatCard(
+                    title: "平均穿着",
+                    value: String(format: "%.1f", averageWearCount),
+                    icon: "chart.bar.fill",
+                    gradient: LinearGradient(colors: [.indigo, .purple], startPoint: .topLeading, endPoint: .bottomTrailing)
+                )
+            }
         }
     }
     
@@ -117,8 +175,9 @@ struct DashboardView: View {
     
     private var chartsSection: some View {
         VStack(spacing: 20) {
-            // 穿着趋势
+            // 穿着趋势 (增强版)
             WearTrendChart(data: wearTrendData)
+                .frame(minHeight: 250)
             
             // 类别和季节分布
             HStack(spacing: 20) {
@@ -126,6 +185,71 @@ struct DashboardView: View {
                 SeasonDistributionChart(data: seasonData)
             }
         }
+    }
+    
+    // MARK: - 色彩板分析
+    
+    // MARK: - 色彩占比分析
+    
+    private var colorDistributionSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            SectionHeader("衣橱色彩格调", icon: "paintpalette.fill")
+            
+            HStack(spacing: 30) {
+                // 环形图
+                Chart(colorDistribution, id: \.name) { data in
+                    SectorMark(
+                        angle: .value("占比", data.percentage),
+                        innerRadius: .ratio(0.65),
+                        angularInset: 2
+                    )
+                    .foregroundStyle(data.color)
+                    .cornerRadius(4)
+                }
+                .frame(width: 150, height: 150)
+                .chartLegend(.hidden)
+                .overlay {
+                    VStack(spacing: 2) {
+                        Text("\(allItems.count)")
+                            .font(AppFonts.title(24))
+                        Text("件衣服")
+                            .font(AppFonts.caption(10))
+                            .foregroundColor(.secondary)
+                    }
+                }
+                
+                // 图例
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(colorDistribution.prefix(5), id: \.name) { data in
+                        HStack(spacing: 8) {
+                            Circle()
+                                .fill(data.color)
+                                .frame(width: 10, height: 10)
+                            
+                            Text(data.name)
+                                .font(AppFonts.body(13))
+                            
+                            Spacer()
+                            
+                            Text("\(Int(data.percentage * 100))%")
+                                .font(AppFonts.mono(12))
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    
+                    if colorDistribution.count > 5 {
+                        Text("等 \(colorDistribution.count) 种颜色...")
+                            .font(AppFonts.caption())
+                            .foregroundColor(.secondary)
+                            .padding(.top, 4)
+                    }
+                }
+            }
+        }
+        .padding(24)
+        .background(.ultraThinMaterial)
+        .cornerRadius(24)
+        .hoverEffect()
     }
     
     // MARK: - 穿得最多
@@ -178,6 +302,15 @@ struct DashboardView: View {
     
     // MARK: - 计算属性
     
+    private var totalClosetValue: Double {
+        allItems.reduce(0) { $0 + $1.price }
+    }
+    
+    private var averageCPV: Double {
+        guard totalWearCount > 0 else { return 0 }
+        return Double(totalClosetValue) / Double(totalWearCount)
+    }
+    
     private var totalWearCount: Int {
         allItems.reduce(0) { $0 + Int($1.wearCount) }
     }
@@ -203,6 +336,26 @@ struct DashboardView: View {
             return days1 > days2
         }
         return Array(sorted.prefix(5))
+    }
+    
+    private var colorDistribution: [(name: String, color: Color, percentage: Double)] {
+        let total = Double(max(allItems.count, 1))
+        var counts: [String: Int] = [:]
+        
+        for item in allItems {
+            for colorIdent in item.colors {
+                counts[colorIdent, default: 0] += 1
+            }
+        }
+        
+        return counts.map { ident, count in
+            let colorObj = ClothingColor.from(identifier: ident)
+            return (
+                name: colorObj?.rawValue ?? ident,
+                color: ColorMapping.color(for: ident),
+                percentage: Double(count) / total
+            )
+        }.sorted { $0.percentage > $1.percentage }
     }
     
     // MARK: - 图表数据
@@ -250,10 +403,23 @@ struct EnhancedRankingRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.categoryEnum?.rawValue ?? "未分类")
                     .font(AppFonts.body())
-                if let subCategory = item.subCategory {
-                    Text(subCategory)
-                        .font(AppFonts.caption())
-                        .foregroundColor(.secondary)
+                
+                HStack(spacing: 8) {
+                    if let subCategory = item.subCategory {
+                        Text(subCategory)
+                            .font(AppFonts.caption())
+                            .foregroundColor(.secondary)
+                    }
+                    
+                    if let cpw = item.costPerWear {
+                        Text("CPV ¥\(Int(cpw))")
+                            .font(AppFonts.caption(10))
+                            .padding(.horizontal, 4)
+                            .padding(.vertical, 1)
+                            .background(cpw < 20 ? Color.green.opacity(0.1) : Color.orange.opacity(0.1))
+                            .foregroundColor(cpw < 20 ? .green : .orange)
+                            .cornerRadius(4)
+                    }
                 }
             }
             

@@ -26,20 +26,20 @@ extension ClothingItem {
     
     /// 季节列表
     var season: [String] {
-        get { seasonData ?? [] }
-        set { seasonData = newValue.isEmpty ? nil : newValue }
+        get { (seasonData as? [String]) ?? [] }
+        set { seasonData = newValue.isEmpty ? nil : newValue as NSArray }
     }
     
     /// 颜色列表
     var colors: [String] {
-        get { colorsData ?? [] }
-        set { colorsData = newValue.isEmpty ? nil : newValue }
+        get { (colorsData as? [String]) ?? [] }
+        set { colorsData = newValue.isEmpty ? nil : newValue as NSArray }
     }
     
     /// 材质列表
     var materials: [String] {
-        get { materialsData ?? [] }
-        set { materialsData = newValue.isEmpty ? nil : newValue }
+        get { (materialsData as? [String]) ?? [] }
+        set { materialsData = newValue.isEmpty ? nil : newValue as NSArray }
     }
     
     // MARK: - 类型安全的访问器
@@ -161,5 +161,21 @@ extension ClothingItem {
         request.predicate = NSPredicate(format: "wearCount >= %d", minCount)
         request.sortDescriptors = [NSSortDescriptor(keyPath: \ClothingItem.wearCount, ascending: false)]
         return request
+    }
+}
+
+// MARK: - 穿搭记录反向关系
+
+extension ClothingItem {
+    
+    /// 获取包含此衣物的所有穿搭记录
+    var outfitRecords: [OutfitRecord] {
+        let set = outfits as? Set<OutfitRecord> ?? []
+        return set.sorted { $0.date ?? Date() > ($1.date ?? Date()) }
+    }
+    
+    /// 最近一次穿搭记录
+    var lastOutfitRecord: OutfitRecord? {
+        outfitRecords.first
     }
 }
