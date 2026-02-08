@@ -20,6 +20,7 @@ struct AIRecognitionResult: Codable {
 
 /// AI 识别服务
 /// 支持多个 AI 提供商
+@MainActor
 class AIRecognitionService {
     
     static let shared = AIRecognitionService()
@@ -45,35 +46,32 @@ class AIRecognitionService {
     
     // MARK: - 识别入口
     
-    func recognizeClothing(image: NSImage, completion: @escaping (AIRecognitionResult?) -> Void) {
+    func recognizeClothing(image: NSImage) async -> AIRecognitionResult? {
         guard let base64 = imageToBase64(image) else {
-            completion(nil)
-            return
+            return nil
         }
         
         let config = AIConfigManager.shared.currentConfig
         
         guard !config.apiKey.isEmpty else {
             print("未配置 \(config.provider.displayName) API Key")
-            completion(nil)
-            return
+            return nil
         }
         
         switch config.provider {
         case .openAI:
-            callOpenAI(base64Image: base64, config: config, completion: completion)
+            return await callOpenAI(base64Image: base64, config: config)
         case .gemini:
-            callGemini(base64Image: base64, config: config, completion: completion)
+            return await callGemini(base64Image: base64, config: config)
         }
     }
     
     // MARK: - OpenAI API
     
-    private func callOpenAI(base64Image: String, config: AIProviderConfig, completion: @escaping (AIRecognitionResult?) -> Void) {
+    private func callOpenAI(base64Image: String, config: AIProviderConfig) async -> AIRecognitionResult? {
         guard let url = URL(string: config.effectiveAPIURL) else {
             print("❌ [AI] 无效的 API URL: \(config.effectiveAPIURL)")
-            completion(nil)
-            return
+            return nil
         }
         
         print("🔄 [AI] 开始调用 \(config.provider.displayName)")
@@ -98,8 +96,7 @@ class AIRecognitionService {
         ]
         
         guard let httpBody = try? JSONSerialization.data(withJSONObject: requestBody) else {
-            completion(nil)
-            return
+            return nil
         }
         
         var request = URLRequest(url: url)
@@ -108,21 +105,11 @@ class AIRecognitionService {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = httpBody
         
-        URLSession.shared.dataTask(with: request) { data, response, error in
-            if let error = error {
-                print("❌ [AI] 网络错误: \(error.localizedDescription)")
-                DispatchQueue.main.async { completion(nil) }
-                return
-            }
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
             
             if let httpResponse = response as? HTTPURLResponse {
                 print("📡 [AI] HTTP 状态码: \(httpResponse.statusCode)")
-            }
-            
-            guard let data = data else {
-                print("❌ [AI] 无响应数据")
-                DispatchQueue.main.async { completion(nil) }
-                return
             }
             
             // 打印原始响应用于调试
@@ -130,14 +117,17 @@ class AIRecognitionService {
                 print("📥 [AI] 响应: \(responseString.prefix(500))...")
             }
             
-            let result = self.parseOpenAIResponse(data)
+            let result = parseOpenAIResponse(data)
             if result == nil {
                 print("❌ [AI] 解析响应失败")
             } else {
                 print("✅ [AI] 识别成功")
             }
-            DispatchQueue.main.async { completion(result) }
-        }.resume()
+            return result
+        } catch {
+            print("❌ [AI] 网络错误: \(error.localizedDescription)")
+            return nil
+        }
     }
     
     private func parseOpenAIResponse(_ data: Data) -> AIRecognitionResult? {
@@ -154,14 +144,13 @@ class AIRecognitionService {
     
     // MARK: - Gemini API
     
-    private func callGemini(base64Image: String, config: AIProviderConfig, completion: @escaping (AIRecognitionResult?) -> Void) {
+    private func callGemini(base64Image: String, config: AIProviderConfig) async -> AIRecognitionResult? {
         let model = config.effectiveModel
         let urlString = "\(config.effectiveAPIURL)/\(model):generateContent?key=\(config.apiKey)"
         
         guard let url = URL(string: urlString) else {
             print("❌ [Gemini] 无效的 API URL")
-            completion(nil)
-            return
+            return nil
         }
         
         print("🔄 [Gemini] 开始调用")
@@ -190,8 +179,7 @@ class AIRecognitionService {
         ]
         
         guard let httpBody = try? JSONSerialization.data(withJSONObject: requestBody) else {
-            completion(nil)
-            return
+            return nil
         }
         
         var request = URLRequest(url: url)
@@ -199,21 +187,11 @@ class AIRecognitionService {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = httpBody
         
-        URLSession.shared.dataTask(with: request) { data, response, error in
-            if let error = error {
-                print("❌ [Gemini] 网络错误: \(error.localizedDescription)")
-                DispatchQueue.main.async { completion(nil) }
-                return
-            }
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
             
             if let httpResponse = response as? HTTPURLResponse {
                 print("📡 [Gemini] HTTP 状态码: \(httpResponse.statusCode)")
-            }
-            
-            guard let data = data else {
-                print("❌ [Gemini] 无响应数据")
-                DispatchQueue.main.async { completion(nil) }
-                return
             }
             
             // 打印原始响应用于调试
@@ -221,14 +199,17 @@ class AIRecognitionService {
                 print("📥 [Gemini] 响应: \(responseString.prefix(500))...")
             }
             
-            let result = self.parseGeminiResponse(data)
+            let result = parseGeminiResponse(data)
             if result == nil {
                 print("❌ [Gemini] 解析响应失败")
             } else {
                 print("✅ [Gemini] 识别成功")
             }
-            DispatchQueue.main.async { completion(result) }
-        }.resume()
+            return result
+        } catch {
+            print("❌ [Gemini] 网络错误: \(error.localizedDescription)")
+            return nil
+        }
     }
     
     private func parseGeminiResponse(_ data: Data) -> AIRecognitionResult? {
@@ -350,14 +331,12 @@ class AIRecognitionService {
 // MARK: - ClothingItem 扩展
 
 extension ClothingItem {
-    func recognizeWithAI(image: NSImage, completion: @escaping (Bool) -> Void) {
-        AIRecognitionService.shared.recognizeClothing(image: image) { result in
-            guard let result = result else {
-                completion(false)
-                return
-            }
-            AIRecognitionService.shared.applyResult(result, to: self)
-            completion(true)
+    @MainActor
+    func recognizeWithAI(image: NSImage) async -> Bool {
+        guard let result = await AIRecognitionService.shared.recognizeClothing(image: image) else {
+            return false
         }
+        AIRecognitionService.shared.applyResult(result, to: self)
+        return true
     }
 }

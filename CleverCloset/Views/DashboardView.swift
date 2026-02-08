@@ -26,6 +26,7 @@ struct DashboardView: View {
     @State private var showMilestoneCelebration = false
     @State private var showStylePassport = false
     @State private var itemAppearStates: [Bool] = Array(repeating: false, count: 10)
+    @State private var currentTips: [PredictiveTip] = []
     
     var body: some View {
         ScrollView {
@@ -68,6 +69,9 @@ struct DashboardView: View {
         }
         .background(AppColors.surfaceBackground.opacity(0.8))
         .navigationTitle("数据概览")
+        .task {
+            await updatePredictiveTips()
+        }
         .onAppear {
             if isLoading {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
@@ -121,7 +125,7 @@ struct DashboardView: View {
     
     private var predictiveTipsSection: some View {
         Group {
-            if !predictiveTips.isEmpty {
+            if !currentTips.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Image(systemName: "sparkles")
@@ -133,7 +137,7 @@ struct DashboardView: View {
                     
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 16) {
-                            ForEach(predictiveTips.enumerated().map({$0}), id: \.element.id) { index, tip in
+                            ForEach(currentTips.enumerated().map({$0}), id: \.element.id) { index, tip in
                                 HStack(spacing: 12) {
                                     ZStack {
                                         Circle()
@@ -680,9 +684,12 @@ struct DashboardView: View {
     private var achievements: [StyleAchievement] {
         StyleDNAService.shared.calculateAchievements(items: Array(allItems), records: Array(allRecords))
     }
-    private var predictiveTips: [PredictiveTip] {
-        let forecast = OutfitRecommendationService.shared.getThreeDayForecast()
-        return OutfitRecommendationService.shared.generatePredictiveTips(items: Array(allItems), forecast: forecast)
+    private func updatePredictiveTips() async {
+        let forecast = await OutfitRecommendationService.shared.getThreeDayForecast()
+        let tips = OutfitRecommendationService.shared.generatePredictiveTips(items: Array(allItems), forecast: forecast)
+        withAnimation {
+            self.currentTips = tips
+        }
     }
 }
 

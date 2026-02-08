@@ -420,7 +420,8 @@ struct AddClothingView: View {
         isRecognizing = true
         recognitionError = nil
         
-        AIRecognitionService.shared.recognizeClothing(image: image) { result in
+        Task {
+            let result = await AIRecognitionService.shared.recognizeClothing(image: image)
             isRecognizing = false
             
             guard let result = result else {

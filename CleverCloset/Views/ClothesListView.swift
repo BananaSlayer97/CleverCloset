@@ -209,6 +209,24 @@ struct FilteredList: View {
                         )
                     }
                 } else {
+                    // ✨ 结果统计提示
+                    if filter.isFiltering {
+                        HStack {
+                            Text("找到 \(clothItems.count) 件符合条件的衣物")
+                                .font(AppFonts.caption(11))
+                                .foregroundColor(.secondary)
+                            Spacer()
+                            Button("清除筛选") {
+                                withAnimation { filter.reset() }
+                            }
+                            .buttonStyle(.plain)
+                            .font(AppFonts.caption(11))
+                            .foregroundColor(AppColors.primary)
+                        }
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 8)
+                    }
+
                     // ✨ 根据视图模式切换显示
                     if viewMode == .list {
                         // 列表视图
@@ -217,9 +235,14 @@ struct FilteredList: View {
                             ForEach(groupedItems, id: \.category.identifier) { group in
                                 Section {
                                     ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
-                                        NavigationLink(value: item) {
-                                            EnhancedClothingRow(item: item, animation: animation, index: index)
-                                        }
+                                        EnhancedClothingRow(item: item, animation: animation, index: index)
+                                            .contentShape(Rectangle())
+                                            .onTapGesture {
+                                                withAnimation(.spring()) {
+                                                    selection = item
+                                                }
+                                            }
+                                            .listRowBackground(selection == item ? AppColors.primary.opacity(0.1) : Color.clear)
                                     }
                                 } header: {
                                     HStack {
@@ -243,10 +266,16 @@ struct FilteredList: View {
                                 GridItem(.adaptive(minimum: 180, maximum: 220), spacing: 16)
                             ], spacing: 16) {
                                 ForEach(Array(clothItems.enumerated()), id: \.element.id) { index, item in
-                                    NavigationLink(value: item) {
-                                        GridClothingCard(item: item, animation: animation)
-                                    }
-                                    .buttonStyle(.plain)
+                                    GridClothingCard(item: item, animation: animation)
+                                        .onTapGesture {
+                                            withAnimation(.spring()) {
+                                                selection = item
+                                            }
+                                        }
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 16)
+                                                .stroke(selection == item ? AppColors.primary : Color.clear, lineWidth: 2)
+                                        )
                                 }
                             }
                             .padding(16)
@@ -256,9 +285,10 @@ struct FilteredList: View {
             }
         }
         .task {
-            let weather = await OutfitRecommendationService.shared.getCurrentWeather()
-            withAnimation {
-                weatherCondition = weather.condition
+            if let weather = await OutfitRecommendationService.shared.getCurrentWeather() {
+                withAnimation {
+                    weatherCondition = weather.condition
+                }
             }
         }
     }
@@ -527,35 +557,145 @@ struct QuickFilterBar: View {
     @ObservedObject var filter: ClothingFilter
     
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
-                ForEach(ClothingFilter.QuickFilterType.allCases) { type in
-                    Button {
-                        withAnimation(AppAnimations.quick) {
-                            filter.activeQuickFilter = type
-                        }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: type.icon)
-                                .font(.system(size: 14))
-                            Text(type.rawValue)
-                                .font(AppFonts.body(13))
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(filter.activeQuickFilter == type ? AppColors.primary : Color.primary.opacity(0.05))
-                        .foregroundColor(filter.activeQuickFilter == type ? .white : .primary)
-                        .cornerRadius(20)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 20)
-                                .stroke(Color.primary.opacity(0.1), lineWidth: 0.5)
-                        )
+        VStack(spacing: 0) {
+            // 第一层：智能筛选 + 大类图标
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 16) {
+                    // 1. 全部按钮
+                    filterButton(title: "全部", icon: "square.grid.2x2", isSelected: isAllSelected) {
+                        withAnimation { filter.reset() }
                     }
-                    .buttonStyle(.plain)
+                    
+                    Divider().frame(height: 20)
+                    
+                    // 2. 智能筛选组
+                    ForEach([ClothingFilter.QuickFilterType.recent, .popular, .highValue, .idle], id: \.self) { type in
+                        filterButton(title: type.rawValue, icon: type.icon, isSelected: filter.activeQuickFilter == type) {
+                            withAnimation { filter.activeQuickFilter = type }
+                        }
+                    }
+                    
+                    Divider().frame(height: 20)
+                    
+                    // 3. 大类图标组
+                    ForEach(ClothingCategory.allCases, id: \.self) { category in
+                        categoryButton(category)
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 14)
+            }
+            
+            // 第二层：展开的子类（当选中且仅选中一个大类时展示）
+            if let selectedCategory = currentSingleCategory {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        Text("\(selectedCategory.rawValue)细分:")
+                            .font(AppFonts.caption(11))
+                            .foregroundColor(.secondary)
+                            .padding(.trailing, 4)
+                        
+                        ForEach(selectedCategory.subCategories, id: \.identifier) { sub in
+                            let isSubSelected = filter.selectedSubCategories.contains(sub.rawValue)
+                            Button {
+                                withAnimation(AppAnimations.quick) {
+                                    if isSubSelected {
+                                        filter.selectedSubCategories.remove(sub.rawValue)
+                                    } else {
+                                        filter.selectedSubCategories.insert(sub.rawValue)
+                                    }
+                                }
+                            } label: {
+                                Text(sub.rawValue)
+                                    .font(AppFonts.caption(12))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .background(isSubSelected ? AppColors.primary.opacity(0.15) : Color.primary.opacity(0.04))
+                                    .foregroundColor(isSubSelected ? AppColors.primary : .secondary)
+                                    .cornerRadius(8)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .stroke(isSubSelected ? AppColors.primary : Color.clear, lineWidth: 1)
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 14)
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .background(VisualEffectView(material: .titlebar, blendingMode: .withinWindow))
+    }
+    
+    // MARK: - 辅助组件
+    
+    private var isAllSelected: Bool {
+        !filter.isFiltering
+    }
+    
+    private var currentSingleCategory: ClothingCategory? {
+        guard filter.selectedCategories.count == 1,
+              let catId = filter.selectedCategories.first else { return nil }
+        return ClothingCategory.from(identifier: catId)
+    }
+    
+    private func filterButton(title: String, icon: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: icon)
+                    .font(.system(size: 13))
+                Text(title)
+                    .font(AppFonts.headline(13))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(isSelected ? AppColors.primary : Color.primary.opacity(0.05))
+            .foregroundColor(isSelected ? .white : .primary)
+            .cornerRadius(10)
+        }
+        .buttonStyle(.plain)
+        .ccHoverEffect()
+    }
+    
+    private func categoryButton(_ category: ClothingCategory) -> some View {
+        let isSelected = filter.selectedCategories.contains(category.identifier)
+        return Button {
+            withAnimation(AppAnimations.liquid) {
+                if isSelected {
+                    filter.selectedCategories.remove(category.identifier)
+                    filter.selectedSubCategories.removeAll()
+                } else {
+                    filter.selectedCategories = [category.identifier]
+                    filter.selectedSubCategories.removeAll()
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 12)
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: categoryIcon(for: category))
+                    .font(.system(size: 18))
+                    .frame(width: 20, height: 20) // ✨ 固定宽高确保对齐
+                Text(category.rawValue)
+                    .font(AppFonts.caption(10))
+            }
+            .frame(width: 50) // ✨ 略微加宽防止文字溢出
+            .foregroundColor(isSelected ? AppColors.primary : .secondary)
+            .scaleEffect(isSelected ? 1.1 : 1.0)
+        }
+        .buttonStyle(.plain)
+        .ccHoverEffect()
+    }
+    
+    private func categoryIcon(for category: ClothingCategory) -> String {
+        switch category {
+        case .top: return "tshirt"
+        case .bottom: return "hanger"
+        case .dress: return "sparkles" // ✨ 使用兼容性更好的图标
+        case .outer: return "cloud.sun.rain"
+        case .shoes: return "shoe"
+        case .accessory: return "handbag"
         }
     }
 }
@@ -566,66 +706,103 @@ struct GridClothingCard: View {
     let item: ClothingItem
     var animation: Namespace.ID
     
+    @State private var isHovered = false
+    
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // 图片
-            if let imagePath = item.imagePath,
-               let image = ImageManager.shared.loadImage(relativePath: imagePath) {
-                Image(nsImage: image)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(height: 200)
-                    .clipped()
-                    .cornerRadius(12)
-            } else {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Color.gray.opacity(0.2))
-                        .frame(height: 200)
-                    Image(systemName: "tshirt.fill")
-                        .font(.system(size: 48))
-                        .foregroundColor(.gray.opacity(0.5))
-                }
-            }
-            
-            // 信息
-            VStack(alignment: .leading, spacing: 4) {
-                if let name = item.name {
-                    Text(name)
-                        .font(AppFonts.headline(14))
-                        .lineLimit(2)
+        VStack(alignment: .leading, spacing: 0) {
+            // 图片区域
+            ZStack(alignment: .topTrailing) {
+                if let imagePath = item.imagePath,
+                   let image = ImageManager.shared.loadImage(relativePath: imagePath) {
+                    Image(nsImage: image)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(height: 180)
+                        .clipped()
                 } else {
-                    Text(item.categoryEnum?.rawValue ?? "未分类")
-                        .font(AppFonts.headline(14))
-                        .foregroundColor(.secondary)
+                    ZStack {
+                        Rectangle()
+                            .fill(Color.gray.opacity(0.1))
+                            .frame(height: 180)
+                        Image(systemName: "tshirt.fill")
+                            .font(.system(size: 40))
+                            .foregroundColor(.gray.opacity(0.3))
+                    }
                 }
                 
+                // 悬浮标签：穿着次数
+                if item.wearCount > 0 {
+                    HStack(spacing: 4) {
+                        Image(systemName: "flame.fill")
+                            .font(.system(size: 10))
+                        Text("\(item.wearCount)")
+                            .font(.system(size: 11, weight: .bold))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(.ultraThinMaterial)
+                    .background(Color.orange.opacity(0.6))
+                    .clipShape(Capsule())
+                    .padding(8)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            
+            // 信息区域
+            VStack(alignment: .leading, spacing: 6) {
+                // 第一行：类别 & 品牌
+                HStack(alignment: .firstTextBaseline) {
+                    Text(item.subCategory ?? item.categoryEnum?.rawValue ?? "未分类")
+                        .font(AppFonts.headline(15))
+                        .lineLimit(1)
+                    
+                    if let brand = item.brand, !brand.isEmpty {
+                        Text(brand)
+                            .font(AppFonts.caption(11))
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+                
+                // 第二行：颜色点 & 购买价格
                 HStack {
+                    // 颜色点堆叠
+                    if !item.colors.isEmpty {
+                        HStack(spacing: -6) {
+                            ForEach(item.colors.prefix(3), id: \.self) { colorId in
+                                Circle()
+                                    .fill(ColorMapping.color(for: colorId))
+                                    .frame(width: 14, height: 14)
+                                    .overlay(Circle().stroke(.background, lineWidth: 1.5))
+                                    .shadow(color: .black.opacity(0.1), radius: 1, x: 0, y: 1)
+                            }
+                        }
+                    }
+                    
+                    Spacer()
+                    
                     if item.price > 0 {
                         Text(item.priceText)
-                            .font(AppFonts.caption(12))
-                            .foregroundColor(.secondary)
-                    }
-                    Spacer()
-                    if item.wearCount > 0 {
-                        HStack(spacing: 2) {
-                            Image(systemName: "figure.walk")
-                                .font(.system(size: 10))
-                            Text("\(item.wearCount)")
-                                .font(AppFonts.caption(12))
-                        }
-                        .foregroundColor(.secondary)
+                            .font(AppFonts.mono(12))
+                            .foregroundColor(AppColors.primary.opacity(0.8))
                     }
                 }
             }
-            .padding(.horizontal, 8)
-            .padding(.bottom, 8)
+            .padding(12)
         }
+        .background(Color(NSColor.controlBackgroundColor).opacity(0.5))
         .background(.ultraThinMaterial)
         .cornerRadius(16)
         .overlay(
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.primary.opacity(0.1), lineWidth: 0.5)
+                .stroke(isHovered ? AppColors.primary.opacity(0.3) : Color.primary.opacity(0.08), lineWidth: 1.5)
         )
+        .shadow(color: .black.opacity(isHovered ? 0.12 : 0.05), radius: isHovered ? 12 : 6, x: 0, y: isHovered ? 6 : 3)
+        .scaleEffect(isHovered ? 1.02 : 1.0)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
     }
 }

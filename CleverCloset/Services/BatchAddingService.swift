@@ -92,14 +92,7 @@ class BatchAddingService: ObservableObject {
                 
                 group.addTask {
                     // 1. 并发执行 AI 识别
-                    let result = await self.recognize(image: image)
-                    
-                    // 2. 并发执行去背 (已按用户要求移除)
-                    // var processedImage: NSImage? = nil
-                    // if let result = result {
-                    //    try? await processedImage = ImageProcessingService.shared.removeBackground(from: image)
-                    // }
-                    
+                    let result = await AIRecognitionService.shared.recognizeClothing(image: image)
                     return (index, result, nil)
                 }
             }
@@ -118,14 +111,6 @@ class BatchAddingService: ObservableObject {
         
         // 继续处理下一批
         await processNextBatch()
-    }
-    
-    private func recognize(image: NSImage) async -> AIRecognitionResult? {
-        return await withCheckedContinuation { continuation in
-            AIRecognitionService.shared.recognizeClothing(image: image) { result in
-                continuation.resume(returning: result)
-            }
-        }
     }
     
     /// 移除项目

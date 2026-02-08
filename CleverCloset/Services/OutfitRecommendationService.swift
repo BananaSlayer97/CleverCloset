@@ -77,68 +77,19 @@ class OutfitRecommendationService {
     
     // MARK: - 获取天气
     
-    func getCurrentWeather() async -> WeatherInfo {
+    func getCurrentWeather() async -> WeatherInfo? {
         do {
             return try await WeatherService.shared.getCurrentWeather()
         } catch {
-            #if DEBUG
             print("获取天气失败: \(error.localizedDescription)")
-            #endif
-            // 失败时返回模拟数据
-            return simulateWeather()
+            return nil
         }
-    }
-    
-    // MARK: - 模拟天气 (备用)
-    
-    private func simulateWeather() -> WeatherInfo {
-        let month = Calendar.current.component(.month, from: Date())
-        
-        let temperature: Double
-        let condition: WeatherCondition
-        
-        switch month {
-        case 12, 1, 2:
-            temperature = Double.random(in: -5...8)
-            condition = Bool.random() ? .cloudy : .snowy
-        case 3, 4, 5:
-            temperature = Double.random(in: 12...22)
-            condition = Bool.random() ? .sunny : .cloudy
-        case 6, 7, 8:
-            temperature = Double.random(in: 25...35)
-            condition = Bool.random() ? .sunny : .rainy
-        default:
-            temperature = Double.random(in: 10...20)
-            condition = .cloudy
-        }
-        
-        return WeatherInfo(
-            temperature: temperature,
-            condition: condition,
-            humidity: Double.random(in: 40...80)
-        )
-    }
-    
-    /// 模拟 3 日天气预报
-    func getThreeDayForecast() -> [WeatherInfo] {
-        var forecasts: [WeatherInfo] = []
-        for i in 1...3 {
-            let weather = simulateWeather()
-            // 简单模拟趋势：每过一天温度可能变化
-            let baseTemp = weather.temperature
-            forecasts.append(WeatherInfo(
-                temperature: baseTemp + Double(i) * 1.5,
-                condition: weather.condition,
-                humidity: weather.humidity
-            ))
-        }
-        return forecasts
     }
     
     // MARK: - 生成推荐
     
     func generateRecommendations(
-        weather: WeatherInfo,
+        weather: WeatherInfo?,
         items: [ClothingItem],
         recentRecords: [OutfitRecord],
         count: Int = 3
@@ -151,9 +102,9 @@ class OutfitRecommendationService {
         let outers = items.filter { $0.category == "outer" }
         
         // 过滤适合当前季节的衣物
-        let suitableTops = filterBySeason(tops, seasons: weather.recommendedSeason)
-        let suitableBottoms = filterBySeason(bottoms, seasons: weather.recommendedSeason)
-        let suitableOuters = filterBySeason(outers, seasons: weather.recommendedSeason)
+        let suitableTops = weather != nil ? filterBySeason(tops, seasons: weather!.recommendedSeason) : tops
+        let suitableBottoms = weather != nil ? filterBySeason(bottoms, seasons: weather!.recommendedSeason) : bottoms
+        let suitableOuters = weather != nil ? filterBySeason(outers, seasons: weather!.recommendedSeason) : outers
         
         // 获取最近穿过的衣物 ID
         let recentItemIDs = Set(recentRecords.flatMap { record in
@@ -183,18 +134,27 @@ class OutfitRecommendationService {
             }
             
             // 3. 冷天加外套
-            if weather.temperature < 15 {
+            if let w = weather, w.temperature < 15 {
                 if let outer = selectItemWithWeights(from: suitableOuters, recentIDs: recentItemIDs) {
                     outfitItems.append(outer)
-                    let evaluation = evaluateItem(outer, recentIDs: recentItemIDs, weather: weather)
+                    let evaluation = evaluateItem(outer, recentIDs: recentItemIDs, weather: w)
                     totalScore += evaluation.score
                     if let reason = evaluation.reason { reasons.append(reason) }
                     reasons.append("天气较冷, 建议保暖")
                 }
+            } else if weather == nil {
+                // 无天气时，根据库存情况随机决定是否加入外套推荐
+                if let outer = selectItemWithWeights(from: suitableOuters, recentIDs: recentItemIDs), Bool.random() {
+                    outfitItems.append(outer)
+                }
             }
             
             // 基于天气的理由
-            reasons.insert("适合 \(Int(weather.temperature))°C \(weather.condition.rawValue)天气", at: 0)
+            if let w = weather {
+                reasons.insert("适合 \(Int(w.temperature))°C \(w.condition.rawValue)天气", at: 0)
+            } else {
+                reasons.insert("根据您的衣橱资产为您精心挑选", at: 0)
+            }
             
             if !outfitItems.isEmpty {
                 recommendations.append(OutfitRecommendation(
@@ -212,30 +172,6 @@ class OutfitRecommendationService {
     func generatePredictiveTips(items: [ClothingItem], forecast: [WeatherInfo]) -> [PredictiveTip] {
         var tips: [PredictiveTip] = []
         
-        guard let tomorrow = forecast.first else { return [] }
-        
-        // 1. 降温预警
-        let currentWeather = simulateWeather() // 简化逻辑
-        if tomorrow.temperature < currentWeather.temperature - 5 {
-            tips.append(PredictiveTip(
-                title: "气温骤降预警",
-                subtitle: "明天将降温 \(Int(currentWeather.temperature - tomorrow.temperature))°C，建议翻出厚外套或围巾。",
-                icon: "thermometer.snowflake",
-                severity: .warning
-            ))
-        }
-        
-        // 2. 雨天提醒
-        if forecast.contains(where: { $0.condition == .rainy }) {
-            tips.append(PredictiveTip(
-                title: "连阴雨预警",
-                subtitle: "未来 3 天有雨，建议准备好防水鞋靴或深色外衣。",
-                icon: "cloud.heavyrain.fill",
-                severity: .warning
-            ))
-        }
-        
-        // 3. 闲置激活 (智慧管家式提醒)
         let idleCount = items.filter { $0.isIdle }.count
         if idleCount > 5 {
             tips.append(PredictiveTip(
@@ -246,14 +182,16 @@ class OutfitRecommendationService {
             ))
         }
         
-        // 4. 季节切换仪式感
-        if tomorrow.temperature > 25 && currentWeather.temperature <= 25 {
+        if forecast.isEmpty {
             tips.append(PredictiveTip(
-                title: "初夏穿搭启程",
-                subtitle: "温度回升，是时候检查你的夏装库存并进行搭配实验了。",
-                icon: "leaf.fill",
-                severity: .ritual
+                title: "配置天气服务",
+                subtitle: "连接 OpenWeatherMap 即可解锁气温预警与精准穿搭建议。",
+                icon: "cloud.sun.fill",
+                severity: .info
             ))
+        } else if let tomorrow = forecast.first {
+            // 这里可以放置基于真实预报的逻辑
+            // 例如：if tomorrow.temperature < ...
         }
         
         return tips
@@ -261,7 +199,7 @@ class OutfitRecommendationService {
     
     // MARK: - 核心评估逻辑
     
-    private func evaluateItem(_ item: ClothingItem, recentIDs: Set<String>, weather: WeatherInfo) -> (score: Double, reason: String?) {
+    private func evaluateItem(_ item: ClothingItem, recentIDs: Set<String>, weather: WeatherInfo?) -> (score: Double, reason: String?) {
         var score: Double = 0
         var reason: String? = nil
         
@@ -340,12 +278,9 @@ class OutfitRecommendationService {
         }
     }
     
-    private func selectItem(from items: [ClothingItem], avoiding recentIDs: Set<String>) -> ClothingItem? {
-        // 优先选择最近没穿过的
-        let notRecent = items.filter { !recentIDs.contains($0.id?.uuidString ?? "") }
-        if !notRecent.isEmpty {
-            return notRecent.randomElement()
-        }
-        return items.randomElement()
+    func getThreeDayForecast() async -> [WeatherInfo] {
+        // 由于目前 WeatherService 只实现了当前天气，暂不提供真实 3 日预报
+        // 后续可扩展接口返回真实数据
+        return []
     }
 }

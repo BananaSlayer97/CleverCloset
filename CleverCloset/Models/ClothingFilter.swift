@@ -14,6 +14,7 @@ class ClothingFilter: ObservableObject {
     @Published var selectedCategories: Set<String> = []
     @Published var selectedSeasons: Set<String> = []
     @Published var selectedColors: Set<String> = []
+    @Published var selectedSubCategories: Set<String> = [] // ✨ 新增子类筛选
     @Published var sortOption: SortOption = .dateDesc
     @Published var activeQuickFilter: QuickFilterType = .all
 
@@ -58,6 +59,7 @@ class ClothingFilter: ObservableObject {
         selectedCategories = []
         selectedSeasons = []
         selectedColors = []
+        selectedSubCategories = [] // ✨ 重置子类
         sortOption = .dateDesc
         activeQuickFilter = .all
     }
@@ -127,6 +129,10 @@ class ClothingFilter: ObservableObject {
         if !selectedColors.isEmpty {
             let colorPredicates = selectedColors.map { NSPredicate(format: "colorsData CONTAINS %@", $0) }
             predicates.append(NSCompoundPredicate(orPredicateWithSubpredicates: colorPredicates))
+        }
+
+        if !selectedSubCategories.isEmpty {
+            predicates.append(NSPredicate(format: "subCategory IN %@", selectedSubCategories))
         }
         
         if predicates.isEmpty {

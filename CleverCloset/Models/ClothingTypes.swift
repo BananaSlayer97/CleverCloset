@@ -30,6 +30,23 @@ enum ClothingCategory: String, CaseIterable, Codable {
     static func from(identifier: String) -> ClothingCategory? {
         return allCases.first { $0.identifier == identifier }
     }
+    
+    var subCategories: [ClothingSubCategory] {
+        switch self {
+        case .top:
+            return [.tShirt, .shirt, .sweater, .hoodie, .vest, .tank]
+        case .bottom:
+            return [.jeans, .trousers, .shorts, .slacks, .leggings]
+        case .dress:
+            return [.dress, .skirt, .pleatedSkirt, .aLineSkirt]
+        case .outer:
+            return [.jacket, .coat, .downJacket, .trenchCoat]
+        case .shoes:
+            return [.sneakers, .boots, .sandals, .heels, .loafers]
+        case .accessory:
+            return [] // 随需添加
+        }
+    }
 }
 
 /// 衣物子类别
