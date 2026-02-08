@@ -60,45 +60,4 @@ struct GradientStatCard: View {
     }
 }
 
-// MARK: - 排行榜卡片
-struct RankingCard<Content: View>: View {
-    let title: String
-    let icon: String
-    let iconColor: Color
-    let content: Content
-    
-    @State private var appeared = false
-    
-    init(title: String, icon: String, iconColor: Color, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.icon = icon
-        self.iconColor = iconColor
-        self.content = content()
-    }
-    
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.title3)
-                    .foregroundColor(iconColor)
-                Text(title)
-                    .font(AppFonts.headline())
-            }
-            
-            content
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.ultraThinMaterial)
-        .cornerRadius(20)
-        .shadow(color: .black.opacity(0.05), radius: 10, x: 0, y: 5)
-        .opacity(appeared ? 1.0 : 0.0)
-        .offset(y: appeared ? 0 : 20)
-        .onAppear {
-            withAnimation(AppAnimations.smooth.delay(0.2)) {
-                appeared = true
-            }
-        }
-    }
-}
+

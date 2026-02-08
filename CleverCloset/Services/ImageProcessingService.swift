@@ -107,9 +107,7 @@ actor ImageProcessingService {
             throw ProcessingError.invalidImage
         }
         
-        // 创建 CIContext
-        let context = CIContext()
-        let ciImage = CIImage(cgImage: cgImage)
+
         
         // 1. 获取非透明区域的边界
         // 使用 CIAreaOfUseFilter (macOS 14+) 或手动计算

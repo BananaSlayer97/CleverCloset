@@ -11,6 +11,8 @@ import SwiftUI
 struct SkeletonView: View {
     @State private var isAnimating = false
     
+    init() {}
+    
     var body: some View {
         RoundedRectangle(cornerRadius: 8)
             .fill(

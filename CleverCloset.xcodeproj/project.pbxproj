@@ -10,9 +10,22 @@
 		56CB0F7A2F385262005E21C4 /* CleverCloset.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CleverCloset.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		56CB104B2F391B8C005E21C4 /* Exceptions for "CleverCloset" folder in "CleverCloset" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 56CB0F792F385262005E21C4 /* CleverCloset */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		56CB0F7C2F385262005E21C4 /* CleverCloset */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				56CB104B2F391B8C005E21C4 /* Exceptions for "CleverCloset" folder in "CleverCloset" target */,
+			);
 			path = CleverCloset;
 			sourceTree = "<group>";
 		};
@@ -270,7 +283,9 @@
 				ENABLE_RESOURCE_ACCESS_USB = NO;
 				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CleverCloset/Info.plist;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "我们需要您的位置以提供当地天气和穿搭建议";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -312,7 +327,9 @@
 				ENABLE_RESOURCE_ACCESS_USB = NO;
 				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CleverCloset/Info.plist;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "我们需要您的位置以提供当地天气和穿搭建议";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

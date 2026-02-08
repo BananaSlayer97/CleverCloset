@@ -91,11 +91,13 @@ enum ClothingSubCategory: String, CaseIterable, Codable {
 }
 
 /// 季节
-enum Season: String, CaseIterable, Codable {
+enum Season: String, CaseIterable, Codable, Identifiable {
     case spring = "春季"
     case summer = "夏季"
     case autumn = "秋季"
     case winter = "冬季"
+    
+    var id: String { identifier }
     
     var identifier: String {
         switch self {
@@ -112,7 +114,7 @@ enum Season: String, CaseIterable, Codable {
 }
 
 /// 常见颜色
-enum ClothingColor: String, CaseIterable, Codable {
+enum ClothingColor: String, CaseIterable, Codable, Identifiable {
     case white = "白色"
     case black = "黑色"
     case gray = "灰色"
@@ -126,6 +128,8 @@ enum ClothingColor: String, CaseIterable, Codable {
     case orange = "橙色"
     case navy = "藏青色"
     case beige = "米色"
+    
+    var id: String { identifier }
     
     var identifier: String {
         switch self {
@@ -151,7 +155,7 @@ enum ClothingColor: String, CaseIterable, Codable {
 }
 
 /// 常见材质
-enum ClothingMaterial: String, CaseIterable, Codable {
+enum ClothingMaterial: String, CaseIterable, Codable, Identifiable {
     case cotton = "棉"
     case polyester = "涤纶"
     case wool = "羊毛"
@@ -162,6 +166,8 @@ enum ClothingMaterial: String, CaseIterable, Codable {
     case nylon = "尼龙"
     case cashmere = "羊绒"
     case blend = "混纺"
+    
+    var id: String { identifier }
     
     var identifier: String {
         return rawValue

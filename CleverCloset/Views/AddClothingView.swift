@@ -13,20 +13,15 @@ struct AddClothingView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.dismiss) private var dismiss
     
-    // 初始图片 (从外部传入)
     let initialImage: NSImage?
     
-    // 图片状态
     @State private var selectedImage: NSImage?
-    @State private var originalImage: NSImage? // 保存原图用于撤销
+    @State private var originalImage: NSImage?
     @State private var isShowingImagePicker = false
     @State private var isRemovingBackground = false
-    
-    // AI 识别状态
     @State private var isRecognizing = false
     @State private var recognitionError: String?
     
-    // 表单数据
     @State private var category: ClothingCategory = .top
     @State private var subCategory: String = ""
     @State private var brand: String = ""
@@ -35,507 +30,179 @@ struct AddClothingView: View {
     @State private var selectedMaterials: Set<String> = []
     @State private var price: String = ""
     
-    // 保存状态
     @State private var isSaving = false
     @State private var showError = false
     @State private var errorMessage = ""
     
+    init(initialImage: NSImage? = nil) {
+        self.initialImage = initialImage
+    }
+    
     var body: some View {
         VStack(spacing: 0) {
-            // 标题栏
-            HStack {
-                Button("取消") {
-                    dismiss()
-                }
-                .keyboardShortcut(.cancelAction)
-                
-                Spacer()
-                
-                Text("添加衣服")
-                    .font(.headline)
-                
-                Spacer()
-                
-                Button("保存") {
-                    saveClothing()
-                }
-                .keyboardShortcut(.defaultAction)
-                .disabled(selectedImage == nil || isSaving)
-            }
-            .padding()
-            .background(Color(NSColor.windowBackgroundColor))
-            
+            header
             Divider()
-            
-            // 内容区域
             ScrollView {
                 VStack(spacing: 20) {
-                    // AI 识别状态提示
-                    if isRecognizing {
-                        HStack(spacing: 12) {
-                            ProgressView()
-                                .scaleEffect(0.8)
-                            Text("AI 正在识别中...")
-                                .font(AppFonts.body())
-                                .foregroundColor(.secondary)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(AppColors.primary.opacity(0.1))
-                        .cornerRadius(12)
-                    } else if let error = recognitionError {
-                        HStack(spacing: 12) {
-                            Image(systemName: "exclamationmark.triangle")
-                                .foregroundColor(.orange)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("AI 识别失败")
-                                    .font(AppFonts.headline())
-                                Text(error)
-                                    .font(AppFonts.caption())
-                                    .foregroundColor(.secondary)
-                            }
-                            Spacer()
-                            Button("重试") {
-                                if let image = selectedImage {
-                                    performAIRecognition(image: image)
-                                }
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
-                        .background(Color.orange.opacity(0.1))
-                        .cornerRadius(12)
-                    }
+                    AIRecognitionStatusView(isRecognizing: isRecognizing, error: recognitionError, onRetry: {
+                        if let img = selectedImage { performAIRecognition(image: img) }
+                    })
                     
-                    // 图片选择区域
-                    imagePickerSection
+                    ImagePickerSection(
+                        selectedImage: $selectedImage,
+                        originalImage: $originalImage,
+                        isRemovingBackground: $isRemovingBackground,
+                        isRecognizing: isRecognizing,
+                        onPickImage: openImagePicker,
+                        onRetryRecognition: { if let img = selectedImage { performAIRecognition(image: img) } },
+                        onRemoveBackground: performBackgroundRemoval
+                    )
                     
                     Divider()
-                    
-                    // 基本信息
                     basicInfoSection
-                    
                     Divider()
-                    
-                    // 季节选择
-                    seasonSection
-                    
-                    Divider()
-                    
-                    // 颜色选择
-                    colorSection
-                    
-                    Divider()
-                    
-                    // 材质选择
-                    materialSection
+                    tagSections
                 }
                 .padding()
             }
         }
         .frame(minWidth: 500, minHeight: 600)
-        .onAppear {
-            if let image = initialImage {
-                selectedImage = image
-                originalImage = image
-                performAIRecognition(image: image)
-            }
-        }
-        .alert("保存失败", isPresented: $showError) {
-            Button("确定") { }
-        } message: {
-            Text(errorMessage)
-        }
+        .onAppear { handleInitialImage() }
+        .alert("保存失败", isPresented: $showError) { Button("确定") {} } message: { Text(errorMessage) }
     }
     
-    // MARK: - 图片选择区域
-    
-    private var imagePickerSection: some View {
-        VStack(spacing: 12) {
-            Text("选择图片")
-                .font(.headline)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            
-            if let image = selectedImage {
-                // 显示已选择的图片
-                ZStack {
-                    // 如果已去背，添加一个淡灰色背景以突显主体
-                    if isRemovingBackground == false && originalImage != nil && selectedImage != originalImage {
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(Color(nsColor: .controlBackgroundColor))
-                            .frame(maxHeight: 200)
-                    }
-                    
-                    Image(nsImage: image)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(maxHeight: 200)
-                        .cornerRadius(12)
-                        .shadow(radius: (originalImage != nil && selectedImage != originalImage) ? 4 : 0, y: 2) // 添加投影
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
-                        )
-                    
-                    if isRemovingBackground {
-                        ZStack {
-                            Color.black.opacity(0.3).cornerRadius(12)
-                            ProgressView()
-                                .controlSize(.large)
-                        }
-                        .frame(maxHeight: 200)
-                    }
-                }
-                
-                HStack {
-                    Button("重新选择") {
-                        openImagePicker()
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(isRemovingBackground)
-                    
-                    if !isRecognizing {
-                        Button("重新识别") {
-                            performAIRecognition(image: image)
-                        }
-                        .buttonStyle(.bordered)
-                        .disabled(isRemovingBackground)
-                    }
-                    
-                    // AI 抠图按钮
-                    if #available(macOS 14.0, *) {
-                        if originalImage != nil && selectedImage != originalImage {
-                            // 已去背，显示撤销
-                            Button {
-                                if let original = originalImage {
-                                    selectedImage = original
-                                }
-                            } label: {
-                                Label("恢复原图", systemImage: "arrow.uturn.backward")
-                            }
-                            .buttonStyle(.bordered)
-                            .disabled(isRemovingBackground)
-                        } else {
-                            // 未去背
-                            Button {
-                                performBackgroundRemoval()
-                            } label: {
-                                Label("一键去背", systemImage: "scissors")
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.purple)
-                            .disabled(isRemovingBackground)
-                        }
-                    }
-                }
-            } else {
-                // 图片选择占位区域
-                Button(action: openImagePicker) {
-                    VStack(spacing: 12) {
-                        Image(systemName: "photo.badge.plus")
-                        // ... (rest of the code)
-                        .font(.system(size: 48))
-                        .foregroundColor(.secondary)
-                    
-                    Text("点击选择图片")
-                        .font(.headline)
-                        .foregroundColor(.secondary)
-                    
-                    Text("支持 JPG、PNG 格式")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-                .frame(maxWidth: .infinity)
-                .frame(height: 200)
-                .background(Color.secondary.opacity(0.1))
-                .cornerRadius(12)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(style: StrokeStyle(lineWidth: 2, dash: [8]))
-                        .foregroundColor(.secondary.opacity(0.3))
-                )
-            }
-            .buttonStyle(.plain)
+    private var header: some View {
+        HStack {
+            Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
+            Spacer()
+            Text("添加衣服").font(.headline)
+            Spacer()
+            Button("保存") { saveClothing() }
+                .keyboardShortcut(.defaultAction)
+                .disabled(selectedImage == nil || isSaving)
         }
+        .padding().background(Color(NSColor.windowBackgroundColor))
     }
-}
-    
-    // MARK: - 基本信息区域
     
     private var basicInfoSection: some View {
         VStack(spacing: 12) {
-            Text("基本信息")
-                .font(.headline)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            
+            Text("基本信息").font(.headline).frame(maxWidth: .infinity, alignment: .leading)
             HStack {
-                Text("类别")
-                    .frame(width: 60, alignment: .leading)
-                
+                Text("类别").frame(width: 60, alignment: .leading)
                 Picker("", selection: $category) {
-                    ForEach(ClothingCategory.allCases, id: \.self) { cat in
-                        Text(cat.rawValue).tag(cat)
-                    }
-                }
-                .labelsHidden()
+                    ForEach(ClothingCategory.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }.labelsHidden()
             }
-            
             HStack {
-                Text("子类别")
-                    .frame(width: 60, alignment: .leading)
-                
-                TextField("如:T恤、衬衫", text: $subCategory)
-                    .textFieldStyle(.roundedBorder)
+                Text("子类别").frame(width: 60, alignment: .leading)
+                TextField("如:T恤、衬衫", text: $subCategory).textFieldStyle(.roundedBorder)
             }
-            
             HStack {
-                Text("品牌")
-                    .frame(width: 60, alignment: .leading)
-                
-                TextField("可选", text: $brand)
-                    .textFieldStyle(.roundedBorder)
+                Text("品牌").frame(width: 60, alignment: .leading)
+                TextField("可选", text: $brand).textFieldStyle(.roundedBorder)
             }
-            
             HStack {
-                Text("价格")
-                    .frame(width: 60, alignment: .leading)
-                
-                TextField("可选", text: $price)
-                    .textFieldStyle(.roundedBorder)
+                Text("价格").frame(width: 60, alignment: .leading)
+                TextField("可选", text: $price).textFieldStyle(.roundedBorder)
             }
         }
     }
     
-    // MARK: - 季节选择区域
-    
-    private var seasonSection: some View {
-        VStack(spacing: 12) {
-            Text("适用季节")
-                .font(.headline)
-                .frame(maxWidth: .infinity, alignment: .leading)
+    private var tagSections: some View {
+        VStack(spacing: 20) {
             
-            HStack(spacing: 12) {
-                ForEach(Season.allCases, id: \.identifier) { season in
-                    Toggle(season.rawValue, isOn: Binding(
-                        get: { selectedSeasons.contains(season.identifier) },
-                        set: { isOn in
-                            if isOn {
-                                selectedSeasons.insert(season.identifier)
-                            } else {
-                                selectedSeasons.remove(season.identifier)
-                            }
-                        }
-                    ))
-                    .toggleStyle(.button)
-                }
+            tagModule(title: "适用季节", items: Season.allCases) { (season: Season) in
+                SeasonTagButton(season: season, isSelected: selectedSeasons.contains(season.identifier), action: {
+                    if selectedSeasons.contains(season.identifier) { selectedSeasons.remove(season.identifier) }
+                    else { selectedSeasons.insert(season.identifier) }
+                })
+            }
+            Divider()
+            tagModule(title: "颜色", items: ClothingColor.allCases) { (color: ClothingColor) in
+                ColorTagButton(color: color, isSelected: selectedColors.contains(color.identifier), action: {
+                    if selectedColors.contains(color.identifier) { selectedColors.remove(color.identifier) }
+                    else { selectedColors.insert(color.identifier) }
+                })
+            }
+            Divider()
+            tagModule(title: "材质", items: ClothingMaterial.allCases) { (material: ClothingMaterial) in
+                MaterialTagButton(material: material, isSelected: selectedMaterials.contains(material.identifier), action: {
+                    if selectedMaterials.contains(material.identifier) { selectedMaterials.remove(material.identifier) }
+                    else { selectedMaterials.insert(material.identifier) }
+                })
             }
         }
     }
     
-    // MARK: - 颜色选择区域
-    
-    private var colorSection: some View {
+    private func tagModule<T: CaseIterable & Identifiable, V: View>(title: String, items: T.AllCases, @ViewBuilder content: @escaping (T) -> V) -> some View {
         VStack(spacing: 12) {
-            Text("颜色")
-                .font(.headline)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            
+            Text(title).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 8) {
-                ForEach(ClothingColor.allCases, id: \.identifier) { color in
-                    Toggle(color.rawValue, isOn: Binding(
-                        get: { selectedColors.contains(color.identifier) },
-                        set: { isOn in
-                            if isOn {
-                                selectedColors.insert(color.identifier)
-                            } else {
-                                selectedColors.remove(color.identifier)
-                            }
-                        }
-                    ))
-                    .toggleStyle(.button)
-                }
+                ForEach(Array(items), id: \.id) { content($0) }
             }
         }
     }
     
-    // MARK: - 材质选择区域
+    // MARK: - Logic
     
-    private var materialSection: some View {
-        VStack(spacing: 12) {
-            Text("材质")
-                .font(.headline)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 8) {
-                ForEach(ClothingMaterial.allCases, id: \.identifier) { material in
-                    Toggle(material.rawValue, isOn: Binding(
-                        get: { selectedMaterials.contains(material.identifier) },
-                        set: { isOn in
-                            if isOn {
-                                selectedMaterials.insert(material.identifier)
-                            } else {
-                                selectedMaterials.remove(material.identifier)
-                            }
-                        }
-                    ))
-                    .toggleStyle(.button)
-                }
-            }
+    private func handleInitialImage() {
+        if let img = initialImage {
+            selectedImage = img; originalImage = img
+            performAIRecognition(image: img)
         }
     }
-    
-    // MARK: - 图片选择
     
     private func openImagePicker() {
         let panel = NSOpenPanel()
-        panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = false
-        panel.canChooseFiles = true
         panel.allowedContentTypes = [.jpeg, .png, .heic]
-        panel.message = "选择一张衣服图片"
-        panel.prompt = "选择"
-        
-        panel.begin { response in
-            if response == .OK, let url = panel.url {
-                if let image = NSImage(contentsOf: url) {
-                    self.selectedImage = image
-                    self.originalImage = image
-                    performAIRecognition(image: image)
-                }
-            }
-        }
+        panel.begin { if $0 == .OK, let url = panel.url, let img = NSImage(contentsOf: url) {
+            selectedImage = img; originalImage = img; performAIRecognition(image: img)
+        }}
     }
     
-    // MARK: - AI 识别
-    
     private func performAIRecognition(image: NSImage) {
-        // 检查当前提供商是否已配置
         guard AIConfigManager.shared.isCurrentProviderConfigured else {
-            let provider = AIConfigManager.shared.currentProvider
-            recognitionError = "未配置 \(provider.displayName) API Key,请在设置中配置"
-            return
+            recognitionError = "未配置 AI API Key"; return
         }
-        
-        isRecognizing = true
-        recognitionError = nil
-        
+        isRecognizing = true; recognitionError = nil
         Task {
-            let result = await AIRecognitionService.shared.recognizeClothing(image: image)
-            isRecognizing = false
-            
-            guard let result = result else {
-                recognitionError = "识别失败,请检查网络连接或 API Key 是否正确"
-                return
+            if let result = await AIRecognitionService.shared.recognizeClothing(image: image) {
+                await MainActor.run { applyRecognitionResult(result); isRecognizing = false }
+            } else {
+                await MainActor.run { recognitionError = "识别失败"; isRecognizing = false }
             }
-            
-            // 填充识别结果
-            applyRecognitionResult(result)
         }
     }
     
     private func applyRecognitionResult(_ result: AIRecognitionResult) {
-        // 类别
-        if let recognizedCategory = ClothingCategory.allCases.first(where: { $0.identifier == result.category }) {
-            category = recognizedCategory
-        }
-        
-        // 子类别
-        if !result.subCategory.isEmpty {
-            subCategory = result.subCategory
-        }
-        
-        // 品牌
-        if let brand = result.brand, !brand.isEmpty {
-            self.brand = brand
-        }
-        
-        // 季节
-        selectedSeasons = Set(result.season)
-        
-        // 颜色
-        selectedColors = Set(result.colors)
-        
-        // 材质
-        selectedMaterials = Set(result.materials)
+        if let cat = ClothingCategory.allCases.first(where: { $0.identifier == result.category }) { category = cat }
+        subCategory = result.subCategory; brand = result.brand ?? ""
+        selectedSeasons = Set(result.season); selectedColors = Set(result.colors); selectedMaterials = Set(result.materials)
     }
     
-    // MARK: - AI 抠图
-    
     private func performBackgroundRemoval() {
-        guard let image = selectedImage else { return }
-        
+        guard let img = selectedImage else { return }
         isRemovingBackground = true
-        
         Task {
             do {
-                let processedImage = try await ImageProcessingService.shared.removeBackground(from: image)
-                await MainActor.run {
-                    self.selectedImage = processedImage
-                    self.isRemovingBackground = false
-                    ThemeManager.shared.showToast("已移除背景并自动裁剪 ✨", type: .success)
-                }
+                let processed = try await ImageProcessingService.shared.removeBackground(from: img)
+                await MainActor.run { selectedImage = processed; isRemovingBackground = false }
             } catch {
-                await MainActor.run {
-                    self.isRemovingBackground = false
-                    // 可选: 显示错误，这里简单打印
-                    print("去背失败: \(error.localizedDescription)")
-                    self.errorMessage = "去背失败: \(error.localizedDescription)"
-                    self.showError = true
-                }
+                await MainActor.run { recognitionError = error.localizedDescription; isRemovingBackground = false }
             }
         }
     }
     
-    // MARK: - 保存
-    
     private func saveClothing() {
-        guard let image = selectedImage else {
-            errorMessage = "请先选择一张图片"
-            showError = true
-            return
-        }
-        
+        guard let img = selectedImage, let path = ImageManager.shared.saveImage(img) else { return }
         isSaving = true
-        
-        // 保存图片到 Application Support
-        guard let imagePath = ImageManager.shared.saveImage(image) else {
-            errorMessage = "图片保存失败"
-            showError = true
-            isSaving = false
-            return
-        }
-        
-        // 创建 ClothingItem 记录
         let item = ClothingItem.create(in: viewContext)
-        item.imagePath = imagePath
-        item.category = category.identifier
+        item.imagePath = path; item.category = category.identifier
         item.subCategory = subCategory.isEmpty ? nil : subCategory
         item.brand = brand.isEmpty ? nil : brand
-        item.season = Array(selectedSeasons)
-        item.colors = Array(selectedColors)
-        item.materials = Array(selectedMaterials)
-        
-        if let priceValue = Double(price), priceValue > 0 {
-            item.price = priceValue
-        }
-        
-        // 保存到 Core Data
-        do {
-            try viewContext.save()
-            ThemeManager.shared.showToast("新衣物已成功入库 👕", type: .success)
-            dismiss()
-        } catch {
-            ErrorHandler.shared.handleSaveError(error, context: "保存衣物")
-            // 删除已保存的图片
-            ImageManager.shared.deleteImage(relativePath: imagePath)
-        }
-        
-        isSaving = false
+        item.season = Array(selectedSeasons); item.colors = Array(selectedColors); item.materials = Array(selectedMaterials)
+        if let p = Double(price) { item.price = p }
+        try? viewContext.save()
+        dismiss()
     }
-}
-
-#Preview {
-    AddClothingView(initialImage: nil)
-        .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
 }

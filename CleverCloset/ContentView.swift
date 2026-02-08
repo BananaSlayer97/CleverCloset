@@ -55,7 +55,7 @@ struct ContentView: View {
                 Group {
                     switch selectedSidebar {
                     case .dashboard:
-                        DashboardView()
+                        DashboardView(context: viewContext)
                     case .closet:
                         ClothesListView(selection: $selectedItem, animation: animation)
                     case .recommendation:
