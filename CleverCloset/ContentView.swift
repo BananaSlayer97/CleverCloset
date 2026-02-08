@@ -1,4 +1,4 @@
-//
+    //
 //  ContentView.swift
 //  CleverCloset
 //
@@ -11,6 +11,7 @@ import CoreData
 enum SidebarItem: String, CaseIterable, Identifiable {
     case dashboard = "数据概览"
     case closet = "衣橱"
+    case recommendation = "穿搭推荐"
     case timeline = "穿搭记录"
     
     var id: String { rawValue }
@@ -19,6 +20,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         switch self {
         case .dashboard: return "chart.bar"
         case .closet: return "tshirt"
+        case .recommendation: return "sparkles"
         case .timeline: return "calendar"
         }
     }
@@ -46,6 +48,8 @@ struct ContentView: View {
                 DashboardView()
             case .closet:
                 ClothesListView(selection: $selectedItem)
+            case .recommendation:
+                RecommendationView()
             case .timeline:
                 OutfitTimelineView()
             case .none:
@@ -54,7 +58,7 @@ struct ContentView: View {
         } detail: {
             // 详情区域
             switch selectedSidebar {
-            case .dashboard:
+            case .dashboard, .recommendation:
                 EmptyView()
             case .closet:
                 if let item = selectedItem {
@@ -76,6 +80,7 @@ struct ContentView: View {
                 EmptyView()
             }
         }
+        .preferredColorScheme(ThemeManager.shared.colorScheme)
     }
 }
 

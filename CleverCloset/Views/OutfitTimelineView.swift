@@ -22,7 +22,13 @@ struct OutfitTimelineView: View {
     var body: some View {
         VStack(spacing: 0) {
             if records.isEmpty {
-                emptyStateView
+                EmptyStateView(
+                    icon: "calendar.badge.plus",
+                    title: "还没有穿搭记录",
+                    description: "记录每天的穿搭,回顾你的时尚历程",
+                    actionTitle: "开始记录",
+                    action: { showAddSheet = true }
+                )
             } else {
                 timelineList
             }
@@ -33,6 +39,8 @@ struct OutfitTimelineView: View {
                 Button(action: { showAddSheet = true }) {
                     Label("记录穿搭", systemImage: "plus")
                 }
+                .buttonStyle(.borderedProminent)
+                .tint(AppColors.primary)
             }
         }
         .sheet(isPresented: $showAddSheet) {
@@ -45,30 +53,6 @@ struct OutfitTimelineView: View {
         }
     }
     
-    // MARK: - 空状态
-    
-    private var emptyStateView: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "calendar.badge.plus")
-                .font(.system(size: 64))
-                .foregroundColor(.secondary)
-            
-            Text("还没有穿搭记录")
-                .font(.title2)
-                .foregroundColor(.secondary)
-            
-            Text("点击右上角的 + 按钮记录今日穿搭")
-                .font(.caption)
-                .foregroundColor(.secondary)
-            
-            Button("开始记录") {
-                showAddSheet = true
-            }
-            .buttonStyle(.borderedProminent)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-    
     // MARK: - 时间轴列表
     
     private var timelineList: some View {
@@ -77,30 +61,37 @@ struct OutfitTimelineView: View {
                 ForEach(groupedRecords, id: \.0) { month, monthRecords in
                     Section {
                         ForEach(monthRecords) { record in
-                            OutfitRecordRow(record: record, context: viewContext)
+                            EnhancedOutfitRecordRow(record: record, context: viewContext)
                                 .contentShape(Rectangle())
                                 .onTapGesture {
                                     selectedRecord = record
                                 }
                                 .contextMenu {
-                                    Button("编辑") {
+                                    Button {
                                         selectedRecord = record
+                                    } label: {
+                                        Label("编辑", systemImage: "pencil")
                                     }
-                                    Button("删除", role: .destructive) {
+                                    Button(role: .destructive) {
                                         deleteRecord(record)
+                                    } label: {
+                                        Label("删除", systemImage: "trash")
                                     }
                                 }
                         }
                     } header: {
                         HStack {
                             Text(month)
-                                .font(.headline)
+                                .font(AppFonts.headline())
                                 .foregroundColor(.secondary)
                             Spacer()
+                            Text("\(monthRecords.count) 条记录")
+                                .font(AppFonts.caption())
+                                .foregroundColor(.secondary)
                         }
-                        .padding(.horizontal)
-                        .padding(.vertical, 8)
-                        .background(Color(NSColor.windowBackgroundColor))
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 12)
+                        .background(.ultraThinMaterial)
                     }
                 }
             }
@@ -132,26 +123,31 @@ struct OutfitTimelineView: View {
     }
     
     private func deleteRecord(_ record: OutfitRecord) {
-        viewContext.delete(record)
-        try? viewContext.save()
+        withAnimation {
+            viewContext.delete(record)
+            try? viewContext.save()
+        }
     }
 }
 
-// MARK: - 穿搭记录行
+// MARK: - 增强版穿搭记录行
 
-struct OutfitRecordRow: View {
+struct EnhancedOutfitRecordRow: View {
     let record: OutfitRecord
     let context: NSManagedObjectContext
+    
+    @State private var isHovered = false
+    @State private var appeared = false
     
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
             // 日期标签
-            VStack(spacing: 2) {
+            VStack(spacing: 4) {
                 Text(dayText)
-                    .font(.title2)
-                    .fontWeight(.bold)
+                    .font(AppFonts.title(24))
+                    .foregroundStyle(AppColors.gradientPrimary)
                 Text(record.weekdayText)
-                    .font(.caption)
+                    .font(AppFonts.caption())
                     .foregroundColor(.secondary)
             }
             .frame(width: 50)
@@ -159,20 +155,27 @@ struct OutfitRecordRow: View {
             // 时间轴线
             VStack(spacing: 0) {
                 Circle()
-                    .fill(Color.blue)
-                    .frame(width: 12, height: 12)
+                    .fill(AppColors.gradientPrimary)
+                    .frame(width: 14, height: 14)
+                    .shadow(color: AppColors.primary.opacity(0.3), radius: 4, x: 0, y: 2)
                 Rectangle()
-                    .fill(Color.blue.opacity(0.3))
+                    .fill(
+                        LinearGradient(
+                            colors: [AppColors.primary.opacity(0.5), AppColors.primary.opacity(0.1)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
                     .frame(width: 2)
             }
             
-            // 内容
-            VStack(alignment: .leading, spacing: 8) {
+            // 内容卡片
+            VStack(alignment: .leading, spacing: 12) {
                 // 衣物缩略图
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(clothingItems, id: \.self) { item in
-                            SmallThumbnail(item: item)
+                            EnhancedSmallThumbnail(item: item)
                         }
                     }
                 }
@@ -180,22 +183,51 @@ struct OutfitRecordRow: View {
                 // 备注
                 if let note = record.note, !note.isEmpty {
                     Text(note)
-                        .font(.caption)
+                        .font(AppFonts.body())
                         .foregroundColor(.secondary)
                         .lineLimit(2)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(Color.secondary.opacity(0.08))
+                        .cornerRadius(8)
                 }
                 
-                // 衣物数量
-                Text("\(record.itemIDs.count) 件衣物")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
+                // 统计信息
+                HStack(spacing: 12) {
+                    Label("\(record.itemIDs.count) 件", systemImage: "tshirt")
+                    if isToday {
+                        Text("今天")
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 2)
+                            .background(AppColors.gradientSecondary)
+                            .cornerRadius(4)
+                            .foregroundColor(.white)
+                    }
+                }
+                .font(AppFonts.caption())
+                .foregroundColor(.secondary)
             }
-            .padding(.vertical, 8)
-            
-            Spacer()
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(isHovered ? Color.primary.opacity(0.03) : .clear)
+            .background(.ultraThinMaterial)
+            .cornerRadius(16)
+            .shadow(color: .black.opacity(isHovered ? 0.08 : 0.03), radius: isHovered ? 12 : 6, x: 0, y: isHovered ? 6 : 3)
         }
-        .padding(.horizontal)
-        .frame(minHeight: 100)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 8)
+        .opacity(appeared ? 1 : 0)
+        .offset(x: appeared ? 0 : -20)
+        .onAppear {
+            withAnimation(AppAnimations.smooth.delay(0.05)) {
+                appeared = true
+            }
+        }
+        .onHover { hovering in
+            withAnimation(AppAnimations.quick) {
+                isHovered = hovering
+            }
+        }
     }
     
     private var dayText: String {
@@ -205,15 +237,22 @@ struct OutfitRecordRow: View {
         return formatter.string(from: date)
     }
     
+    private var isToday: Bool {
+        guard let date = record.date else { return false }
+        return Calendar.current.isDateInToday(date)
+    }
+    
     private var clothingItems: [ClothingItem] {
         record.fetchClothingItems(in: context)
     }
 }
 
-// MARK: - 小缩略图
+// MARK: - 增强版小缩略图
 
-struct SmallThumbnail: View {
+struct EnhancedSmallThumbnail: View {
     let item: ClothingItem
+    
+    @State private var isHovered = false
     
     var body: some View {
         Group {
@@ -227,10 +266,19 @@ struct SmallThumbnail: View {
                     .foregroundColor(.secondary)
             }
         }
-        .frame(width: 50, height: 50)
+        .frame(width: 56, height: 56)
         .background(Color.secondary.opacity(0.1))
-        .cornerRadius(6)
+        .cornerRadius(10)
         .clipped()
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(isHovered ? AppColors.primary : Color.clear, lineWidth: 2)
+        )
+        .scaleEffect(isHovered ? 1.08 : 1.0)
+        .animation(AppAnimations.quick, value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
     }
 }
 
