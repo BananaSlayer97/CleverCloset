@@ -34,6 +34,9 @@ struct ContentView: View {
     @State private var selectedSidebar: SidebarItem? = .closet
     @State private var selectedItem: ClothingItem?
     
+    @StateObject private var clipboardMonitor = ClipboardMonitor.shared
+    @State private var showBatchImportSheet = false
+    
     var body: some View {
         NavigationSplitView {
             // ... (侧边栏保持不变)
@@ -95,6 +98,25 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(ThemeManager.shared.colorScheme)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            ClipboardMonitor.shared.checkClipboard()
+        }
+        .sheet(isPresented: $showBatchImportSheet) {
+            BatchImportView()
+        }
+        .alert("检测到新图片", isPresented: $clipboardMonitor.showImportPrompt) {
+            Button("导入") {
+                clipboardMonitor.importCurrent()
+                showBatchImportSheet = true
+            }
+            Button("忽略", role: .cancel) {
+                clipboardMonitor.ignoreCurrent()
+            }
+        } message: {
+            if let image = clipboardMonitor.detectedImage {
+                Text("剪贴板中有一张图片，是否添加到批量导入队列？")
+            }
+        }
     }
 }
 

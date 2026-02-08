@@ -16,8 +16,11 @@ struct ClothesListView: View {
     var animation: Namespace.ID
     
     @State private var showAddSheet = false
+    @State private var showBatchImportSheet = false // 批量导入 sheet
     @State private var showFilterSheet = false
     @State private var selectedImageForAdd: NSImage?
+    
+    @State private var isTargeted = false // 拖拽状态
     
     var body: some View {
         Group {
@@ -33,10 +36,23 @@ struct ClothesListView: View {
                     }
                     .foregroundColor(filter.isFiltering ? AppColors.primary : .secondary)
                     
-                    Button(action: addItem) {
+                    // 添加菜单
+                    Menu {
+                        Button {
+                            addItem()
+                        } label: {
+                            Label("添加一件", systemImage: "tshirt")
+                        }
+                        
+                        Button {
+                            showBatchImportSheet = true
+                        } label: {
+                            Label("批量导入", systemImage: "square.grid.3x3")
+                        }
+                    } label: {
                         Label("添加衣服", systemImage: "plus")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .menuStyle(.borderedButton)
                     .tint(AppColors.primary)
                 }
             }
@@ -47,8 +63,31 @@ struct ClothesListView: View {
                     selectedImageForAdd = nil
                 }
         }
+        .sheet(isPresented: $showBatchImportSheet) {
+            BatchImportView()
+        }
         .sheet(isPresented: $showFilterSheet) {
             FilterSheetView(filter: filter)
+        }
+        // 拖拽支持
+        .onDrop(of: [.image, .fileURL], isTargeted: $isTargeted) { providers in
+            loadImages(from: providers)
+            return true
+        }
+        .overlay {
+            if isTargeted {
+                ZStack {
+                    Color.primary.opacity(0.1)
+                    VStack {
+                        Image(systemName: "arrow.down.circle")
+                            .font(.system(size: 60))
+                        Text("松手开始批量导入")
+                            .font(.title)
+                    }
+                    .foregroundColor(.secondary)
+                }
+                .allowsHitTesting(false)
+            }
         }
     }
     
@@ -58,6 +97,24 @@ struct ClothesListView: View {
         // 直接弹出添加表单,在表单内选择图片
         selectedImageForAdd = nil
         showAddSheet = true
+    }
+    
+    private func loadImages(from providers: [NSItemProvider]) {
+        Task {
+            var urls: [URL] = []
+            for provider in providers {
+                if let url = await provider.loadURL() {
+                    urls.append(url)
+                }
+            }
+            
+            if !urls.isEmpty {
+                await MainActor.run {
+                    BatchAddingService.shared.addImages(from: urls)
+                    showBatchImportSheet = true
+                }
+            }
+        }
     }
 }
 
