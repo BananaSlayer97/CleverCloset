@@ -8,76 +8,78 @@
 import SwiftUI
 import CoreData
 
+enum SidebarItem: String, CaseIterable, Identifiable {
+    case dashboard = "数据概览"
+    case closet = "衣橱"
+    case timeline = "穿搭记录"
+    
+    var id: String { rawValue }
+    
+    var icon: String {
+        switch self {
+        case .dashboard: return "chart.bar"
+        case .closet: return "tshirt"
+        case .timeline: return "calendar"
+        }
+    }
+}
+
 struct ContentView: View {
     @Environment(\.managedObjectContext) private var viewContext
-
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Item.timestamp, ascending: true)],
-        animation: .default)
-    private var items: FetchedResults<Item>
-
+    @State private var selectedSidebar: SidebarItem? = .closet
+    @State private var selectedItem: ClothingItem?
+    
     var body: some View {
-        NavigationView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp!, formatter: itemFormatter)")
-                    } label: {
-                        Text(item.timestamp!, formatter: itemFormatter)
-                    }
-                }
-                .onDelete(perform: deleteItems)
-            }
-            .toolbar {
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
+        NavigationSplitView {
+            // 侧边栏
+            List(SidebarItem.allCases, selection: $selectedSidebar) { item in
+                NavigationLink(value: item) {
+                    Label(item.rawValue, systemImage: item.icon)
                 }
             }
-            Text("Select an item")
-        }
-    }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(context: viewContext)
-            newItem.timestamp = Date()
-
-            do {
-                try viewContext.save()
-            } catch {
-                // Replace this implementation with code to handle the error appropriately.
-                // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-                let nsError = error as NSError
-                fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
+            .navigationTitle("CleverCloset")
+            .listStyle(.sidebar)
+        } content: {
+            // 内容区域
+            switch selectedSidebar {
+            case .dashboard:
+                DashboardView()
+            case .closet:
+                ClothesListView(selection: $selectedItem)
+            case .timeline:
+                OutfitTimelineView()
+            case .none:
+                Text("选择一个分类")
             }
-        }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            offsets.map { items[$0] }.forEach(viewContext.delete)
-
-            do {
-                try viewContext.save()
-            } catch {
-                // Replace this implementation with code to handle the error appropriately.
-                // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-                let nsError = error as NSError
-                fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
+        } detail: {
+            // 详情区域
+            switch selectedSidebar {
+            case .dashboard:
+                EmptyView()
+            case .closet:
+                if let item = selectedItem {
+                    ClothDetailView(item: item)
+                } else {
+                    ContentUnavailableView(
+                        "选择一件衣服",
+                        systemImage: "tshirt",
+                        description: Text("从列表中选择一件衣服查看详情")
+                    )
+                }
+            case .timeline:
+                ContentUnavailableView(
+                    "穿搭记录",
+                    systemImage: "calendar",
+                    description: Text("点击左侧记录查看详情")
+                )
+            case .none:
+                EmptyView()
             }
         }
     }
 }
 
-private let itemFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.dateStyle = .short
-    formatter.timeStyle = .medium
-    return formatter
-}()
-
 #Preview {
-    ContentView().environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+    ContentView()
+        .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
 }

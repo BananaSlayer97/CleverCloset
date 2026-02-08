@@ -14,15 +14,42 @@ struct PersistenceController {
     static let preview: PersistenceController = {
         let result = PersistenceController(inMemory: true)
         let viewContext = result.container.viewContext
-        for _ in 0..<10 {
-            let newItem = Item(context: viewContext)
-            newItem.timestamp = Date()
+        
+        // 示例数据
+        let categories: [(ClothingCategory, String)] = [
+            (.top, "T恤"),
+            (.top, "衬衫"),
+            (.bottom, "牛仔裤"),
+            (.outer, "夹克"),
+            (.shoes, "运动鞋")
+        ]
+        
+        let seasons = [["summer"], ["spring", "autumn"], ["spring", "summer", "autumn"], ["spring", "autumn"], ["spring", "summer", "autumn", "winter"]]
+        let colors = [["white"], ["blue"], ["blue"], ["black"], ["white", "black"]]
+        let materials = [["cotton"], ["cotton"], ["denim"], ["polyester"], ["leather", "rubber"]]
+        let brands = ["Uniqlo", "MUJI", "Levi's", "Nike", "Adidas"]
+        let prices = [99.0, 299.0, 499.0, 599.0, 799.0]
+        
+        for i in 0..<5 {
+            let item = ClothingItem.create(in: viewContext)
+            item.category = categories[i].0.identifier
+            item.subCategory = categories[i].1
+            item.season = seasons[i]
+            item.colors = colors[i]
+            item.materials = materials[i]
+            item.brand = brands[i]
+            item.purchaseDate = Calendar.current.date(byAdding: .month, value: -i * 2, to: Date())
+            item.purchaseLocation = "线上购买"
+            item.price = prices[i]
+            item.wearCount = Int32.random(in: 0...20)
+            if item.wearCount > 0 {
+                item.lastWornAt = Calendar.current.date(byAdding: .day, value: -Int.random(in: 1...30), to: Date())
+            }
         }
+        
         do {
             try viewContext.save()
         } catch {
-            // Replace this implementation with code to handle the error appropriately.
-            // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
             let nsError = error as NSError
             fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
         }
