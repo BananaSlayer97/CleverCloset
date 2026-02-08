@@ -25,9 +25,7 @@ class AIRecognitionService {
     static let shared = AIRecognitionService()
     
     /// AI API 配置
-    /// TODO: 替换为实际的 API 地址和密钥
     private let apiURL = "https://api.openai.com/v1/chat/completions"
-    private let apiKey = "YOUR_API_KEY"
     private let model = "gpt-4o"
     
     private init() {}
@@ -72,6 +70,13 @@ class AIRecognitionService {
     
     /// 调用 AI API
     private func callAIAPI(base64Image: String, completion: @escaping (AIRecognitionResult?) -> Void) {
+        // 检查 API Key
+        guard let apiKey = KeychainManager.shared.openAIKey, !apiKey.isEmpty else {
+            print("未配置 OpenAI API Key")
+            completion(nil)
+            return
+        }
+        
         guard let url = URL(string: apiURL) else {
             completion(nil)
             return
@@ -79,9 +84,9 @@ class AIRecognitionService {
         
         // 构建请求体
         let prompt = """
-        你是服装识别 AI。请根据输入图片，输出 JSON。不要输出任何解释文字。
+        你是服装识别 AI。请根据输入图片,输出 JSON。不要输出任何解释文字。
 
-        JSON Schema：
+        JSON Schema:
         {
           "category": "",
           "subCategory": "",

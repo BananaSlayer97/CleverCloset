@@ -13,6 +13,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
     case closet = "衣橱"
     case recommendation = "穿搭推荐"
     case timeline = "穿搭记录"
+    case settings = "设置"
     
     var id: String { rawValue }
     
@@ -22,6 +23,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .closet: return "tshirt"
         case .recommendation: return "sparkles"
         case .timeline: return "calendar"
+        case .settings: return "gearshape"
         }
     }
 }
@@ -52,13 +54,15 @@ struct ContentView: View {
                 RecommendationView()
             case .timeline:
                 OutfitTimelineView()
+            case .settings:
+                SettingsView()
             case .none:
                 Text("选择一个分类")
             }
         } detail: {
             // 详情区域
             switch selectedSidebar {
-            case .dashboard, .recommendation:
+            case .dashboard, .recommendation, .settings:
                 EmptyView()
             case .closet:
                 if let item = selectedItem {

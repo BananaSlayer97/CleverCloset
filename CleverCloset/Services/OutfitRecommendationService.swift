@@ -63,10 +63,21 @@ class OutfitRecommendationService {
     
     private init() {}
     
-    // MARK: - 获取天气 (模拟)
+    // MARK: - 获取天气
     
     func getCurrentWeather() async -> WeatherInfo {
-        // 模拟天气数据 (实际应接入天气 API)
+        do {
+            return try await WeatherService.shared.getCurrentWeather()
+        } catch {
+            print("获取天气失败: \(error.localizedDescription)")
+            // 失败时返回模拟数据
+            return simulateWeather()
+        }
+    }
+    
+    // MARK: - 模拟天气 (备用)
+    
+    private func simulateWeather() -> WeatherInfo {
         let month = Calendar.current.component(.month, from: Date())
         
         let temperature: Double
