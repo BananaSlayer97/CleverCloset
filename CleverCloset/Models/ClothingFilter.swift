@@ -19,13 +19,23 @@ class ClothingFilter: ObservableObject {
     @Published var activeQuickFilter: QuickFilterType = .all
 
     enum SortOption: String, CaseIterable, Identifiable {
-        case dateDesc = "最新添加"
-        case dateAsc = "最早添加"
-        case wearCountDesc = "穿得最多"
-        case priceDesc = "价格最高"
-        case priceAsc = "价格最低"
+        case dateDesc = "date_desc"
+        case dateAsc = "date_asc"
+        case wearCountDesc = "wear_count_desc"
+        case priceDesc = "price_desc"
+        case priceAsc = "price_asc"
 
         var id: String { rawValue }
+        
+        var displayName: String {
+            switch self {
+            case .dateDesc: return "sort_date_desc".localized
+            case .dateAsc: return "sort_date_asc".localized
+            case .wearCountDesc: return "sort_wear_count_desc".localized
+            case .priceDesc: return "sort_price_desc".localized
+            case .priceAsc: return "sort_price_asc".localized
+            }
+        }
     }
 
     enum QuickFilterType: String, CaseIterable, Identifiable {

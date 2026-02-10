@@ -64,6 +64,12 @@ struct ClothesListView: View {
         
         ToolbarItem(placement: .primaryAction) {
             HStack(spacing: 16) {
+                Button(action: { withAnimation(.easeInOut) { viewMode = viewMode == .list ? .grid : .list } }) {
+                    Image(systemName: viewMode == .list ? "square.grid.2x2" : "list.bullet")
+                        .font(.system(size: 16, weight: .medium))
+                }
+                .foregroundColor(AppColors.primary)
+                
                 Button(action: { showFilterSheet = true }) {
                     Image(systemName: filter.isFiltering ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                         .font(.system(size: 16, weight: .medium))
@@ -80,10 +86,6 @@ struct ClothesListView: View {
                 Menu {
                     Button(action: { showAddSheet = true }) { Label(L10n.Closet.addClothing, systemImage: "tshirt") }
                     Button(action: { showBatchImportSheet = true }) { Label(L10n.Closet.batchImport, systemImage: "square.grid.3x3") }
-                    Divider()
-                    Button(action: { withAnimation(.easeInOut) { viewMode = viewMode == .list ? .grid : .list } }) {
-                        Label(viewMode == .list ? L10n.Closet.showAsGrid : L10n.Closet.showAsList, systemImage: viewMode == .list ? "square.grid.2x2" : "list.bullet")
-                    }
                 } label: {
                     Image(systemName: "plus.circle.fill")
                         .font(.system(size: 22))

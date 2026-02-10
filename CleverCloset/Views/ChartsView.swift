@@ -67,9 +67,9 @@ struct WearTrendChart: View {
                 .frame(height: 200)
             }
         }
-        .padding(20)
+        .padding(12)
         .background(.ultraThinMaterial)
-        .cornerRadius(20)
+        .cornerRadius(16)
     }
 }
 
@@ -119,9 +119,9 @@ struct CategoryDistributionChart: View {
                 }
             }
         }
-        .padding(20)
+        .padding(12)
         .background(.ultraThinMaterial)
-        .cornerRadius(20)
+        .cornerRadius(16)
     }
 }
 
@@ -151,9 +151,9 @@ struct SeasonDistributionChart: View {
                 .frame(height: 120)
             }
         }
-        .padding(20)
+        .padding(12)
         .background(.ultraThinMaterial)
-        .cornerRadius(20)
+        .cornerRadius(16)
     }
 }
 

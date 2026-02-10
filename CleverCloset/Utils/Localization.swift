@@ -418,6 +418,40 @@ enum L10n {
         }
     }
     
+    // MARK: - 筛选与排序
+    
+    enum Filter {
+        static var title: String { "filter_title".localized }
+        static var sectionSort: String { "filter_section_sort".localized }
+        static var sectionCategory: String { "filter_section_category".localized }
+        static var sectionSeason: String { "filter_section_season".localized }
+        static var sectionColor: String { "filter_section_color".localized }
+        static var reset: String { "filter_reset".localized }
+        static var done: String { "filter_done".localized }
+    }
+    
+    // MARK: - 智能语义搜索
+    
+    enum SemanticSearch {
+        static var title: String { "semantic_title".localized }
+        static var subtitle: String { "semantic_subtitle".localized }
+        static var placeholder: String { "semantic_placeholder".localized }
+        static var suggestionsTitle: String { "semantic_suggestions_title".localized }
+        static var tip: String { "semantic_tip".localized }
+        static var analyzing: String { "semantic_analyzing".localized }
+        
+        static func resultToast(_ filter: String) -> String {
+            String(format: "semantic_result_toast".localized, filter)
+        }
+        
+        static var suggestion1: String { "semantic_suggestion_1".localized }
+        static var suggestion2: String { "semantic_suggestion_2".localized }
+        static var suggestion3: String { "semantic_suggestion_3".localized }
+        static var suggestion4: String { "semantic_suggestion_4".localized }
+        static var suggestion5: String { "semantic_suggestion_5".localized }
+        static var suggestion6: String { "semantic_suggestion_6".localized }
+    }
+
     // MARK: - Toast
     
     enum Toast {

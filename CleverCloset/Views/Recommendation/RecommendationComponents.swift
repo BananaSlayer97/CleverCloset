@@ -67,8 +67,8 @@ struct WeatherHeaderView: View {
                             .foregroundStyle(.white)
                     }
                 }
-                .padding(.horizontal, 32)
-                .padding(.top, 60)
+                .padding(.horizontal, 24)
+                .padding(.top, 50)
                 
                 // 详细数据网格
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 20) {
@@ -77,14 +77,14 @@ struct WeatherHeaderView: View {
                     detailItem(icon: "wind", value: "\(Int(weather.windSpeed))m/s", label: L10n.Weather.windSpeed)
                     detailItem(icon: "eye", value: "\(Int(weather.visibility/1000))km", label: L10n.Weather.visibility)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 8)
                 .background(.ultraThinMaterial.opacity(0.3))
-                .cornerRadius(16)
-                .padding(.horizontal, 12)
-                .padding(.top, 12)
+                .cornerRadius(12)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
             }
-            .padding(.bottom, 40)
+            .padding(.bottom, 20)
         }
         .onAppear {
             withAnimation(.spring(duration: 1.0)) {

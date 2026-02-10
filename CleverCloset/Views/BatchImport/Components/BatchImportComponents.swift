@@ -56,7 +56,7 @@ struct BatchItemCard: View {
             }
             
             // 信息区域
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 if let result = item.result {
                     Text(result.subCategory).font(.headline)
                     HStack {

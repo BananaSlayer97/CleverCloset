@@ -393,3 +393,28 @@ add_clothing_ai_suggestions = "AI Style Suggestions";
 "clothing_item_not_worn_yet" = "Not worn yet";
 "clothing_item_cost_per_day_format" = "%@/day";
 "clothing_item_cost_per_wear_format" = "%@/wear";
+
+// MARK: - Filter & Sort
+"filter_title" = "Filter & Sort";
+"filter_section_sort" = "Sort By";
+"filter_section_category" = "Category";
+"filter_section_season" = "Season";
+"filter_section_color" = "Color";
+"filter_reset" = "Reset All";
+"filter_done" = "Done";
+
+// MARK: - Semantic Search
+"semantic_title" = "Smart Semantic Search";
+"semantic_subtitle" = "Describe what you're looking for, and AI will find it.";
+"semantic_placeholder" = "e.g., 'Dark coat for autumn'";
+"semantic_suggestions_title" = "💡 Try these suggestions:";
+"semantic_tip" = "AI is learning to understand complex queries about brands, materials, colors, and occasions.";
+"semantic_analyzing" = "Analyzing...";
+"semantic_result_toast" = "AI Suggestion: Matched %s filter";
+
+"semantic_suggestion_1" = "I'm looking for a black top";
+"semantic_suggestion_2" = "Blue shorts for summer";
+"semantic_suggestion_3" = "Find items I haven't worn in a while";
+"semantic_suggestion_4" = "Coats suitable for rainy days";
+"semantic_suggestion_5" = "I want to see silk dresses";
+"semantic_suggestion_6" = "Find high-value business attire";

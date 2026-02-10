@@ -31,7 +31,7 @@ struct SettingsView: View {
             Color.clear
             
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: 16) {
                     // Header Area
                     HStack {
                         Text(L10n.Settings.title)
@@ -44,10 +44,10 @@ struct SettingsView: View {
                     .padding(.top, 20)
                     
                     // Weather Section
-                    GlassEffectContainer(spacing: 16) {
+                    GlassEffectContainer(spacing: 12) {
                         SectionHeader(title: L10n.Settings.weatherService, icon: "cloud.sun.fill")
                         
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 4) {
                             Text(L10n.Settings.openWeatherMapApiKey)
                                 .font(AppFonts.body())
                                 .foregroundColor(.secondary)
@@ -67,10 +67,10 @@ struct SettingsView: View {
                     }
                     
                     // AI Section
-                    GlassEffectContainer(spacing: 16) {
+                    GlassEffectContainer(spacing: 12) {
                         SectionHeader(title: L10n.Settings.aiRecognition, icon: "brain.head.profile")
                         
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 8) {
                             Text(L10n.Settings.provider)
                                 .font(AppFonts.body())
                                 .foregroundColor(.secondary)
@@ -98,10 +98,10 @@ struct SettingsView: View {
                     }
                     
                     // Data Management
-                    GlassEffectContainer(spacing: 16) {
+                    GlassEffectContainer(spacing: 12) {
                         SectionHeader(title: L10n.Settings.dataManagement, icon: "externaldrive.fill")
                         
-                        HStack(spacing: 16) {
+                        HStack(spacing: 12) {
                             Button(action: prepareBackup) {
                                 Label(L10n.Settings.backup, systemImage: "arrow.down.doc")
                                     .frame(maxWidth: .infinity)
@@ -124,10 +124,10 @@ struct SettingsView: View {
                     }
                     
                     // Language & Region
-                    GlassEffectContainer(spacing: 16) {
+                    GlassEffectContainer(spacing: 12) {
                         SectionHeader(title: L10n.Settings.languageAndRegion, icon: "globe")
                         
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Text(L10n.Settings.language)
                                     .font(AppFonts.body())

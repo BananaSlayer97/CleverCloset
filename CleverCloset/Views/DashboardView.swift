@@ -29,7 +29,7 @@ struct DashboardView: View {
     
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: 12) {
                 welcomeSection
                 
                 predictiveTipsSection
@@ -145,8 +145,8 @@ struct DashboardView: View {
     }
     
     private var statisticsCards: some View {
-        GlassEffectContainer(spacing: 16) {
-            HStack(spacing: 16) {
+        GlassEffectContainer(spacing: 12) {
+            HStack(spacing: 12) {
                 if viewModel.isLoading {
                     ForEach(0..<2, id: \.self) { _ in
                         SkeletonView().frame(height: 140)
@@ -168,7 +168,7 @@ struct DashboardView: View {
                 }
             }
             
-            HStack(spacing: 16) {
+            HStack(spacing: 12) {
                 GradientStatCard(
                     title: L10n.Dashboard.closetValue,
                     value: viewModel.calculateTotalClosetValue(items: Array(allItems)).formattedCompactCurrency,
@@ -187,11 +187,11 @@ struct DashboardView: View {
     }
     
     private var chartsSection: some View {
-        GlassEffectContainer(spacing: 20) {
+        GlassEffectContainer(spacing: 16) {
             WearTrendChart(data: ChartDataProvider.wearTrendData(from: Array(allRecords), days: 30))
                 .frame(minHeight: 250)
             
-            VStack(spacing: 20) {
+            VStack(spacing: 16) {
                 CategoryDistributionChart(data: ChartDataProvider.categoryData(from: Array(allItems)))
                 SeasonDistributionChart(data: ChartDataProvider.seasonData(from: Array(allItems)))
             }
@@ -203,7 +203,7 @@ struct DashboardView: View {
     
     private var styleDNASection: some View {
         let dnaData = StyleDNAService.shared.analyzeStyleDNA(items: Array(allItems))
-        return GlassEffectContainer(spacing: 20) {
+        return GlassEffectContainer(spacing: 16) {
             HStack {
                 SectionHeader(L10n.Dashboard.styleDNAFull, icon: "sparkles")
                 Spacer()

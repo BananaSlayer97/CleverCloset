@@ -15,21 +15,21 @@ struct FilterSheetView: View {
         NavigationStack {
             Form {
                 // 排序
-                Section("排序") {
-                    Picker("排序方式", selection: $filter.sortOption) {
+                Section(L10n.Filter.sectionSort) {
+                    Picker(L10n.Filter.sectionSort, selection: $filter.sortOption) {
                         ForEach(ClothingFilter.SortOption.allCases) { option in
-                            Text(option.rawValue).tag(option)
+                            Text(option.displayName).tag(option)
                         }
                     }
                     .pickerStyle(.menu)
                 }
                 
                 // 类别
-                Section("类别") {
+                Section(L10n.Filter.sectionCategory) {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 10) {
                         ForEach(ClothingCategory.allCases, id: \.identifier) { category in
                             FilterTag(
-                                title: category.rawValue,
+                                title: category.displayName,
                                 isSelected: filter.selectedCategories.contains(category.identifier)
                             ) {
                                 toggleSelection(&filter.selectedCategories, item: category.identifier)
@@ -40,11 +40,11 @@ struct FilterSheetView: View {
                 }
                 
                 // 季节
-                Section("季节") {
+                Section(L10n.Filter.sectionSeason) {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 10) {
                         ForEach(Season.allCases, id: \.identifier) { season in
                             FilterTag(
-                                title: season.rawValue,
+                                title: season.displayName,
                                 isSelected: filter.selectedSeasons.contains(season.identifier)
                             ) {
                                 toggleSelection(&filter.selectedSeasons, item: season.identifier)
@@ -55,7 +55,7 @@ struct FilterSheetView: View {
                 }
                 
                 // 颜色
-                Section("颜色") {
+                Section(L10n.Filter.sectionColor) {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 10) {
                         ForEach(ClothingColor.allCases, id: \.identifier) { color in
                             FilterColorTag(
@@ -78,7 +78,7 @@ struct FilterSheetView: View {
                     } label: {
                         HStack {
                             Spacer()
-                            Text("重置所有筛选")
+                            Text(L10n.Filter.reset)
                             Spacer()
                         }
                     }
@@ -86,10 +86,10 @@ struct FilterSheetView: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("筛选与排序")
+            .navigationTitle(L10n.Filter.title)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") {
+                    Button(L10n.Filter.done) {
                         dismiss()
                     }
                 }
@@ -145,7 +145,7 @@ struct FilterColorTag: View {
                     .frame(width: 10, height: 10)
                     .overlay(Circle().stroke(Color.primary.opacity(0.1), lineWidth: 1))
                 
-                Text(color.rawValue)
+                Text(color.displayName)
             }
             .font(.caption)
             .fontWeight(isSelected ? .semibold : .regular)

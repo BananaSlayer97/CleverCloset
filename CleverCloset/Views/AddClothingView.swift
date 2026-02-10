@@ -60,7 +60,7 @@ struct AddClothingView: View {
                 header
                 Divider()
                 ScrollView {
-                    VStack(spacing: 20) {
+                    VStack(spacing: 16) {
                         AIRecognitionStatusView(isRecognizing: isRecognizing, error: recognitionError, onRetry: {
                             if let img = selectedImage { performAIRecognition(image: img) }
                         })
@@ -117,7 +117,7 @@ struct AddClothingView: View {
     }
     
     private var basicInfoSection: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 16) {
             Text(L10n.Detail.basicInfo).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
             HStack {
                 Text(L10n.AddClothing.category).frame(width: 60, alignment: .leading)
@@ -176,7 +176,7 @@ struct AddClothingView: View {
         .cornerRadius(15)
     }
     private var tagSections: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 16) {
             
             tagModule(title: L10n.AddClothing.applicableSeasons, items: Season.allCases) { (season: Season) in
                 SeasonTagButton(season: season, isSelected: selectedSeasons.contains(season.identifier), action: {
@@ -202,7 +202,7 @@ struct AddClothingView: View {
     }
     
     private func tagModule<T: CaseIterable & Identifiable, V: View>(title: String, items: T.AllCases, @ViewBuilder content: @escaping (T) -> V) -> some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 8) {
             Text(title).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 8) {
                 ForEach(Array(items), id: \.id) { content($0) }

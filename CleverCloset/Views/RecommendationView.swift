@@ -43,9 +43,9 @@ struct RecommendationView: View {
             
             // Layer 1: Scrollable Content
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: 10) {
                     // Spacer for Header
-                    Color.clear.frame(height: 240)
+                    Color.clear.frame(height: 180)
                     
                     if locationManager.authorizationStatus == .denied {
                         VStack(spacing: 8) {
@@ -105,7 +105,7 @@ struct RecommendationView: View {
     @ViewBuilder
     private var contentSection: some View {
         if isLoading {
-            VStack(spacing: 16) {
+            VStack(spacing: 12) {
                 ProgressView()
                     .controlSize(.large)
                     .tint(.white)
@@ -124,7 +124,7 @@ struct RecommendationView: View {
                 description: Text(L10n.Recommendation.emptyDescription)
             )
         } else {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text(L10n.Recommendation.today)
                         .font(AppFonts.title(28))

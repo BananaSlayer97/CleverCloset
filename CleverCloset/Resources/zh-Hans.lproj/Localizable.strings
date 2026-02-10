@@ -393,3 +393,28 @@
 "clothing_item_not_worn_yet" = "尚未穿着";
 "clothing_item_cost_per_day_format" = "%@/天";
 "clothing_item_cost_per_wear_format" = "%@/次";
+
+// MARK: - Filter & Sort
+"filter_title" = "筛选与排序";
+"filter_section_sort" = "排序";
+"filter_section_category" = "类别";
+"filter_section_season" = "季节";
+"filter_section_color" = "颜色";
+"filter_reset" = "重置所有筛选";
+"filter_done" = "完成";
+
+// MARK: - Semantic Search
+"semantic_title" = "智能语义搜索";
+"semantic_subtitle" = "用自然语言描述你想找的衣服，AI 将自动筛选";
+"semantic_placeholder" = "输入查询，例如：'适合秋天的深色外套'";
+"semantic_suggestions_title" = "💡 试试这些建议：";
+"semantic_tip" = "AI 正在学习理解品牌、材质、颜色和场景的长句匹配。";
+"semantic_analyzing" = "正在分析语义...";
+"semantic_result_toast" = "AI 建议：匹配到 %s 筛选";
+
+"semantic_suggestion_1" = "我想找黑色的上衣";
+"semantic_suggestion_2" = "适合夏天的蓝色短裤";
+"semantic_suggestion_3" = "找出那些很久没穿的衣服";
+"semantic_suggestion_4" = "适合雨天的外套";
+"semantic_suggestion_5" = "我想看丝绸材质的裙子";
+"semantic_suggestion_6" = "找出高价值的商务装";

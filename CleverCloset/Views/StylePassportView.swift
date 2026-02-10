@@ -45,7 +45,7 @@ struct StylePassportView: View {
                         .buttonStyle(.plain)
                     }
                     .padding(.horizontal, 24)
-                    .padding(.vertical, 20)
+                    .padding(.vertical, 8)
                     
                     // 3D PASSPORT CARD
                     ZStack {
@@ -57,7 +57,7 @@ struct StylePassportView: View {
                             .shadow(color: .black.opacity(0.3), radius: 30, x: 0, y: 15)
                         
                         // 2. Content
-                        VStack(spacing: 16) {
+                        VStack(spacing: 8) {
                             // Top: Identity
                             HStack(spacing: 24) {
                                 ZStack {
@@ -142,7 +142,7 @@ struct StylePassportView: View {
                                     .foregroundColor(.secondary)
                             }
                         }
-                        .padding(20)
+                        .padding(16)
                         
                         // 3. Holographic / Foil Overlay
                         RoundedRectangle(cornerRadius: 32)
@@ -170,7 +170,7 @@ struct StylePassportView: View {
                             .opacity(0.3)
                             .allowsHitTesting(false)
                     }
-                    .frame(width: 440, height: 620)
+                    .frame(width: 440, height: 580)
                     .rotation3DEffect(
                         .degrees(Double(rotation.width / 10)),
                         axis: (x: 0, y: 1, z: 0)
