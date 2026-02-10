@@ -97,8 +97,8 @@ struct AddClothingView: View {
         .frame(minWidth: 500, minHeight: 600)
         #endif
         .onAppear { handleInitialImage() }
-        .onChange(of: photosPickerItem) { newItem in
-            handlePhotosPickerChange(newItem)
+        .onChange(of: photosPickerItem) { oldValue, newValue in
+            handlePhotosPickerChange(newValue)
         }
         .alert(L10n.AddClothing.saveFailed, isPresented: $showError) { Button(L10n.AddClothing.ok) {} } message: { Text(errorMessage) }
     }

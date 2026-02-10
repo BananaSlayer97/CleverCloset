@@ -45,7 +45,7 @@ struct RecommendationView: View {
             ScrollView {
                 VStack(spacing: 10) {
                     // Spacer for Header
-                    Color.clear.frame(height: 260)
+                    Color.clear.frame(height: 300)
                     
                     if locationManager.authorizationStatus == .denied {
                         VStack(spacing: 8) {
@@ -87,6 +87,7 @@ struct RecommendationView: View {
                 .transition(.asymmetric(insertion: .identity, removal: .opacity))
             }
         }
+        .background(Color.black.opacity(selectedRecommendation != nil ? 1 : 0)) // Dim background when detail is open
         .ignoresSafeArea(edges: .top)
         .task { await loadData() }
         .onChange(of: locationManager.location) { _, _ in

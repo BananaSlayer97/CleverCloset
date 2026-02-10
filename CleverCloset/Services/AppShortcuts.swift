@@ -20,7 +20,6 @@ struct SuggestOutfitIntent: AppIntent {
         // 注意：这里需要访问 Service 层
         // 由于 Intent 运行在 Extension 中，访问 CoreData 需要 Shared Container 或者直接在主 App 运行 (openAppWhenRun = true)
         
-        let service = OutfitRecommendationService.shared
         // 简化的逻辑：触发一次刷新并返回文本
         // 实际上这应该返回一个自定义的 Entity，但为了 MVP 我们先返回文本
         

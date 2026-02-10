@@ -253,7 +253,6 @@ struct DashboardView: View {
     }
     
     private var colorDistributionSection: some View {
-        let distribution = viewModel.getColorDistribution(items: Array(allItems))
         return GlassEffectContainer(spacing: 16) {
             SectionHeader(L10n.Dashboard.colorStyle, icon: "paintpalette.fill")
             HStack(spacing: 30) {

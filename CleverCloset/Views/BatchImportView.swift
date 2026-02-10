@@ -67,7 +67,7 @@ struct BatchImportView: View {
             PhotosPicker(selection: $photosPickerItems, matching: .images) {
                 Label("选择图片...", systemImage: "plus")
             }
-            .onChange(of: photosPickerItems) { newItems in
+            .onChange(of: photosPickerItems) { _, newItems in
                 handlePhotosPickerChange(newItems)
             }
             .disabled(service.isProcessing)

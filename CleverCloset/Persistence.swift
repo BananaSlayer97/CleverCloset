@@ -65,7 +65,6 @@ struct PersistenceController {
         } else {
             // 配置 CloudKit 同步与 App Group (Widget 共享)
             // 请确保在 Xcode 中添加 App Group Capability 并替换为您实际的 Group ID
-            let appGroupID = "group.com.clevercloset"
             
             guard let description = container.persistentStoreDescriptions.first else {
                 fatalError("Failed to retrieve a persistent store description.")

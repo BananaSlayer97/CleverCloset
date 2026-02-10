@@ -26,7 +26,7 @@ struct WeatherHeaderView: View {
                 .ignoresSafeArea()
             
             // 天气内容
-            VStack(spacing: 4) {
+            VStack(spacing: 2) {
                 HStack(alignment: .center, spacing: 20) {
                     // 左侧：温度与城市
                     VStack(alignment: .leading, spacing: 0) {
@@ -68,7 +68,7 @@ struct WeatherHeaderView: View {
                     }
                 }
                 .padding(.horizontal, 24)
-                .padding(.top, 50)
+                .padding(.top, 10)
                 
                 // 详细数据网格
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 20) {
@@ -78,13 +78,13 @@ struct WeatherHeaderView: View {
                     detailItem(icon: "eye", value: "\(Int(weather.visibility/1000))km", label: L10n.Weather.visibility)
                 }
                 .padding(.horizontal, 8)
-                .padding(.vertical, 8)
+                .padding(.vertical, 6)
                 .background(.ultraThinMaterial.opacity(0.3))
                 .cornerRadius(12)
                 .padding(.horizontal, 16)
-                .padding(.top, 8)
+                .padding(.top, 2)
             }
-            .padding(.bottom, 20)
+            .padding(.bottom, 12)
         }
         .onAppear {
             withAnimation(.spring(duration: 1.0)) {
@@ -215,6 +215,7 @@ struct RecommendationHeroView: View {
             // Background Layer
             Rectangle()
                 .fill(.ultraThinMaterial)
+                .background(Color(white: 0.1).opacity(0.8)) // Add darker background to hide underlying content
                 .ignoresSafeArea()
                 .matchedGeometryEffect(id: "background\(recommendation.id)", in: namespace)
             
@@ -246,7 +247,7 @@ struct RecommendationHeroView: View {
                             .cornerRadius(12)
                             .matchedGeometryEffect(id: "reason\(recommendation.id)", in: namespace)
                     }
-                    .padding(.top, 60) // Space for close button
+                    .padding(.top, 80) // More space for close button
                     
                     Divider()
                     
@@ -289,7 +290,6 @@ struct RecommendationHeroView: View {
                             .background(Color.primary.opacity(0.03))
                             .cornerRadius(16)
                         }
-                        .matchedGeometryEffect(id: "content\(recommendation.id)", in: namespace)
                     }
                     
                     Spacer(minLength: 100)

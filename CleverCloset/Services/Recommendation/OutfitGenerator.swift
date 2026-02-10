@@ -10,12 +10,6 @@ import Foundation
 //
 //  OutfitGenerator.swift
 //  CleverCloset
-//
-//  Created by ya liu on 2026/2/10.
-//
-
-import Foundation
-
 class OutfitGenerator {
     /// 基于评分生成推荐组合 (Async + DTO)
     static func generate(

@@ -76,13 +76,18 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         #endif
         
         // 反向地理编码获取城市名
-        let geocoder = CLGeocoder()
-        geocoder.reverseGeocodeLocation(location) { [weak self] placemarks, error in
-            if let city = placemarks?.first?.locality {
-                print("定位城市: \(city)")
-                DispatchQueue.main.async {
-                    self?.city = city
+        Task {
+            let geocoder = CLGeocoder()
+            do {
+                let placemarks = try await geocoder.reverseGeocodeLocation(location)
+                if let city = placemarks.first?.locality {
+                    print("定位城市: \(city)")
+                    await MainActor.run {
+                        self.city = city
+                    }
                 }
+            } catch {
+                print("地理编码失败: \(error.localizedDescription)")
             }
         }
     }

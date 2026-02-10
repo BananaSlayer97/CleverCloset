@@ -54,8 +54,9 @@ class ParticleViewModel: ObservableObject {
     
     private func startTimer() {
         let timer = Timer.scheduledTimer(withTimeInterval: 0.016, repeats: true) { [weak self] _ in
+            guard let self else { return }
             Task { @MainActor in
-                self?.update()
+                self.update()
             }
         }
         RunLoop.main.add(timer, forMode: .common)
