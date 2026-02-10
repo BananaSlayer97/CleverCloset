@@ -17,11 +17,11 @@ struct PersistenceController {
         
         // 示例数据
         let categories: [(ClothingCategory, String)] = [
-            (.top, "T恤"),
-            (.top, "衬衫"),
-            (.bottom, "牛仔裤"),
-            (.outer, "夹克"),
-            (.shoes, "运动鞋")
+            (.top, ClothingSubCategory.tShirt.identifier),
+            (.top, ClothingSubCategory.shirt.identifier),
+            (.bottom, ClothingSubCategory.jeans.identifier),
+            (.outer, ClothingSubCategory.jacket.identifier),
+            (.shoes, ClothingSubCategory.sneakers.identifier)
         ]
         
         let seasons = [["summer"], ["spring", "autumn"], ["spring", "summer", "autumn"], ["spring", "autumn"], ["spring", "summer", "autumn", "winter"]]

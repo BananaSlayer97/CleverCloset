@@ -111,26 +111,26 @@ extension ClothingItem {
     
     /// 季节显示文本
     var seasonText: String {
-        let seasons = season
-        return seasons.isEmpty ? "未设置" : seasons.joined(separator: "、")
+        let seasons = seasonEnums.map { $0.displayName }
+        return seasons.isEmpty ? L10n.General.notSet : seasons.joined(separator: ", ")
     }
     
     /// 颜色显示文本
     var colorsText: String {
-        let colorList = colors
-        return colorList.isEmpty ? "未设置" : colorList.joined(separator: "、")
+        let list = colors.compactMap { ClothingColor.from(identifier: $0)?.displayName }
+        return list.isEmpty ? L10n.General.notSet : list.joined(separator: ", ")
     }
     
     /// 材质显示文本
     var materialsText: String {
-        let materialList = materials
-        return materialList.isEmpty ? "未设置" : materialList.joined(separator: "、")
+        let list = materials.compactMap { ClothingMaterial.from(identifier: $0)?.displayName }
+        return list.isEmpty ? L10n.General.notSet : list.joined(separator: ", ")
     }
     
     /// 价格显示文本
     var priceText: String {
-        guard price > 0 else { return "未设置" }
-        return String(format: "¥%.2f", price)
+        guard price > 0 else { return L10n.General.notSet }
+        return AppFormatters.currency(max(0, price))
     }
     
     /// 用于显示的名称 (计算属性)
@@ -141,19 +141,16 @@ extension ClothingItem {
             components.append(brand)
         }
         
-        if let color = colors.first {
-            // 尝试将颜色 ID 转为中文显示
-            if let colorEnum = ClothingColor.from(identifier: color) {
-                components.append(colorEnum.rawValue)
-            } else {
-                components.append(color)
-            }
+        if let colorId = colors.first, let color = ClothingColor.from(identifier: colorId) {
+            components.append(color.displayName)
         }
         
-        if let sub = subCategory, !sub.isEmpty {
-            components.append(sub)
+        if let subId = subCategory, let sub = ClothingSubCategory.from(identifier: subId) {
+            components.append(sub.displayName)
+        } else if let sub = subCategory, !sub.isEmpty {
+            components.append(sub) // Fallback for custom subcategories
         } else if let cat = categoryEnum {
-            components.append(cat.rawValue)
+            components.append(cat.displayName)
         }
         
         return components.isEmpty ? nil : components.joined(separator: " ")
@@ -178,39 +175,39 @@ extension ClothingItem {
     
     /// 拥有天数显示文本
     var daysOwnedText: String {
-        guard daysOwned > 0 else { return "未设置购买日期" }
+        guard daysOwned > 0 else { return L10n.ClothingItem.noPurchaseDate }
         if daysOwned < 30 {
-            return "\(daysOwned)天"
+            return L10n.ClothingItem.daysOwned(daysOwned)
         } else if daysOwned < 365 {
             let months = daysOwned / 30
-            return "\(months)个月"
+            return L10n.ClothingItem.monthsOwned(months)
         } else {
             let years = daysOwned / 365
             let months = (daysOwned % 365) / 30
             if months > 0 {
-                return "\(years)年\(months)个月"
+                return "\(L10n.ClothingItem.yearsOwned(years)) \(L10n.ClothingItem.monthsOwned(months))"
             } else {
-                return "\(years)年"
+                return L10n.ClothingItem.yearsOwned(years)
             }
         }
     }
     
     /// 平均每天成本显示文本
     var costPerDayText: String {
-        guard costPerDay > 0 else { return "¥0.00/天" }
-        return String(format: "¥%.2f/天", costPerDay)
+        guard costPerDay > 0 else { return L10n.ClothingItem.costPerDay(AppFormatters.currency(0)) }
+        return L10n.ClothingItem.costPerDay(AppFormatters.currency(costPerDay))
     }
     
     /// 每次穿着成本显示文本
     var costPerWearText: String {
-        guard price > 0 else { return "未设置价格" }
+        guard price > 0 else { return L10n.ClothingItem.notSet }
         if wearCount == 0 {
-            return "尚未穿着"
+            return L10n.ClothingItem.notWornYet
         }
         if let cpw = costPerWear {
-            return String(format: "¥%.2f/次", cpw)
+            return L10n.ClothingItem.costPerWear(AppFormatters.currency(cpw))
         }
-        return "¥0.00/次"
+        return L10n.ClothingItem.costPerWear(AppFormatters.currency(0))
     }
 }
 

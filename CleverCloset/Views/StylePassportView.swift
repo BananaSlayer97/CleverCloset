@@ -87,8 +87,8 @@ struct StylePassportView: View {
                                 
                                 VStack(alignment: .leading, spacing: 12) {
                                     passportField(label: L10n.StylePassport.name, value: PlatformUser.fullName)
-                                    passportField(label: L10n.StylePassport.issuedBy, value: "CLEVER CLOSET AI")
-                                    passportField(label: L10n.StylePassport.primaryStyle, value: dna.max(by: { $0.value < $1.value })?.dimension.displayName.uppercased() ?? "UNKNOWN")
+                                    passportField(label: L10n.StylePassport.issuedBy, value: L10n.StylePassport.issuedByAI)
+                                    passportField(label: L10n.StylePassport.primaryStyle, value: dna.max(by: { $0.value < $1.value })?.dimension.displayName.uppercased() ?? L10n.StylePassport.unknown)
                                 }
                                 Spacer()
                             }

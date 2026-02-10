@@ -72,10 +72,10 @@ struct WeatherHeaderView: View {
                 
                 // 详细数据网格
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 20) {
-                    detailItem(icon: "thermometer.medium", value: "\(Int(weather.feelsLike))°", label: "体感")
-                    detailItem(icon: "humidity", value: "\(Int(weather.humidity))%", label: "湿度")
-                    detailItem(icon: "wind", value: "\(Int(weather.windSpeed))m/s", label: "风速")
-                    detailItem(icon: "eye", value: "\(Int(weather.visibility/1000))km", label: "能见度")
+                    detailItem(icon: "thermometer.medium", value: "\(Int(weather.feelsLike))°", label: L10n.Weather.feelsLike)
+                    detailItem(icon: "humidity", value: "\(Int(weather.humidity))%", label: L10n.Weather.humidity)
+                    detailItem(icon: "wind", value: "\(Int(weather.windSpeed))m/s", label: L10n.Weather.windSpeed)
+                    detailItem(icon: "eye", value: "\(Int(weather.visibility/1000))km", label: L10n.Weather.visibility)
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 20)
@@ -132,7 +132,7 @@ struct RecommendationCard: View {
         VStack(alignment: .leading, spacing: 16) {
             // Header
             HStack {
-                Text("推荐 #\(index)")
+                Text(L10n.Recommendation.cardIndex(index))
                     .font(AppFonts.headline())
                     .foregroundStyle(.primary)
                 Spacer()
@@ -172,7 +172,7 @@ struct RecommendationCard: View {
             }) {
                 HStack {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
-                    Text("查看详情")
+                    Text(L10n.Recommendation.viewDetails)
                         .fontWeight(.semibold)
                 }
                 .frame(maxWidth: .infinity)
@@ -213,11 +213,11 @@ struct RecommendationHeroView: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 16) {
                     // Header Area (Matched)
                     VStack(alignment: .leading, spacing: 16) {
                         HStack {
-                            Text("推荐详情")
+                            Text(L10n.Recommendation.detailsTitle)
                                 .font(AppFonts.title(28))
                                 .foregroundStyle(.primary)
                             Spacer()
@@ -234,7 +234,7 @@ struct RecommendationHeroView: View {
                         Divider()
                         
                         // Items Grid (Details)
-                        Text("包含单品")
+                        Text(L10n.Recommendation.includedItems)
                             .font(AppFonts.headline())
                             .foregroundStyle(.secondary)
                         
@@ -242,9 +242,9 @@ struct RecommendationHeroView: View {
                             HStack(spacing: 12) {
                                 RecommendationItemThumbnail(item: item)
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(item.name ?? "未命名单品")
+                                    Text(item.name ?? L10n.Recommendation.unnamedItem)
                                         .font(AppFonts.headline())
-                                    Text(item.categoryEnum?.rawValue ?? "")
+                                    Text(item.categoryEnum?.displayName ?? "")
                                         .font(AppFonts.caption())
                                         .foregroundStyle(.secondary)
                                 }
@@ -259,7 +259,7 @@ struct RecommendationHeroView: View {
                         Divider()
                         
                         // Reason Area (Matched)
-                        Text("推荐理由")
+                        Text(L10n.Recommendation.reasonTitle)
                             .font(AppFonts.headline())
                             .foregroundStyle(.secondary)
                         
@@ -296,7 +296,7 @@ struct RecommendationHeroView: View {
                 Button(action: onConfirm) {
                     HStack {
                         Image(systemName: "checkmark.circle.fill")
-                        Text("确认今日穿搭")
+                        Text(L10n.Recommendation.confirmOutfit)
                             .fontWeight(.bold)
                     }
                     .font(AppFonts.headline())
@@ -346,7 +346,7 @@ struct RecommendationItemThumbnail: View {
                     .stroke(.white.opacity(0.2), lineWidth: 1)
             )
             
-            Text(item.categoryEnum?.rawValue ?? "")
+            Text(item.categoryEnum?.displayName ?? "")
                 .font(AppFonts.caption(10))
                 .foregroundStyle(.secondary)
         }
@@ -365,20 +365,20 @@ struct WearRecommendationSheet: View {
     
     var body: some View {
         VStack(spacing: 24) {
-            Text("确认今日穿搭").font(AppFonts.title(20))
+            Text(L10n.Recommendation.confirmOutfit).font(AppFonts.title(20))
             HStack(spacing: 16) {
                 ForEach(recommendation.items, id: \.self) { item in
                     RecommendationItemThumbnail(item: item)
                 }
             }
             Divider()
-            DatePicker("日期", selection: $date, displayedComponents: .date)
-            TextField("添加备注...", text: $note).textFieldStyle(.roundedBorder)
+            DatePicker(L10n.Recommendation.date, selection: $date, displayedComponents: .date)
+            TextField(L10n.Recommendation.addNote, text: $note).textFieldStyle(.roundedBorder)
             HStack(spacing: 16) {
-                Button("取消") { dismiss() }.buttonStyle(.bordered)
+                Button(L10n.General.cancel) { dismiss() }.buttonStyle(.bordered)
                 Button(action: saveRecord) {
                     if isSaving { ProgressView().scaleEffect(0.8) }
-                    else { Text("确认执行") }
+                    else { Text(L10n.Recommendation.confirmExecution) }
                 }
                 .buttonStyle(.borderedProminent).tint(AppColors.primary).disabled(isSaving)
             }
@@ -390,10 +390,10 @@ struct WearRecommendationSheet: View {
         isSaving = true
         do {
             try OutfitService.shared.createRecord(date: date, note: note.isEmpty ? nil : note, items: recommendation.items, in: context)
-            ThemeManager.shared.showToast("今日穿搭已记录！✨", type: .success)
+            ThemeManager.shared.showToast(L10n.Recommendation.savedToast, type: .success)
             dismiss()
         } catch {
-            ErrorHandler.shared.handleSaveError(error, context: "记录穿搭")
+            ErrorHandler.shared.handleSaveError(error, context: L10n.Recommendation.errorContext)
             isSaving = false
         }
     }

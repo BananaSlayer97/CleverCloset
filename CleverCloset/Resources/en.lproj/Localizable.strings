@@ -344,3 +344,39 @@
 "toast_item_removed" = "Item removed";
 "toast_wear_recorded" = "Wear recorded";
 "toast_copied" = "Copied to clipboard";
+
+// MARK: - New Audit Keys
+
+"general_not_set" = "Not Set";
+"general_per_day" = "/day";
+"general_per_wear" = "/wear";
+"general_never_worn" = "Never worn";
+
+"closet_view_mode_list" = "List";
+"closet_view_mode_grid" = "Grid";
+
+"recommendation_card_index" = "Recommendation #%d";
+"recommendation_view_details" = "View Details";
+"recommendation_details_title" = "Recommendation Details";
+"recommendation_included_items" = "Included Items";
+"recommendation_unnamed_item" = "Unnamed Item";
+"recommendation_reason_title" = "Recommendation Reason";
+"recommendation_confirm_outfit" = "Confirm Today's Outfit";
+"recommendation_date" = "Date";
+"recommendation_add_note" = "Add a note...";
+"recommendation_confirm_execution" = "Confirm Execution";
+"recommendation_saved_toast" = "Today's outfit recorded! ✨";
+"recommendation_error_context" = "recording outfit";
+
+"weather_feels_like" = "Feels like";
+"weather_humidity" = "Humidity";
+"weather_wind_speed" = "Wind Speed";
+"weather_visibility" = "Visibility";
+
+"style_passport_issued_by_ai" = "CLEVER CLOSET AI";
+"style_passport_unknown" = "UNKNOWN";
+
+"clothing_item_no_purchase_date" = "No purchase date set";
+"clothing_item_not_worn_yet" = "Not worn yet";
+"clothing_item_cost_per_day_format" = "%@/day";
+"clothing_item_cost_per_wear_format" = "%@/wear";

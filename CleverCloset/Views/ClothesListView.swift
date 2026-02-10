@@ -23,7 +23,13 @@ struct ClothesListView: View {
     @State private var isTargeted = false
     
     enum ViewMode: String, CaseIterable {
-        case list = "列表", grid = "网格"
+        case list, grid
+        var displayName: String {
+            switch self {
+            case .list: return L10n.Closet.viewModeList
+            case .grid: return L10n.Closet.viewModeGrid
+            }
+        }
         var icon: String { self == .list ? "list.bullet" : "square.grid.2x2" }
     }
     @State private var viewMode: ViewMode = .list

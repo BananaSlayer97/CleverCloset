@@ -86,30 +86,30 @@ class StyleDNAService {
             
             switch category {
             case .top:
-                // 进一步细分可以通过 subCategory，这里简化逻辑
-                if item.subCategory?.contains("T恤") == true {
+                // Use identifiers for precise matching
+                if item.subCategory == ClothingSubCategory.tShirt.identifier {
                     scores[.casual, default: 0] += 1 * weight
                     scores[.minimalist, default: 0] += 0.5 * weight
-                } else if item.subCategory?.contains("衬衫") == true {
+                } else if item.subCategory == ClothingSubCategory.shirt.identifier {
                     scores[.professional, default: 0] += 1 * weight
                     scores[.elegant, default: 0] += 0.5 * weight
                 }
             case .bottom:
-                if item.subCategory?.contains("牛仔库") == true {
+                if item.subCategory == ClothingSubCategory.jeans.identifier {
                     scores[.casual, default: 0] += 1 * weight
-                } else if item.subCategory?.contains("西裤") == true {
+                } else if item.subCategory == ClothingSubCategory.trousers.identifier || item.subCategory == ClothingSubCategory.slacks.identifier {
                     scores[.professional, default: 0] += 1.2 * weight
                 }
             case .outer:
-                if item.subCategory?.contains("西装") == true {
+                if item.subCategory == ClothingSubCategory.jacket.identifier {
                     scores[.professional, default: 0] += 1.5 * weight
-                } else if item.subCategory?.contains("卫衣") == true {
+                } else if item.subCategory == ClothingSubCategory.hoodie.identifier {
                     scores[.sporty, default: 0] += 1.2 * weight
                 }
             case .shoes:
-                if item.subCategory?.contains("运动鞋") == true {
+                if item.subCategory == ClothingSubCategory.sneakers.identifier {
                     scores[.sporty, default: 0] += 1.5 * weight
-                } else if item.subCategory?.contains("皮鞋") == true {
+                } else if item.subCategory == ClothingSubCategory.loafers.identifier || item.subCategory == ClothingSubCategory.boots.identifier {
                     scores[.elegant, default: 0] += 1.5 * weight
                 }
             default:

@@ -344,3 +344,39 @@
 "toast_item_removed" = "单品已移除";
 "toast_wear_recorded" = "穿着记录已保存";
 "toast_copied" = "已复制到剪贴板";
+
+// MARK: - New Audit Keys
+
+"general_not_set" = "未设置";
+"general_per_day" = "/天";
+"general_per_wear" = "/次";
+"general_never_worn" = "尚未穿着过";
+
+"closet_view_mode_list" = "列表";
+"closet_view_mode_grid" = "网格";
+
+"recommendation_card_index" = "推荐 #%d";
+"recommendation_view_details" = "查看详情";
+"recommendation_details_title" = "推荐详情";
+"recommendation_included_items" = "包含单品";
+"recommendation_unnamed_item" = "未命名单品";
+"recommendation_reason_title" = "推荐理由";
+"recommendation_confirm_outfit" = "确认今日穿搭";
+"recommendation_date" = "日期";
+"recommendation_add_note" = "添加备注...";
+"recommendation_confirm_execution" = "确认执行";
+"recommendation_saved_toast" = "今日穿搭已记录！✨";
+"recommendation_error_context" = "记录穿搭";
+
+"weather_feels_like" = "体感";
+"weather_humidity" = "湿度";
+"weather_wind_speed" = "风速";
+"weather_visibility" = "能见度";
+
+"style_passport_issued_by_ai" = "聪明衣橱智能分析";
+"style_passport_unknown" = "未知";
+
+"clothing_item_no_purchase_date" = "未设置购买日期";
+"clothing_item_not_worn_yet" = "尚未穿着";
+"clothing_item_cost_per_day_format" = "%@/天";
+"clothing_item_cost_per_wear_format" = "%@/次";

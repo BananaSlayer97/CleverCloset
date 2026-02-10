@@ -82,9 +82,24 @@ enum L10n {
         static var warning: String { "warning".localized }
         static var times: String { "general_times".localized }
         static var unknownDate: String { "general_unknown_date".localized }
+        static var notSet: String { "general_not_set".localized }
+        static var perDay: String { "general_per_day".localized }
+        static var perWear: String { "general_per_wear".localized }
+        static var neverWorn: String { "general_never_worn".localized }
         
         static func daysCount(_ count: Int) -> String {
-            String(format: "general_days_count".localized, count)
+            let format = NSLocalizedString("general_days_count", comment: "")
+            return String.localizedStringWithFormat(format, count)
+        }
+        
+        static func monthsCount(_ count: Int) -> String {
+            let format = NSLocalizedString("general_months_count", comment: "")
+            return String.localizedStringWithFormat(format, count)
+        }
+        
+        static func yearsCount(_ count: Int) -> String {
+            let format = NSLocalizedString("general_years_count", comment: "")
+            return String.localizedStringWithFormat(format, count)
         }
     }
     
@@ -117,6 +132,8 @@ enum L10n {
         static var releaseToImport: String { "closet_release_to_import".localized }
         static var previewCenter: String { "closet_preview_center".localized }
         static var previewDescription: String { "closet_preview_description".localized }
+        static var viewModeList: String { "closet_view_mode_list".localized }
+        static var viewModeGrid: String { "closet_view_mode_grid".localized }
     }
     
     // MARK: - 仪表盘
@@ -164,6 +181,28 @@ enum L10n {
         
         static var analyzing: String { "recommendation_analyzing".localized }
         static var locationNotice: String { "recommendation_location_notice".localized }
+        
+        static func cardIndex(_ index: Int) -> String {
+            String(format: "recommendation_card_index".localized, index)
+        }
+        static var viewDetails: String { "recommendation_view_details".localized }
+        static var detailsTitle: String { "recommendation_details_title".localized }
+        static var includedItems: String { "recommendation_included_items".localized }
+        static var unnamedItem: String { "recommendation_unnamed_item".localized }
+        static var reasonTitle: String { "recommendation_reason_title".localized }
+        static var confirmOutfit: String { "recommendation_confirm_outfit".localized }
+        static var date: String { "recommendation_date".localized }
+        static var addNote: String { "recommendation_add_note".localized }
+        static var confirmExecution: String { "recommendation_confirm_execution".localized }
+        static var savedToast: String { "recommendation_saved_toast".localized }
+        static var errorContext: String { "recommendation_error_context".localized }
+    }
+    
+    enum Weather {
+        static var feelsLike: String { "weather_feels_like".localized }
+        static var humidity: String { "weather_humidity".localized }
+        static var windSpeed: String { "weather_wind_speed".localized }
+        static var visibility: String { "weather_visibility".localized }
     }
 
     // MARK: - 风格护照
@@ -179,6 +218,8 @@ enum L10n {
         static var signatureItems: String { "style_passport_signature_items".localized }
         static var footer: String { "style_passport_footer".localized }
         static var share: String { "style_passport_share".localized }
+        static var issuedByAI: String { "style_passport_issued_by_ai".localized }
+        static var unknown: String { "style_passport_unknown".localized }
     }
     
     // MARK: - 风格分析
@@ -238,15 +279,13 @@ enum L10n {
         static var applicableSeasons: String { "add_clothing_applicable_seasons".localized }
         static var saveFailed: String { "add_clothing_save_failed".localized }
         static var ok: String { "add_clothing_ok".localized }
-        static var errorNoAIConfig: String { "add_clothing_error_no_ai_config".localized }
-        static var errorAIRecognitionFailed: String { "add_clothing_error_ai_recognition_failed".localized }
+        static let errorNoAIConfig = "add_clothing_error_no_ai_config".localized
+        static let errorAIRecognitionFailed = "add_clothing_error_ai_recognition_failed".localized
     }
     
     // MARK: - 详情
     
     enum Detail {
-        static var basicInfo: String { "detail_basic_info".localized }
-        static var purchaseInfo: String { "detail_purchase_info".localized }
         static var usageStats: String { "detail_usage_stats".localized }
         static var serviceRecord: String { "detail_service_record".localized }
         static var wearCount: String { "detail_wear_count".localized }
@@ -325,6 +364,40 @@ enum L10n {
         static var network: String { "error_network".localized }
         static var aiService: String { "error_ai_service".localized }
         static var tryAgain: String { "error_try_again".localized }
+    }
+    
+    // MARK: - 衣物项
+    
+    enum ClothingItem {
+        static var notSet: String { "general_not_set".localized }
+        static var noPurchaseDate: String { "clothing_item_no_purchase_date".localized }
+        static var neverWorn: String { "general_never_worn".localized }
+        static var perDay: String { "general_per_day".localized }
+        static var perWear: String { "general_per_wear".localized }
+        static var notWornYet: String { "clothing_item_not_worn_yet".localized }
+        
+        static func daysOwned(_ count: Int) -> String {
+            let format = NSLocalizedString("general_days_count", comment: "")
+            return String.localizedStringWithFormat(format, count)
+        }
+        
+        static func monthsOwned(_ count: Int) -> String {
+            let format = NSLocalizedString("general_months_count", comment: "")
+            return String.localizedStringWithFormat(format, count)
+        }
+        
+        static func yearsOwned(_ count: Int) -> String {
+            let format = NSLocalizedString("general_years_count", comment: "")
+            return String.localizedStringWithFormat(format, count)
+        }
+        
+        static func costPerDay(_ amount: String) -> String {
+            String.localizedStringWithFormat("clothing_item_cost_per_day_format".localized, amount)
+        }
+        
+        static func costPerWear(_ amount: String) -> String {
+            String.localizedStringWithFormat("clothing_item_cost_per_wear_format".localized, amount)
+        }
     }
     
     // MARK: - Toast

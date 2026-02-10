@@ -66,5 +66,37 @@
             <string>%d days</string>
         </dict>
     </dict>
+    <key>general_months_count</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>one</key>
+            <string>%d month</string>
+            <key>other</key>
+            <string>%d months</string>
+        </dict>
+    </dict>
+    <key>general_years_count</key>
+    <dict>
+        <key>NSStringLocalizedFormatKey</key>
+        <string>%#@count@</string>
+        <key>count</key>
+        <dict>
+            <key>NSStringFormatSpecTypeKey</key>
+            <string>NSStringPluralRuleType</string>
+            <key>NSStringFormatValueTypeKey</key>
+            <string>d</string>
+            <key>one</key>
+            <string>%d year</string>
+            <key>other</key>
+            <string>%d years</string>
+        </dict>
+    </dict>
 </dict>
 </plist>
