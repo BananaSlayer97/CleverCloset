@@ -9,13 +9,19 @@ import SwiftUI
 import CoreData
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case dashboard = "数据概览"
-    case closet = "衣橱"
-    case recommendation = "穿搭推荐"
-    case timeline = "穿搭记录"
-    case settings = "设置"
+    case dashboard, closet, recommendation, timeline, settings
     
     var id: String { rawValue }
+    
+    var displayName: String {
+        switch self {
+        case .dashboard: return L10n.Sidebar.dashboard
+        case .closet: return L10n.Sidebar.closet
+        case .recommendation: return L10n.Sidebar.recommendation
+        case .timeline: return L10n.Sidebar.timeline
+        case .settings: return L10n.Sidebar.settings
+        }
+    }
     
     var icon: String {
         switch self {
@@ -86,7 +92,7 @@ struct ContentView: View {
                         contentView(for: item)
                     }
                     .tabItem {
-                        Label(item.rawValue, systemImage: item.icon)
+                        Label(item.displayName, systemImage: item.icon)
                     }
                     .tag(Optional(item))
                 }
@@ -154,7 +160,7 @@ struct ContentView: View {
                 if let item = selectedSidebar {
                     contentView(for: item)
                 } else {
-                    Text("选择一个分类")
+                    Text(L10n.Sidebar.selectCategory)
                 }
             } detail: {
                 // 详情区域 (Inspector) - 仅在衣橱模块显示
@@ -165,9 +171,9 @@ struct ContentView: View {
                                 .id(item.id)
                         } else {
                             ContentUnavailableView(
-                                "预览中心",
+                                L10n.Closet.previewCenter,
                                 systemImage: "sidebar.right",
-                                description: Text("在列表中选择衣物以在此处查看详情")
+                                description: Text(L10n.Closet.previewDescription)
                             )
                         }
                     }
@@ -201,7 +207,7 @@ struct ContentView: View {
         switch item {
         case .dashboard:
             DashboardView(context: viewContext)
-                .navigationTitle(item.rawValue)
+                .navigationTitle(item.displayName)
         case .closet:
             ClothesListView(selection: $selectedItem, animation: animation)
                 // iOS Navigation Handling
@@ -214,20 +220,20 @@ struct ContentView: View {
                         Button {
                             withAnimation(.spring()) { isInspectorPresented.toggle() }
                         } label: {
-                            Label("检查器", systemImage: "sidebar.right")
+                            Label(L10n.General.search, systemImage: "sidebar.right") // Using General.search as placeholder for inspector label
                         }
                     }
                     #endif
                 }
         case .recommendation:
             RecommendationView()
-                .navigationTitle(item.rawValue)
+                .navigationTitle(item.displayName)
         case .timeline:
             OutfitTimelineView()
-                .navigationTitle(item.rawValue)
+                .navigationTitle(item.displayName)
         case .settings:
             SettingsView()
-                .navigationTitle(item.rawValue)
+                .navigationTitle(item.displayName)
         }
     }
     

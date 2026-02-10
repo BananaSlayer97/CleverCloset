@@ -39,32 +39,32 @@ enum L10n {
         static let dashboard = "sidebar_dashboard".localized
         static let recommendation = "sidebar_recommendation".localized
         static let timeline = "sidebar_timeline".localized
+        static let settings = "sidebar_settings".localized
         static let profile = "sidebar_profile".localized
+        
+        static let selectCategory = "sidebar_select_category".localized
     }
     
     // MARK: - 衣橱
     
     enum Closet {
+        static let title = "closet_title".localized
         static let emptyTitle = "closet_empty_title".localized
         static let emptyDescription = "closet_empty_description".localized
         static let addClothing = "closet_add_clothing".localized
+        static let batchImport = "closet_batch_import".localized
         static let searchPlaceholder = "closet_search_placeholder".localized
-    }
-    
-    // MARK: - 快速筛选
-    
-    enum Filter {
-        static let all = "filter_all".localized
-        static let recent = "filter_recent".localized
-        static let highValue = "filter_high_value".localized
-        static let popular = "filter_popular".localized
-        static let waterproof = "filter_waterproof".localized
+        static let listMode = "closet_list_mode".localized
+        static let gridMode = "closet_grid_mode".localized
+        static let releaseToImport = "closet_release_to_import".localized
+        static let previewCenter = "closet_preview_center".localized
+        static let previewDescription = "closet_preview_description".localized
     }
     
     // MARK: - 仪表盘
     
     enum Dashboard {
-        static let title = "dashboard_title".localized
+        static let title = "sidebar_dashboard".localized
         static let greetingMorning = "dashboard_greeting_morning".localized
         static let greetingAfternoon = "dashboard_greeting_afternoon".localized
         static let greetingEvening = "dashboard_greeting_evening".localized
@@ -78,6 +78,15 @@ enum L10n {
         static let mostWorn = "dashboard_most_worn".localized
         static let leastWorn = "dashboard_least_worn".localized
         
+        static let predictiveTips = "dashboard_predictive_tips".localized
+        static let styleDNAFull = "dashboard_style_dna_full".localized
+        static let styleAchievement = "dashboard_style_achievement".localized
+        static let colorStyle = "dashboard_color_style".localized
+        static let colorAnalysis = "dashboard_color_analysis".localized
+        static let highCPV = "dashboard_high_cpv".localized
+        static let dataReport = "dashboard_data_report".localized
+        static let exportReport = "dashboard_export_report".localized
+        
         static func milestone(_ count: Int) -> String {
             String(format: "dashboard_milestone".localized, count)
         }
@@ -86,7 +95,7 @@ enum L10n {
     // MARK: - 推荐
     
     enum Recommendation {
-        static let title = "recommendation_title".localized
+        static let title = "sidebar_recommendation".localized
         static let today = "recommendation_today".localized
         static let refresh = "recommendation_refresh".localized
         static let wearThis = "recommendation_wear_this".localized
@@ -94,25 +103,24 @@ enum L10n {
         static let emptyDescription = "recommendation_empty_description".localized
         static let confirmTitle = "recommendation_confirm_title".localized
         static let saved = "recommendation_saved".localized
+        
+        static let analyzing = "recommendation_analyzing".localized
+        static let locationNotice = "recommendation_location_notice".localized
     }
+
+    // MARK: - 风格护照
     
-    // MARK: - 添加衣物
-    
-    enum AddClothing {
-        static let title = "add_clothing_title".localized
-        static let selectImage = "add_clothing_select_image".localized
-        static let dropHint = "add_clothing_drop_hint".localized
-        static let aiRecognize = "add_clothing_ai_recognize".localized
-        static let recognizing = "add_clothing_recognizing".localized
-        static let category = "add_clothing_category".localized
-        static let subcategory = "add_clothing_subcategory".localized
-        static let brand = "add_clothing_brand".localized
-        static let price = "add_clothing_price".localized
-        static let materials = "add_clothing_materials".localized
-        static let colors = "add_clothing_colors".localized
-        static let seasons = "add_clothing_seasons".localized
-        static let notes = "add_clothing_notes".localized
-        static let success = "add_clothing_success".localized
+    enum StylePassport {
+        static let title = "style_passport_title".localized
+        static let titleEn = "style_passport_title_en".localized
+        static let verified = "style_passport_verified".localized
+        static let name = "style_passport_name".localized
+        static let issuedBy = "style_passport_issued_by".localized
+        static let primaryStyle = "style_passport_primary_style".localized
+        static let dnaSummary = "style_passport_dna_summary".localized
+        static let signatureItems = "style_passport_signature_items".localized
+        static let footer = "style_passport_footer".localized
+        static let share = "style_passport_share".localized
     }
     
     // MARK: - 详情
@@ -128,12 +136,18 @@ enum L10n {
         static let neverWorn = "detail_never_worn".localized
         static let recordWear = "detail_record_wear".localized
         static let copyInfo = "detail_copy_info".localized
+        
+        static let inspiration = "detail_inspiration".localized
+        static let careGuide = "detail_care_guide".localized
+        static let noPhoto = "detail_no_photo".localized
+        static let clickToAdd = "detail_click_to_add".localized
+        static let scan3D = "detail_scan_3d".localized
     }
     
     // MARK: - 时间轴
     
     enum Timeline {
-        static let title = "timeline_title".localized
+        static let title = "sidebar_timeline".localized
         static let addRecord = "timeline_add_record".localized
         static let emptyTitle = "timeline_empty_title".localized
         static let emptyDescription = "timeline_empty_description".localized
@@ -141,18 +155,34 @@ enum L10n {
         static func itemsCount(_ count: Int) -> String {
             String(format: "timeline_items_count".localized, count)
         }
+        
+        static func recordCount(_ count: Int) -> String {
+            String(format: "timeline_record_count".localized, count)
+        }
     }
     
     // MARK: - 设置
     
     enum Settings {
-        static let title = "settings_title".localized
-        static let apiKeys = "settings_api_keys".localized
-        static let weatherApi = "settings_weather_api".localized
-        static let openaiApi = "settings_openai_api".localized
+        static let title = "sidebar_settings".localized
+        static let weatherService = "settings_weather_service".localized
+        static let weatherApiKey = "settings_weather_api_key".localized
+        static let getApiKey = "settings_get_api_key".localized
+        static let aiRecognition = "settings_ai_recognition".localized
+        static let provider = "settings_provider".localized
+        static let dataManagement = "settings_data_management".localized
         static let backup = "settings_backup".localized
+        static let restore = "settings_restore".localized
         static let about = "settings_about".localized
+        static let version = "settings_version".localized
+        static let build = "settings_build".localized
+        static let designBy = "settings_design_by".localized
+        
+        static let restoreConfirmTitle = "settings_restore_confirm_title".localized
+        static let restoreConfirmMessage = "settings_restore_confirm_message".localized
+        static let restoring = "settings_restoring".localized
     }
+
     
     // MARK: - 错误
     

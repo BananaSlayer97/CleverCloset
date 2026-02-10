@@ -133,7 +133,7 @@ struct ClothDetailView: View {
     
     private var inspirationSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader("穿搭灵感", icon: "sparkles")
+            SectionHeader(L10n.Detail.inspiration, icon: "sparkles")
             
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
@@ -169,7 +169,7 @@ struct ClothDetailView: View {
     
     private var careGuideCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader("洗护指南", icon: "washer")
+            SectionHeader(L10n.Detail.careGuide, icon: "washingmachine.fill")
             
             ForEach(item.materials, id: \.self) { materialID in
                 if let material = ClothingMaterial(rawValue: materialID) {
@@ -257,7 +257,7 @@ struct ClothDetailView: View {
                             }
                         } else {
                             Button(action: { showScanner = true }) {
-                                Label("扫描 3D", systemImage: "arkit")
+                                Label(L10n.Detail.scan3D, systemImage: "arkit")
                                     .font(AppFonts.caption()).foregroundColor(.white).padding(8)
                                     .background(.ultraThinMaterial).background(Color.black.opacity(0.3)).cornerRadius(20)
                             }

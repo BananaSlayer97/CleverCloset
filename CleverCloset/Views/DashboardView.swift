@@ -58,7 +58,7 @@ struct DashboardView: View {
             .padding(24)
         }
         .background(Color.clear) // Clear background to show mesh
-        .navigationTitle("数据概览")
+        .navigationTitle(L10n.Dashboard.title)
         .task {
             await viewModel.updatePredictiveTips(allItems: Array(allItems))
         }
@@ -77,7 +77,7 @@ struct DashboardView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(greetingText)
                     .font(AppFonts.title(28))
-                Text("欢迎回到 CleverCloset")
+                Text(L10n.Dashboard.welcome)
                     .font(AppFonts.body(16))
                     .foregroundColor(.secondary)
             }
@@ -100,7 +100,7 @@ struct DashboardView: View {
             HStack {
                 Image(systemName: "sparkles")
                     .foregroundColor(AppColors.primary)
-                Text("智慧管家建议")
+                Text(L10n.Dashboard.predictiveTips)
                     .font(AppFonts.headline(16))
                 Spacer()
             }
@@ -153,14 +153,14 @@ struct DashboardView: View {
                     }
                 } else {
                     GradientStatCard(
-                        title: "总衣服数",
+                        title: L10n.Dashboard.totalItems,
                         value: "\(allItems.count)",
                         icon: "tshirt.fill",
                         gradient: AppColors.gradientPrimary
                     )
                     
                     GradientStatCard(
-                        title: "总穿着次数",
+                        title: L10n.Dashboard.totalWears,
                         value: "\(viewModel.calculateTotalWearCount(items: Array(allItems)))",
                         icon: "figure.walk",
                         gradient: AppColors.gradientSecondary
@@ -170,14 +170,14 @@ struct DashboardView: View {
             
             HStack(spacing: 16) {
                 GradientStatCard(
-                    title: "衣橱总价值",
+                    title: L10n.Dashboard.closetValue,
                     value: String(format: "¥%.0f", viewModel.calculateTotalClosetValue(items: Array(allItems))),
                     icon: "banknote.fill",
                     gradient: AppColors.gradientWarm
                 )
                 
                 GradientStatCard(
-                    title: "平均 CPW",
+                    title: L10n.Dashboard.avgCpv,
                     value: String(format: "¥%.1f", viewModel.calculateAverageCPW(items: Array(allItems))),
                     icon: "chart.pie.fill",
                     gradient: AppColors.gradientCool
@@ -205,7 +205,7 @@ struct DashboardView: View {
         let dnaData = StyleDNAService.shared.analyzeStyleDNA(items: Array(allItems))
         return GlassEffectContainer(spacing: 20) {
             HStack {
-                SectionHeader("个人风格基因 (Style DNA)", icon: "sparkles")
+                SectionHeader(L10n.Dashboard.styleDNAFull, icon: "sparkles")
                 Spacer()
             }
             
@@ -231,7 +231,7 @@ struct DashboardView: View {
     private var achievementsSection: some View {
         let achievements = StyleDNAService.shared.calculateAchievements(items: Array(allItems), records: Array(allRecords))
         return GlassEffectContainer(spacing: 16) {
-            SectionHeader("风格成就勋章", icon: "medal.fill")
+            SectionHeader(L10n.Dashboard.styleAchievement, icon: "medal.fill")
             
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 20) {
@@ -255,17 +255,17 @@ struct DashboardView: View {
     private var colorDistributionSection: some View {
         let distribution = viewModel.getColorDistribution(items: Array(allItems))
         return GlassEffectContainer(spacing: 16) {
-            SectionHeader("衣橱色彩格调", icon: "paintpalette.fill")
+            SectionHeader(L10n.Dashboard.colorStyle, icon: "paintpalette.fill")
             HStack(spacing: 30) {
                 // Simplified view using sub-components or local logic
-                Text("色彩占比分析...")
+                Text(L10n.Dashboard.colorAnalysis)
             }
         }
     }
     
     private var mostWornSection: some View {
         let items = viewModel.getMostWornItems(items: Array(allItems))
-        return RankingCard(title: "穿得最多", icon: "crown.fill", iconColor: .yellow) {
+        return RankingCard(title: L10n.Dashboard.mostWorn, icon: "crown.fill", iconColor: .yellow) {
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element) { index, item in
                     EnhancedRankingRow(rank: index + 1, item: item, valueText: "\(item.wearCount) 次", isLast: index == items.count - 1)
@@ -276,10 +276,10 @@ struct DashboardView: View {
     
     private var leastWornSection: some View {
         let items = viewModel.getLeastWornItems(items: Array(allItems))
-        return RankingCard(title: "最久没穿", icon: "clock.badge.exclamationmark.fill", iconColor: .red) {
+        return RankingCard(title: L10n.Dashboard.leastWorn, icon: "clock.badge.exclamationmark.fill", iconColor: .red) {
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element) { index, item in
-                    EnhancedRankingRow(rank: index + 1, item: item, valueText: item.daysSinceLastWorn.map { "\($0) 天" } ?? "从未穿过", isLast: index == items.count - 1)
+                    EnhancedRankingRow(rank: index + 1, item: item, valueText: item.daysSinceLastWorn.map { "\($0) 天" } ?? L10n.Detail.neverWorn, isLast: index == items.count - 1)
                 }
             }
         }
@@ -288,7 +288,7 @@ struct DashboardView: View {
     private var valueAnalysisSection: some View {
         VStack(spacing: 20) {
             let bestValue = viewModel.getBestValueItems(items: Array(allItems))
-            RankingCard(title: "最高性价比", icon: "star.fill", iconColor: .yellow) {
+            RankingCard(title: L10n.Dashboard.highCPV, icon: "star.fill", iconColor: .yellow) {
                 VStack(spacing: 0) {
                     ForEach(Array(bestValue.enumerated()), id: \.element) { index, item in
                         EnhancedRankingRow(rank: index + 1, item: item, valueText: item.costPerWearText, isLast: index == bestValue.count - 1)
@@ -297,7 +297,7 @@ struct DashboardView: View {
             }
             
             let idle = viewModel.getIdleItems(items: Array(allItems))
-            RankingCard(title: "闲置衣物", icon: "exclamationmark.triangle.fill", iconColor: .orange) {
+            RankingCard(title: L10n.Dashboard.idleItems, icon: "exclamationmark.triangle.fill", iconColor: .orange) {
                 VStack(spacing: 0) {
                     ForEach(Array(idle.enumerated()), id: \.element) { index, item in
                         EnhancedRankingRow(rank: index + 1, item: item, valueText: "\(item.daysOwned)天未穿", isLast: index == idle.count - 1)
@@ -309,11 +309,11 @@ struct DashboardView: View {
     
     private var exportSection: some View {
         GlassEffectContainer(spacing: 16) {
-            SectionHeader("数据资源与报表", icon: "doc.text.below.ecg.fill")
+            SectionHeader(L10n.Dashboard.dataReport, icon: "doc.text.below.ecg.fill")
             Button(action: exportFullReport) {
                 HStack {
                     Image(systemName: "doc.append.fill")
-                    Text("导出年度衣橱报表").font(AppFonts.headline(14))
+                    Text(L10n.Dashboard.exportReport).font(AppFonts.headline(14))
                 }
                 .padding(16)
                 .background(
@@ -346,9 +346,9 @@ struct DashboardView: View {
     private var greetingText: String {
         let hour = Calendar.current.component(.hour, from: Date())
         switch hour {
-        case 5..<12: return "早上好 ☀️"
-        case 12..<18: return "下午好 🌤️"
-        default: return "晚上好 🌙"
+        case 5..<12: return L10n.Dashboard.greetingMorning
+        case 12..<18: return L10n.Dashboard.greetingAfternoon
+        default: return L10n.Dashboard.greetingEvening
         }
     }
 }

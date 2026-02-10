@@ -48,12 +48,17 @@ struct RecommendationView: View {
                     Color.clear.frame(height: 320)
                     
                     if locationManager.authorizationStatus == .denied {
-                        Text("请在系统设置中允许访问位置以获取当地天气")
-                            .font(AppFonts.caption())
-                            .foregroundStyle(.secondary)
-                            .padding()
-                            .background(.ultraThinMaterial)
-                            .cornerRadius(12)
+                        VStack(spacing: 8) {
+                            Image(systemName: "location.slash.fill")
+                                .font(.system(size: 30))
+                            Text(L10n.Recommendation.locationNotice)
+                                .font(AppFonts.body(14))
+                                .multilineTextAlignment(.center)
+                        }
+                        .foregroundStyle(.secondary)
+                        .padding()
+                        .background(.ultraThinMaterial)
+                        .cornerRadius(12)
                     }
                     
                     contentSection
@@ -104,27 +109,32 @@ struct RecommendationView: View {
                 ProgressView()
                     .controlSize(.large)
                     .tint(.white)
-                Text("正在分析天气与衣柜...")
-                    .font(AppFonts.body())
+                Image(systemName: "sparkles")
+                    .font(.system(size: 24))
+                    .foregroundColor(AppColors.primary)
+                Text(L10n.Recommendation.analyzing)
+                    .font(AppFonts.headline(16))
                     .foregroundStyle(.white.opacity(0.8))
             }
             .frame(height: 200)
         } else if recommendations.isEmpty {
-            EmptyStateView(
-                icon: "sparkles",
-                title: "暂无推荐",
-                description: "可能是因为缺少衣物数据或天气信息获取失败。",
-                actionTitle: "刷新重试",
-                action: { Task { await loadData() } }
+            ContentUnavailableView(
+                L10n.Recommendation.emptyTitle,
+                systemImage: "wand.and.stars",
+                description: Text(L10n.Recommendation.emptyDescription)
             )
         } else {
             VStack(alignment: .leading, spacing: 20) {
                 HStack {
-                    Image(systemName: "wand.and.stars")
-                        .symbolRenderingMode(.multicolor)
-                    Text("今日推荐")
+                    Text(L10n.Recommendation.today)
+                        .font(AppFonts.title(28))
+                    Spacer()
+                    
+                    Button(action: refreshRecommendations) {
+                        Label(L10n.Recommendation.refresh, systemImage: "arrow.clockwise")
+                            .font(AppFonts.headline(14))
+                    }
                 }
-                .font(AppFonts.title(22))
                 .foregroundStyle(.primary)
                 .padding(.leading, 8)
                 .padding(.bottom, -8)

@@ -27,10 +27,10 @@ struct StylePassportView: View {
                     // Header
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("风格护照")
+                            Text(L10n.StylePassport.title)
                                 .font(AppFonts.headline(24))
                                 .foregroundColor(.white)
-                            Text("STYLE PASSPORT")
+                            Text(L10n.StylePassport.titleEn)
                                 .font(AppFonts.mono(12))
                                 .foregroundColor(.white.opacity(0.7))
                         }
@@ -68,7 +68,7 @@ struct StylePassportView: View {
                                         .foregroundColor(.gray)
                                     
                                     // Holographic Verified Stamp
-                                    Text("VERIFIED")
+                                    Text(L10n.StylePassport.verified)
                                         .font(AppFonts.mono(10).weight(.black))
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 4)
@@ -86,9 +86,9 @@ struct StylePassportView: View {
                                 }
                                 
                                 VStack(alignment: .leading, spacing: 12) {
-                                    passportField(label: "NAME", value: PlatformUser.fullName)
-                                    passportField(label: "ISSUED BY", value: "CLEVER CLOSET AI")
-                                    passportField(label: "PRIMARY STYLE", value: dna.max(by: { $0.value < $1.value })?.dimension.rawValue.uppercased() ?? "UNKNOWN")
+                                    passportField(label: L10n.StylePassport.name, value: PlatformUser.fullName)
+                                    passportField(label: L10n.StylePassport.issuedBy, value: "CLEVER CLOSET AI")
+                                    passportField(label: L10n.StylePassport.primaryStyle, value: dna.max(by: { $0.value < $1.value })?.dimension.displayName.uppercased() ?? "UNKNOWN")
                                 }
                                 Spacer()
                             }
@@ -102,7 +102,7 @@ struct StylePassportView: View {
                                     .grayscale(0.2) // Editorial look
                                 
                                 VStack(alignment: .leading, spacing: 8) {
-                                    Text("DNA SUMMARY")
+                                    Text(L10n.StylePassport.dnaSummary)
                                         .font(AppFonts.mono(10))
                                         .foregroundColor(.secondary)
                                     Text(summary)
@@ -115,7 +115,7 @@ struct StylePassportView: View {
                             
                             // Bottom: Signature
                             VStack(alignment: .leading, spacing: 12) {
-                                Text("SIGNATURE ITEMS")
+                                Text(L10n.StylePassport.signatureItems)
                                     .font(AppFonts.mono(10))
                                     .foregroundColor(.secondary)
                                 
@@ -136,7 +136,7 @@ struct StylePassportView: View {
                                     .font(.system(size: 30))
                                     .opacity(0.7)
                                 Spacer()
-                                Text("CLEVERCLOSET V2.0 🧬 GENETIC FASHION")
+                                Text(L10n.StylePassport.footer)
                                     .font(AppFonts.mono(9))
                                     .foregroundColor(.secondary)
                             }
@@ -215,7 +215,7 @@ struct StylePassportView: View {
                         Button(action: exportPassport) {
                             HStack {
                                 Image(systemName: "square.and.arrow.up")
-                                Text("SHARE PASSPORT")
+                                Text(L10n.StylePassport.share)
                                     .font(AppFonts.headline(14))
                             }
                             .padding(.horizontal, 24)

@@ -36,7 +36,7 @@ struct ClothesListView: View {
             FilteredList(filter: filter, selection: $selection, animation: animation, viewMode: $viewMode, onAdd: { showAddSheet = true })
                 .navigationTitle("") // Hide default title to use custom header if needed, or keep standard
                 .toolbar { toolbarContent }
-                .searchable(text: $filter.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search Wardrobe")
+                .searchable(text: $filter.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: L10n.Closet.searchPlaceholder)
         }
         .sheet(isPresented: $showAddSheet) { AddClothingView() }
         .sheet(isPresented: $showBatchImportSheet) { BatchImportView() }
@@ -51,7 +51,7 @@ struct ClothesListView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .navigationBarLeading) {
-            Text("Wardrobe")
+            Text(L10n.Closet.title)
                 .font(AppFonts.title(28))
                 .foregroundColor(.primary)
         }
@@ -72,11 +72,11 @@ struct ClothesListView: View {
                 .foregroundColor(AppColors.primary)
                 
                 Menu {
-                    Button(action: { showAddSheet = true }) { Label("Add Item", systemImage: "tshirt") }
-                    Button(action: { showBatchImportSheet = true }) { Label("Batch Import", systemImage: "square.grid.3x3") }
+                    Button(action: { showAddSheet = true }) { Label(L10n.Closet.addClothing, systemImage: "tshirt") }
+                    Button(action: { showBatchImportSheet = true }) { Label(L10n.Closet.batchImport, systemImage: "square.grid.3x3") }
                     Divider()
                     Button(action: { withAnimation(.easeInOut) { viewMode = viewMode == .list ? .grid : .list } }) {
-                        Label(viewMode == .list ? "Show as Grid" : "Show as List", systemImage: viewMode == .list ? "square.grid.2x2" : "list.bullet")
+                        Label(viewMode == .list ? L10n.Closet.showAsGrid : L10n.Closet.showAsList, systemImage: viewMode == .list ? "square.grid.2x2" : "list.bullet")
                     }
                 } label: {
                     Image(systemName: "plus.circle.fill")
@@ -101,7 +101,7 @@ struct ClothesListView: View {
                         .foregroundStyle(AppColors.gradientPrimary)
                         .symbolEffect(.bounce.up.byLayer, options: .repeating)
                     
-                    Text("Release to Import")
+                    Text(L10n.Closet.releaseToImport)
                         .font(AppFonts.title(24))
                         .foregroundColor(.white)
                 }

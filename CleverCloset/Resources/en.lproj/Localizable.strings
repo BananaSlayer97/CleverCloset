@@ -24,18 +24,27 @@
 
 // MARK: - Sidebar Navigation
 
-"sidebar_closet" = "My Closet";
+"sidebar_closet" = "Wardrobe";
 "sidebar_dashboard" = "Dashboard";
 "sidebar_recommendation" = "Outfit Ideas";
 "sidebar_timeline" = "Outfit Diary";
+"sidebar_settings" = "Settings";
 "sidebar_profile" = "Profile";
+"sidebar_select_category" = "Select a Category";
 
 // MARK: - Closet
 
+"closet_title" = "Wardrobe";
 "closet_empty_title" = "Your closet is empty";
 "closet_empty_description" = "Tap the + button to add your first item";
 "closet_add_clothing" = "Add Clothing";
+"closet_batch_import" = "Batch Import";
 "closet_search_placeholder" = "Search brands, categories...";
+"closet_list_mode" = "List Mode";
+"closet_grid_mode" = "Grid Mode";
+"closet_release_to_import" = "Release to Import";
+"closet_preview_center" = "Preview Center";
+"closet_preview_description" = "Select an item from the list to see details here";
 
 // MARK: - Quick Filters
 
@@ -96,6 +105,15 @@
 "dashboard_least_worn" = "Least Worn";
 "dashboard_milestone" = "🎉 Milestone reached: %d items digitized!";
 
+"dashboard_predictive_tips" = "Smart Concierge Tips";
+"dashboard_style_dna_full" = "Personal Style DNA";
+"dashboard_style_achievement" = "Style Achievement Medals";
+"dashboard_color_style" = "Wardrobe Color Palette";
+"dashboard_color_analysis" = "Color Composition Analysis...";
+"dashboard_high_cpv" = "High CPV Items";
+"dashboard_data_report" = "Data Resources & Reports";
+"dashboard_export_report" = "Export Annual Wardrobe Report";
+
 // MARK: - Recommendations
 
 "recommendation_title" = "Outfit Ideas";
@@ -106,6 +124,22 @@
 "recommendation_empty_description" = "Add some clothes to get started";
 "recommendation_confirm_title" = "Confirm Today's Outfit";
 "recommendation_saved" = "Outfit recorded! Have a great day! ✨";
+
+"recommendation_analyzing" = "Analyzing weather and wardrobe...";
+"recommendation_location_notice" = "Please allow location access in System Settings to get local weather";
+
+// MARK: - Style Passport
+
+"style_passport_title" = "Style Passport";
+"style_passport_title_en" = "STYLE PASSPORT";
+"style_passport_verified" = "VERIFIED";
+"style_passport_name" = "NAME";
+"style_passport_issued_by" = "ISSUED BY";
+"style_passport_primary_style" = "PRIMARY STYLE";
+"style_passport_dna_summary" = "DNA SUMMARY";
+"style_passport_signature_items" = "SIGNATURE ITEMS";
+"style_passport_footer" = "CLEVERCLOSET V2.0 🧬 GENETIC FASHION";
+"style_passport_share" = "SHARE PASSPORT";
 
 // MARK: - Add Clothing
 
@@ -137,6 +171,12 @@
 "detail_record_wear" = "Record Today's Wear";
 "detail_copy_info" = "Copy Info";
 
+"detail_inspiration" = "Outfit Inspiration";
+"detail_care_guide" = "Care Guide";
+"detail_no_photo" = "No Photo";
+"detail_click_to_add" = "Click to add photo";
+"detail_scan_3d" = "Scan 3D";
+
 // MARK: - Outfit Diary
 
 "timeline_title" = "Outfit Diary";
@@ -144,17 +184,30 @@
 "timeline_empty_title" = "No outfit records yet";
 "timeline_empty_description" = "Start logging your daily outfits";
 "timeline_items_count" = "%d items";
+"timeline_record_count" = "%d records";
 
 // MARK: - Settings
 
 "settings_title" = "Settings";
-"settings_api_keys" = "API Keys";
-"settings_weather_api" = "Weather API";
-"settings_openai_api" = "OpenAI API";
-"settings_backup" = "Backup & Restore";
+"settings_weather_service" = "Weather Service";
+"settings_weather_api_key" = "OpenWeatherMap API Key";
+"settings_get_api_key" = "Get Free API Key";
+"settings_ai_recognition" = "AI Recognition";
+"settings_provider" = "Provider";
+"settings_data_management" = "Data Management";
+"settings_backup" = "Backup";
+"settings_restore" = "Restore";
 "settings_about" = "About";
+"settings_version" = "Version";
+"settings_build" = "Build";
+"settings_design_by" = "Designed with ❤️ & AI";
+
+"settings_restore_confirm_title" = "Confirm Restore?";
+"settings_restore_confirm_message" = "Restoring will overwrite current data. This cannot be undone.";
+"settings_restoring" = "Restoring data...";
 
 // MARK: - Error Messages
+
 
 "error_save_failed" = "Save failed";
 "error_load_failed" = "Load failed";

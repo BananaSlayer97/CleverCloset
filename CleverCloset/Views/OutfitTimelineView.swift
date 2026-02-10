@@ -21,19 +21,19 @@ struct OutfitTimelineView: View {
             if records.isEmpty {
                 EmptyStateView(
                     icon: "calendar.badge.plus",
-                    title: "还没有穿搭记录",
-                    description: "记录每天的穿搭，回顾你的时尚历程",
-                    actionTitle: "开始记录",
+                    title: L10n.Timeline.emptyTitle,
+                    description: L10n.Timeline.emptyDescription,
+                    actionTitle: L10n.Timeline.addRecord,
                     action: { showAddSheet = true }
                 )
             } else {
                 timelineList
             }
         }
-        .navigationTitle("穿搭记录")
+        .navigationTitle(L10n.Timeline.title)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button(action: { showAddSheet = true }) { Label("记录穿搭", systemImage: "plus") }
+                Button(action: { showAddSheet = true }) { Label(L10n.Timeline.addRecord, systemImage: "plus") }
                     .buttonStyle(.borderedProminent).tint(AppColors.primary)
             }
         }
@@ -57,8 +57,8 @@ struct OutfitTimelineView: View {
                                 .contentShape(Rectangle())
                                 .onTapGesture { selectedRecord = record }
                                 .contextMenu {
-                                    Button { selectedRecord = record } label: { Label("编辑", systemImage: "pencil") }
-                                    Button(role: .destructive) { deleteRecord(record) } label: { Label("删除", systemImage: "trash") }
+                                    Button { selectedRecord = record } label: { Label(L10n.General.edit, systemImage: "pencil") }
+                                    Button(role: .destructive) { deleteRecord(record) } label: { Label(L10n.General.delete, systemImage: "trash") }
                                 }
                         }
                     }
@@ -71,7 +71,7 @@ struct OutfitTimelineView: View {
         HStack {
             Text(month).font(AppFonts.headline()).foregroundColor(.secondary)
             Spacer()
-            Text("\(count) 条记录").font(AppFonts.caption()).foregroundColor(.secondary)
+            Text(L10n.Timeline.recordCount(count)).font(AppFonts.caption()).foregroundColor(.secondary)
         }
         .padding(.horizontal, 24).padding(.vertical, 12).background(.ultraThinMaterial)
     }
@@ -79,9 +79,8 @@ struct OutfitTimelineView: View {
     // MARK: - Logic
     
     private var groupedRecords: [(String, [OutfitRecord])] {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy年M月"
-        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.setLocalizedDateFormatFromTemplate("yyyyM")
+        formatter.locale = .current
         
         var groups: [String: [OutfitRecord]] = [:]
         var orderedKeys: [String] = []

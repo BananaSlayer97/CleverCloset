@@ -43,19 +43,19 @@ struct SettingsView: View {
                     
                     // Weather Section
                     GlassEffectContainer(spacing: 16) {
-                        SectionHeader(title: "Weather Service", icon: "cloud.sun.fill")
+                        SectionHeader(title: L10n.Settings.weatherService, icon: "cloud.sun.fill")
                         
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("OpenWeatherMap API Key")
+                            Text(L10n.Settings.openWeatherMapApiKey)
                                 .font(AppFonts.body())
                                 .foregroundColor(.secondary)
-                            SecureField("Enter API Key", text: $weatherAPIKey)
+                            SecureField(L10n.Settings.enterApiKey, text: $weatherAPIKey)
                                 .textFieldStyle(GlassTextFieldStyle())
                         }
                         
                         Link(destination: URL(string: "https://openweathermap.org/api")!) {
                             HStack {
-                                Text("Get Free API Key")
+                                Text(L10n.Settings.getFreeApiKey)
                                 Spacer()
                                 Image(systemName: "arrow.up.right")
                             }
@@ -66,10 +66,10 @@ struct SettingsView: View {
                     
                     // AI Section
                     GlassEffectContainer(spacing: 16) {
-                        SectionHeader(title: "AI Recognition", icon: "brain.head.profile")
+                        SectionHeader(title: L10n.Settings.aiRecognition, icon: "brain.head.profile")
                         
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Provider")
+                            Text(L10n.Settings.provider)
                                 .font(AppFonts.body())
                                 .foregroundColor(.secondary)
                             
@@ -97,11 +97,11 @@ struct SettingsView: View {
                     
                     // Data Management
                     GlassEffectContainer(spacing: 16) {
-                        SectionHeader(title: "Data Management", icon: "externaldrive.fill")
+                        SectionHeader(title: L10n.Settings.dataManagement, icon: "externaldrive.fill")
                         
                         HStack(spacing: 16) {
                             Button(action: prepareBackup) {
-                                Label("Backup", systemImage: "arrow.down.doc")
+                                Label(L10n.Settings.backup, systemImage: "arrow.down.doc")
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
                                     .background(AppColors.primary.opacity(0.1))
@@ -110,7 +110,7 @@ struct SettingsView: View {
                             .buttonStyle(.plain)
                             
                             Button(action: { showRestoreImporter = true }) {
-                                Label("Restore", systemImage: "arrow.up.doc")
+                                Label(L10n.Settings.restore, systemImage: "arrow.up.doc")
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
                                     .background(Color.red.opacity(0.1))
@@ -123,10 +123,10 @@ struct SettingsView: View {
                     
                     // About
                     GlassEffectContainer(spacing: 12) {
-                        SectionHeader(title: "About", icon: "info.circle.fill")
-                        InfoRow("Version", value: "2.1.0 Hyper-Real")
-                        InfoRow("Build", value: "2026")
-                        Text("Designed with ❤️ & AI")
+                        SectionHeader(title: L10n.Settings.about, icon: "info.circle.fill")
+                        InfoRow(L10n.Settings.version, value: "2.1.0 Hyper-Real")
+                        InfoRow(L10n.Settings.build, value: "2026")
+                        Text(L10n.Settings.designedWithLoveAndAi)
                             .font(AppFonts.caption())
                             .foregroundColor(.secondary)
                             .frame(maxWidth: .infinity, alignment: .center)
@@ -152,10 +152,10 @@ struct SettingsView: View {
         .fileImporter(isPresented: $showRestoreImporter, allowedContentTypes: [.zip], allowsMultipleSelection: false) { result in
             handleImportResult(result)
         }
-        .alert("Confirm Restore?", isPresented: $showRestoreConfirmAlert) {
-            Button("Cancel", role: .cancel) {}
-            Button("Restore", role: .destructive) { if let url = selectedRestoreURL { performRestore(from: url) } }
-        } message: { Text("Restoring will overwrite current data. This cannot be undone.") }
+        .alert(L10n.Settings.restoreConfirmTitle, isPresented: $showRestoreConfirmAlert) {
+            Button(L10n.General.cancel, role: .cancel) {}
+            Button(L10n.Settings.restore, role: .destructive) { if let url = selectedRestoreURL { performRestore(from: url) } }
+        } message: { Text(L10n.Settings.restoreConfirmMessage) }
         .overlay { restoreOverlay }
     }
     

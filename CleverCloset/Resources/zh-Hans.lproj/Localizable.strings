@@ -24,18 +24,27 @@
 
 // MARK: - 侧边栏导航
 
-"sidebar_closet" = "我的衣橱";
+"sidebar_closet" = "衣橱管理";
 "sidebar_dashboard" = "数据概览";
 "sidebar_recommendation" = "穿搭推荐";
 "sidebar_timeline" = "穿搭日记";
-"sidebar_profile" = "我的";
+"sidebar_settings" = "应用设置";
+"sidebar_profile" = "个人资料";
+"sidebar_select_category" = "选择一个分类";
 
 // MARK: - 衣橱
 
+"closet_title" = "衣橱管理";
 "closet_empty_title" = "衣橱空空如也";
 "closet_empty_description" = "点击右上角 + 按钮添加第一件衣服";
 "closet_add_clothing" = "添加衣物";
+"closet_batch_import" = "批量导入";
 "closet_search_placeholder" = "搜索品牌、分类...";
+"closet_list_mode" = "列表视图";
+"closet_grid_mode" = "网格视图";
+"closet_release_to_import" = "松开以导入";
+"closet_preview_center" = "预览中心";
+"closet_preview_description" = "在列表中选择衣物以在此处查看详情";
 
 // MARK: - 快速筛选
 
@@ -96,6 +105,15 @@
 "dashboard_least_worn" = "最久没穿";
 "dashboard_milestone" = "🎉 达成里程碑：衣橱已数字化 %d 件单品！";
 
+"dashboard_predictive_tips" = "智慧管家建议";
+"dashboard_style_dna_full" = "个人风格基因 (Style DNA)";
+"dashboard_style_achievement" = "风格成就勋章";
+"dashboard_color_style" = "衣橱色彩格调";
+"dashboard_color_analysis" = "色彩占比分析...";
+"dashboard_high_cpv" = "最高性价比";
+"dashboard_data_report" = "数据资源与报表";
+"dashboard_export_report" = "导出年度衣橱报表";
+
 // MARK: - 推荐
 
 "recommendation_title" = "穿搭推荐";
@@ -106,6 +124,22 @@
 "recommendation_empty_description" = "请先添加一些衣服到衣橱";
 "recommendation_confirm_title" = "确认今日穿搭";
 "recommendation_saved" = "今日穿搭已记录，愿你有美好的一天！✨";
+
+"recommendation_analyzing" = "正在分析天气与衣柜...";
+"recommendation_location_notice" = "请在系统设置中允许访问位置以获取当地天气";
+
+// MARK: - 风格护照
+
+"style_passport_title" = "风格护照";
+"style_passport_title_en" = "STYLE PASSPORT";
+"style_passport_verified" = "VERIFIED";
+"style_passport_name" = "姓名";
+"style_passport_issued_by" = "签发机构";
+"style_passport_primary_style" = "主要风格";
+"style_passport_dna_summary" = "DNA 概论";
+"style_passport_signature_items" = "标志性单品";
+"style_passport_footer" = "CLEVERCLOSET V2.0 🧬 基因时尚";
+"style_passport_share" = "分享风格护照";
 
 // MARK: - 添加衣物
 
@@ -137,6 +171,12 @@
 "detail_record_wear" = "记录今日穿着";
 "detail_copy_info" = "复制信息";
 
+"detail_inspiration" = "穿搭灵感";
+"detail_care_guide" = "洗护指南";
+"detail_no_photo" = "暂无图片";
+"detail_click_to_add" = "点击上方添加图片";
+"detail_scan_3d" = "扫描 3D";
+
 // MARK: - 穿搭日记
 
 "timeline_title" = "穿搭日记";
@@ -144,17 +184,30 @@
 "timeline_empty_title" = "暂无穿搭记录";
 "timeline_empty_description" = "开始记录你的每日穿搭吧";
 "timeline_items_count" = "%d 件单品";
+"timeline_record_count" = "%d 条记录";
 
 // MARK: - 设置
 
 "settings_title" = "设置";
-"settings_api_keys" = "API 密钥";
-"settings_weather_api" = "天气 API";
-"settings_openai_api" = "OpenAI API";
-"settings_backup" = "备份与恢复";
-"settings_about" = "关于";
+"settings_weather_service" = "天气服务";
+"settings_weather_api_key" = "OpenWeatherMap API 密钥";
+"settings_get_api_key" = "获取免费 API 密钥";
+"settings_ai_recognition" = "AI 识别配置";
+"settings_provider" = "服务商";
+"settings_data_management" = "数据管理";
+"settings_backup" = "备份数据";
+"settings_restore" = "恢复数据";
+"settings_about" = "关于应用";
+"settings_version" = "版本";
+"settings_build" = "构建版本";
+"settings_design_by" = "由 ❤️ 结合 AI 精心设计";
+
+"settings_restore_confirm_title" = "确认恢复？";
+"settings_restore_confirm_message" = "还原备份将覆盖当前数据。此操作不可撤销。";
+"settings_restoring" = "正在恢复数据...";
 
 // MARK: - 错误信息
+
 
 "error_save_failed" = "保存失败";
 "error_load_failed" = "加载失败";
