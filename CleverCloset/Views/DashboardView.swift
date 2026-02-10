@@ -46,7 +46,7 @@ struct DashboardView: View {
                 
                 colorDistributionSection
                 
-                HStack(alignment: .top, spacing: 20) {
+                VStack(spacing: 20) {
                     mostWornSection
                     leastWornSection
                 }
@@ -57,7 +57,7 @@ struct DashboardView: View {
             }
             .padding(24)
         }
-        .background(AppColors.surfaceBackground.opacity(0.8))
+        .background(Color.clear) // Clear background to show mesh
         .navigationTitle("数据概览")
         .task {
             await viewModel.updatePredictiveTips(allItems: Array(allItems))
@@ -145,7 +145,7 @@ struct DashboardView: View {
     }
     
     private var statisticsCards: some View {
-        VStack(spacing: 16) {
+        GlassEffectContainer(spacing: 16) {
             HStack(spacing: 16) {
                 if viewModel.isLoading {
                     ForEach(0..<2, id: \.self) { _ in
@@ -187,11 +187,11 @@ struct DashboardView: View {
     }
     
     private var chartsSection: some View {
-        VStack(spacing: 20) {
+        GlassEffectContainer(spacing: 20) {
             WearTrendChart(data: ChartDataProvider.wearTrendData(from: Array(allRecords), days: 30))
                 .frame(minHeight: 250)
             
-            HStack(spacing: 20) {
+            VStack(spacing: 20) {
                 CategoryDistributionChart(data: ChartDataProvider.categoryData(from: Array(allItems)))
                 SeasonDistributionChart(data: ChartDataProvider.seasonData(from: Array(allItems)))
             }
@@ -203,7 +203,7 @@ struct DashboardView: View {
     
     private var styleDNASection: some View {
         let dnaData = StyleDNAService.shared.analyzeStyleDNA(items: Array(allItems))
-        return VStack(alignment: .leading, spacing: 20) {
+        return GlassEffectContainer(spacing: 20) {
             HStack {
                 SectionHeader("个人风格基因 (Style DNA)", icon: "sparkles")
                 Spacer()
@@ -220,8 +220,6 @@ struct DashboardView: View {
                 }
             }
         }
-        .padding(24)
-        .liquidGlassBackground(radius: 24)
     }
     
     private var styleEvolutionSection: some View {
@@ -232,7 +230,7 @@ struct DashboardView: View {
     
     private var achievementsSection: some View {
         let achievements = StyleDNAService.shared.calculateAchievements(items: Array(allItems), records: Array(allRecords))
-        return VStack(alignment: .leading, spacing: 16) {
+        return GlassEffectContainer(spacing: 16) {
             SectionHeader("风格成就勋章", icon: "medal.fill")
             
             ScrollView(.horizontal, showsIndicators: false) {
@@ -252,21 +250,17 @@ struct DashboardView: View {
                 }
             }
         }
-        .padding(24)
-        .liquidGlassBackground(radius: 24)
     }
     
     private var colorDistributionSection: some View {
         let distribution = viewModel.getColorDistribution(items: Array(allItems))
-        return VStack(alignment: .leading, spacing: 16) {
+        return GlassEffectContainer(spacing: 16) {
             SectionHeader("衣橱色彩格调", icon: "paintpalette.fill")
             HStack(spacing: 30) {
                 // Simplified view using sub-components or local logic
                 Text("色彩占比分析...")
             }
         }
-        .padding(24)
-        .liquidGlassBackground(radius: 24)
     }
     
     private var mostWornSection: some View {
@@ -292,7 +286,7 @@ struct DashboardView: View {
     }
     
     private var valueAnalysisSection: some View {
-        HStack(spacing: 20) {
+        VStack(spacing: 20) {
             let bestValue = viewModel.getBestValueItems(items: Array(allItems))
             RankingCard(title: "最高性价比", icon: "star.fill", iconColor: .yellow) {
                 VStack(spacing: 0) {
@@ -314,7 +308,7 @@ struct DashboardView: View {
     }
     
     private var exportSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        GlassEffectContainer(spacing: 16) {
             SectionHeader("数据资源与报表", icon: "doc.text.below.ecg.fill")
             Button(action: exportFullReport) {
                 HStack {
@@ -322,7 +316,10 @@ struct DashboardView: View {
                     Text("导出年度衣橱报表").font(AppFonts.headline(14))
                 }
                 .padding(16)
-                .liquidGlassBackground(radius: 16)
+                .background(
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(AppColors.primary.opacity(0.2))
+                )
             }
             .buttonStyle(.plain)
         }

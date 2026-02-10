@@ -37,16 +37,32 @@ struct ContentView: View {
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var isInspectorPresented: Bool = false
     
+    // Cinematic Launch State
+    @State private var isLaunchComplete = false
+    
     var body: some View {
-        #if os(iOS)
-        if UIDevice.current.userInterfaceIdiom == .pad {
+        ZStack {
+            #if os(iOS)
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                macOSSplitView
+                    .opacity(isLaunchComplete ? 1 : 0)
+            } else {
+                iosTabView
+                    .opacity(isLaunchComplete ? 1 : 0)
+            }
+            #else
             macOSSplitView
-        } else {
-            iosTabView
+                .opacity(isLaunchComplete ? 1 : 0)
+            #endif
+            
+            // Cinematic Launch Overlay
+            if !isLaunchComplete {
+                LaunchView(isLaunchComplete: $isLaunchComplete)
+                    .transition(.opacity)
+                    .zIndex(1000)
+            }
         }
-        #else
-        macOSSplitView
-        #endif
+        .animation(.easeIn(duration: 0.5), value: isLaunchComplete)
     }
     
     // MARK: - iOS Layout (TabView)
@@ -54,9 +70,14 @@ struct ContentView: View {
     @ViewBuilder
     private var iosTabView: some View {
         ZStack {
-            // 背景层
-            MeshGradientView(primaryColor: atmosphereColor)
-                .opacity(0.15)
+            // Premium Mesh Background
+            MeshGradientBackground()
+                .ignoresSafeArea()
+            
+            // Subtle overlay for depth
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .opacity(0.3)
                 .ignoresSafeArea()
             
             TabView(selection: $selectedSidebar) {
@@ -119,10 +140,8 @@ struct ContentView: View {
     @ViewBuilder
     private var macOSSplitView: some View {
         ZStack {
-            // 全局 Atmosphere 氛围层 (Phase 13)
-            MeshGradientView(primaryColor: atmosphereColor)
-                .opacity(0.35)
-                .blur(radius: 40)
+            // Premium Mesh Background
+            MeshGradientBackground()
                 .ignoresSafeArea()
                 .animation(.easeInOut(duration: 1.5), value: selectedSidebar)
             

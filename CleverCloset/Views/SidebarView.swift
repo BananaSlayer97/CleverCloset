@@ -7,128 +7,148 @@
 
 import SwiftUI
 
+// MARK: - Premium Sidebar Design
 struct SidebarView: View {
     @Binding var selection: SidebarItem?
     @Namespace private var ns
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // App Logo / Title
-            HStack(spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(AppColors.gradientPrimary)
-                        .frame(width: 32, height: 32)
-                    
-                    Image(systemName: "tshirt.fill")
-                        .foregroundColor(.white)
-                        .font(AppFonts.headline(16))
-                }
-                
-                Text("CleverCloset")
-                    .font(AppFonts.headline(18))
-                    .foregroundColor(.primary)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 20)
+        ZStack {
+            // Glass Background
+            VisualEffectView(material: .sidebar, blendingMode: .withinWindow)
+                .ignoresSafeArea()
             
-            // Navigation Items
-            ScrollView {
-                VStack(spacing: 4) {
-                    ForEach(SidebarItem.allCases) { item in
-                        SidebarRow(item: item, isSelected: selection == item) {
-                            withAnimation(AppAnimations.liquid) {
-                                selection = item
+            VStack(alignment: .leading, spacing: 0) {
+                // Header
+                HStack(spacing: 16) {
+                    ZStack {
+                        Circle()
+                            .fill(
+                                LinearGradient(colors: [AppColors.primary, AppColors.accent], startPoint: .topLeading, endPoint: .bottomTrailing)
+                            )
+                            .frame(width: 40, height: 40)
+                            .shadow(color: AppColors.primary.opacity(0.3), radius: 8, x: 0, y: 4)
+                        
+                        Image(systemName: "tshirt.fill")
+                            .font(.system(size: 18, weight: .bold))
+                            .foregroundColor(.white)
+                    }
+                    
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("CLEVER")
+                            .font(AppFonts.subheadline(11))
+                            .tracking(2)
+                            .foregroundColor(.secondary)
+                        Text("CLOSET")
+                            .font(AppFonts.title(20))
+                            .tracking(1)
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 40)
+                .padding(.bottom, 32)
+                
+                // Navigation Items
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 8) {
+                        ForEach(SidebarItem.allCases) { item in
+                            SidebarRow(item: item, isSelected: selection == item, namespace: ns) {
+                                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                                    selection = item
+                                }
                             }
                         }
                     }
+                    .padding(.horizontal, 16)
                 }
-                .padding(.horizontal, 12)
-            }
-            
-            Spacer()
-            
-            // User info or small footer
-            HStack {
-                Image(systemName: "person.crop.circle.fill")
-                    .font(.title3)
-                    .foregroundColor(.secondary)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(PlatformUser.fullName)
-                        .font(AppFonts.caption(12))
-                    
-                    Text("Fashion Enthusiast")
-                        .font(AppFonts.caption(10))
-                        .foregroundColor(.secondary)
-                }
+                
                 Spacer()
+                
+                // User Profile Footer
+                HStack(spacing: 12) {
+                    Circle()
+                        .fill(AppColors.secondary.opacity(0.2))
+                        .frame(width: 36, height: 36)
+                        .overlay(
+                            Image(systemName: "person.fill")
+                                .foregroundColor(AppColors.secondary)
+                                .font(.system(size: 16))
+                        )
+                    
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(PlatformUser.fullName)
+                            .font(AppFonts.headline(13))
+                        Text("Premium Member")
+                            .font(AppFonts.caption(10))
+                            .foregroundColor(AppColors.primary)
+                    }
+                    
+                    Spacer()
+                    
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 14))
+                        .foregroundColor(.secondary)
+                        .opacity(0.5)
+                }
+                .padding(20)
+                .background(
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(Color.white.opacity(0.05))
+                )
+                .padding(16)
             }
-            .padding(16)
-            .background(Color.primary.opacity(0.03))
         }
-        #if os(macOS)
-        .background(VisualEffectView(material: .sidebar, blendingMode: .withinWindow))
-        #else
-        .background(VisualEffectView(style: .systemThinMaterial))
-        #endif
     }
-    }
-
+}
 
 struct SidebarRow: View {
     let item: SidebarItem
     let isSelected: Bool
+    var namespace: Namespace.ID
     let action: () -> Void
     
     @State private var isHovered = false
     
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
-                // Icon with subtle background
-                ZStack {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(AppColors.primary.opacity(0.15))
-                            .frame(width: 28, height: 28)
-                    }
-                    
-                    Image(systemName: isSelected ? "\(item.icon).fill" : item.icon)
-                        .font(AppFonts.body(14).weight(isSelected ? .bold : .medium))
-                        .foregroundColor(isSelected ? AppColors.primary : .secondary)
-                }
-                .frame(width: 28, height: 28)
-                
-                Text(item.rawValue)
-                    .font(AppFonts.body(14))
-                    .fontWeight(isSelected ? .semibold : .regular)
-                    .foregroundColor(isSelected ? .primary : .secondary)
-                
-                Spacer()
-                
+            ZStack {
                 if isSelected {
-                    Circle()
-                        .fill(AppColors.primary)
-                        .frame(width: 4, height: 4)
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(AppColors.primary.opacity(0.1))
+                        .matchedGeometryEffect(id: "bg", in: namespace)
                 }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .contentShape(Rectangle())
-            .background {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(Color.primary.opacity(0.05))
-                } else if isHovered {
-                    RoundedRectangle(cornerRadius: 10)
+                
+                if isHovered && !isSelected {
+                    RoundedRectangle(cornerRadius: 12)
                         .fill(Color.primary.opacity(0.03))
                 }
+                
+                HStack(spacing: 16) {
+                    Image(systemName: isSelected ? "\(item.icon).fill" : item.icon)
+                        .font(.system(size: 18, weight: isSelected ? .semibold : .medium))
+                        .foregroundColor(isSelected ? AppColors.primary : .secondary)
+                        .frame(width: 24)
+                        .symbolEffect(.bounce, value: isSelected)
+                    
+                    Text(item.rawValue)
+                        .font(isSelected ? AppFonts.headline(15) : AppFonts.body(15))
+                        .foregroundColor(isSelected ? .primary : .secondary)
+                    
+                    Spacer()
+                    
+                    if isSelected {
+                        Capsule()
+                            .fill(AppColors.primary)
+                            .frame(width: 3, height: 16)
+                            .matchedGeometryEffect(id: "indicator", in: namespace)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
             }
-            .ccHoverEffect() // Already includes scale and shadow
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { hovering in
-            isHovered = hovering
-        }
+        .onHover { isHovered = $0 }
     }
 }

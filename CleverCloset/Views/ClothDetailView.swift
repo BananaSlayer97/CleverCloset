@@ -175,7 +175,7 @@ struct ClothDetailView: View {
                 if let material = ClothingMaterial(rawValue: materialID) {
                     HStack(alignment: .top) {
                         Text(material.rawValue)
-                            .font(AppFonts.body(bold: true))
+                            .font(AppFonts.body().weight(.bold))
                             .frame(width: 50, alignment: .leading)
                         Text(material.careInstructions)
                             .font(AppFonts.body())

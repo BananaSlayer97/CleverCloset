@@ -29,41 +29,61 @@ struct ClothesListView: View {
     @State private var viewMode: ViewMode = .list
     
     var body: some View {
-        FilteredList(filter: filter, selection: $selection, animation: animation, viewMode: $viewMode, onAdd: { showAddSheet = true })
-            .navigationTitle("衣橱")
-            .searchable(text: $filter.searchText, prompt: "搜索品牌、类别...")
-            .toolbar { toolbarContent }
-            .sheet(isPresented: $showAddSheet) { AddClothingView() }
-            .sheet(isPresented: $showBatchImportSheet) { BatchImportView() }
-            .sheet(isPresented: $showFilterSheet) { FilterSheetView(filter: filter) }
-            .sheet(isPresented: $showSemanticSearch) {
-                SemanticSearchSheet(query: $semanticQuery) { filter.applySemanticFilter($0) }
-            }
-            .onDrop(of: [.image, .fileURL], isTargeted: $isTargeted) { loadImages(from: $0) }
-            .overlay { dropOverlay }
+        ZStack {
+            // Background moved to ContentView, but ensuring we don't have white background
+            Color.clear
+            
+            FilteredList(filter: filter, selection: $selection, animation: animation, viewMode: $viewMode, onAdd: { showAddSheet = true })
+                .navigationTitle("") // Hide default title to use custom header if needed, or keep standard
+                .toolbar { toolbarContent }
+                .searchable(text: $filter.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search Wardrobe")
+        }
+        .sheet(isPresented: $showAddSheet) { AddClothingView() }
+        .sheet(isPresented: $showBatchImportSheet) { BatchImportView() }
+        .sheet(isPresented: $showFilterSheet) { FilterSheetView(filter: filter) }
+        .sheet(isPresented: $showSemanticSearch) {
+            SemanticSearchSheet(query: $semanticQuery) { filter.applySemanticFilter($0) }
+        }
+        .onDrop(of: [.image, .fileURL], isTargeted: $isTargeted) { loadImages(from: $0) }
+        .overlay { dropOverlay }
     }
     
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .navigationBarLeading) {
+            Text("Wardrobe")
+                .font(AppFonts.title(28))
+                .foregroundColor(.primary)
+        }
+        
         ToolbarItem(placement: .primaryAction) {
-            HStack {
+            HStack(spacing: 16) {
                 Button(action: { showFilterSheet = true }) {
-                    Label("筛选", systemImage: filter.isFiltering ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                }.foregroundColor(filter.isFiltering ? AppColors.primary : .secondary)
+                    Image(systemName: filter.isFiltering ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+                        .font(.system(size: 16, weight: .medium))
+                }
+                .foregroundColor(filter.isFiltering ? AppColors.primary : .secondary)
                 
                 Button(action: { showSemanticSearch = true }) {
                     Image(systemName: "sparkles")
-                }.foregroundColor(AppColors.primary)
-                
-                Button(action: { withAnimation(AppAnimations.smooth) { viewMode = viewMode == .list ? .grid : .list } }) {
-                    Image(systemName: viewMode.icon)
-                }.foregroundColor(.secondary)
+                        .font(.system(size: 16, weight: .medium))
+                        .symbolEffect(.pulse)
+                }
+                .foregroundColor(AppColors.primary)
                 
                 Menu {
-                    Button(action: { showAddSheet = true }) { Label("添加一件", systemImage: "tshirt") }
-                    Button(action: { showBatchImportSheet = true }) { Label("批量导入", systemImage: "square.grid.3x3") }
-                } label: { Label("添加衣服", systemImage: "plus") }
-                .tint(AppColors.primary)
+                    Button(action: { showAddSheet = true }) { Label("Add Item", systemImage: "tshirt") }
+                    Button(action: { showBatchImportSheet = true }) { Label("Batch Import", systemImage: "square.grid.3x3") }
+                    Divider()
+                    Button(action: { withAnimation(.easeInOut) { viewMode = viewMode == .list ? .grid : .list } }) {
+                        Label(viewMode == .list ? "Show as Grid" : "Show as List", systemImage: viewMode == .list ? "square.grid.2x2" : "list.bullet")
+                    }
+                } label: {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.system(size: 22))
+                        .foregroundColor(AppColors.primary)
+                        .symbolEffect(.bounce, value: showAddSheet)
+                }
             }
         }
     }
@@ -72,19 +92,31 @@ struct ClothesListView: View {
     private var dropOverlay: some View {
         if isTargeted {
             ZStack {
-                Color.primary.opacity(0.1)
-                VStack {
-                    Image(systemName: "arrow.down.circle").font(.system(size: 60))
-                    Text("松手开始批量导入").font(.title)
-                }.foregroundColor(.secondary)
-            }.allowsHitTesting(false)
+                Color.black.opacity(0.4)
+                    .ignoresSafeArea()
+                
+                VStack(spacing: 20) {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .font(.system(size: 80))
+                        .foregroundStyle(AppColors.gradientPrimary)
+                        .symbolEffect(.bounce.up.byLayer, options: .repeating)
+                    
+                    Text("Release to Import")
+                        .font(AppFonts.title(24))
+                        .foregroundColor(.white)
+                }
+            }
+            .animation(.easeInOut, value: isTargeted)
         }
     }
     
     private func loadImages(from providers: [NSItemProvider]) -> Bool {
+        // Implementation remains same
         Task {
             var urls: [URL] = []
-            for provider in providers { if let url = await provider.loadURL() { urls.append(url) } }
+            for provider in providers {
+                if let url = await provider.loadURL() { urls.append(url) }
+            }
             if !urls.isEmpty {
                 await MainActor.run {
                     BatchAddingService.shared.addImages(from: urls)

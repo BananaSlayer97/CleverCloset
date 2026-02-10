@@ -33,13 +33,12 @@ struct RecommendationView: View {
     var body: some View {
         ZStack(alignment: .top) {
             // Layer 0: Background & Header
+            // We use Color.clear to let the global MeshGradient show through
+            Color.clear
+            
             if let weather = weather {
                 WeatherHeaderView(weather: weather)
                     .zIndex(0)
-            } else {
-                // Fallback background
-                AppColors.surfaceBackground
-                    .ignoresSafeArea()
             }
             
             // Layer 1: Scrollable Content

@@ -73,148 +73,71 @@ class ThemeManager: ObservableObject {
     }
 }
 
-// MARK: - 触觉反馈管理器
-
-class HapticManager {
-    static let shared = HapticManager()
-    
-    private init() {}
-    
-    func light() {
-        #if os(macOS)
-        play(.generic)
-        #else
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        #endif
-    }
-    
-    func medium() {
-        #if os(macOS)
-        play(.alignment)
-        #else
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        #endif
-    }
-    
-    func heavy() {
-        #if os(macOS)
-        play(.levelChange)
-        #else
-        UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-        #endif
-    }
-    
-    func selection() {
-        #if os(macOS)
-        play(.generic)
-        #else
-        UISelectionFeedbackGenerator().selectionChanged()
-        #endif
-    }
-    
-    func success() {
-        #if os(macOS)
-        play(.generic)
-        #else
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        #endif
-    }
-    
-    func error() {
-        #if os(macOS)
-        play(.alignment)
-        #else
-        UINotificationFeedbackGenerator().notificationOccurred(.error)
-        #endif
-    }
-    
-    // MARK: - Cross-platform Pattern Support
-    
-    enum HapticPattern {
-        case generic, alignment, levelChange
-        
-        #if os(macOS)
-        var nsPattern: NSHapticFeedbackManager.FeedbackPattern {
-            switch self {
-            case .generic: return .generic
-            case .alignment: return .alignment
-            case .levelChange: return .levelChange
-            }
-        }
-        #endif
-    }
-    
-    func play(_ pattern: HapticPattern) {
-        #if os(macOS)
-        NSHapticFeedbackManager.defaultPerformer.perform(pattern.nsPattern, performanceTime: .now)
-        #else
-        switch pattern {
-        case .generic: selection()
-        case .alignment: medium()
-        case .levelChange: heavy()
-        }
-        #endif
-    }
-}
+// MARK: - HapticManager moved to Services/HapticManager.swift
 
 // MARK: - 调色板
 
 enum AppColors {
-    static let primary = Color(hex: "5E72E4")
-    static let secondary = Color(hex: "2DCE89")
-    static let accent = Color(hex: "FB6340")
+    // Premium Palette
+    static let primary = Color(hex: "6C5CE7") // More vibrant purple
+    static let secondary = Color(hex: "00CEC9") // Teal
+    static let accent = Color(hex: "FD79A8") // Soft Pink
     
+    // Gradients
     static let gradientPrimary = LinearGradient(
-        colors: [Color(hex: "667EEA"), Color(hex: "764BA2")],
+        colors: [Color(hex: "A9C9FF"), Color(hex: "FFBBEC")],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
     
     static let gradientSecondary = LinearGradient(
-        colors: [Color(hex: "11998E"), Color(hex: "38EF7D")],
+        colors: [Color(hex: "85FFBD"), Color(hex: "FFFB7D")],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
     
     static let gradientWarm = LinearGradient(
-        colors: [Color(hex: "F093FB"), Color(hex: "F5576C")],
+        colors: [Color(hex: "FBAB7E"), Color(hex: "F7CE68")],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
     
     static let gradientCool = LinearGradient(
-        colors: [Color(hex: "4FACFE"), Color(hex: "00F2FE")],
+        colors: [Color(hex: "8BC6EC"), Color(hex: "9599E2")],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
     
-    static let success = Color(hex: "2DCE89")
-    static let warning = Color(hex: "FB6340")
-    static let danger = Color(hex: "F5365C")
-    static let info = Color(hex: "11CDEF")
+    // Status Colors (Softer)
+    static let success = Color(hex: "55EFC4")
+    static let warning = Color(hex: "FFEAA7")
+    static let danger = Color(hex: "FF7675")
+    static let info = Color(hex: "74B9FF")
     
     #if os(macOS)
-    static var cardBackground: Color { Color(NSColor.controlBackgroundColor) }
-    static var surfaceBackground: Color { Color(NSColor.windowBackgroundColor) }
+    static var cardBackground: Color { Color(NSColor.controlBackgroundColor).opacity(0.6) } // Translucent
+    static var surfaceBackground: Color { Color.clear } // Clear for mesh background
     static var textPrimary: Color { Color(NSColor.labelColor) }
     static var textSecondary: Color { Color(NSColor.secondaryLabelColor) }
-    static var separator: Color { Color(NSColor.separatorColor) }
+    static var separator: Color { Color(NSColor.separatorColor).opacity(0.5) }
     #else
-    static var cardBackground: Color { Color(UIColor.secondarySystemGroupedBackground) }
-    static var surfaceBackground: Color { Color(UIColor.systemBackground) }
+    static var cardBackground: Color { Color(UIColor.secondarySystemGroupedBackground).opacity(0.6) }
+    static var surfaceBackground: Color { Color.clear }
     static var textPrimary: Color { Color(UIColor.label) }
     static var textSecondary: Color { Color(UIColor.secondaryLabel) }
-    static var separator: Color { Color(UIColor.separator) }
+    static var separator: Color { Color(UIColor.separator).opacity(0.5) }
     #endif
 }
 
 // MARK: - 字体
 
 enum AppFonts {
-    static func title(_ size: CGFloat = 24) -> Font { .system(size: size, weight: .bold, design: .rounded) }
-    static func headline(_ size: CGFloat = 17) -> Font { .system(size: size, weight: .semibold, design: .rounded) }
+    // Luxury / Editorial Style
+    static func title(_ size: CGFloat = 24) -> Font { .system(size: size, weight: .bold, design: .serif) }
+    static func headline(_ size: CGFloat = 17) -> Font { .system(size: size, weight: .medium, design: .rounded) } // Keep rounded for friendly UI elements
+    static func subheadline(_ size: CGFloat = 15) -> Font { .system(size: size, weight: .semibold, design: .serif) } // New for subtitles
     static func body(_ size: CGFloat = 15) -> Font { .system(size: size, weight: .regular, design: .default) }
-    static func caption(_ size: CGFloat = 12) -> Font { .system(size: size, weight: .medium, design: .rounded) }
+    static func caption(_ size: CGFloat = 12) -> Font { .system(size: size, weight: .medium, design: .default) }
     static func mono(_ size: CGFloat = 14) -> Font { .system(size: size, weight: .regular, design: .monospaced) }
 }
 
