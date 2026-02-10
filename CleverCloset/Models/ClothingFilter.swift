@@ -39,14 +39,25 @@ class ClothingFilter: ObservableObject {
     }
 
     enum QuickFilterType: String, CaseIterable, Identifiable {
-        case all = "全部"
-        case recent = "最近添加"
-        case highValue = "高价值"
-        case popular = "常穿"
-        case waterproof = "雨天优选"
-        case idle = "闲置衣物"  // ✨ 新增
+        case all = "all"
+        case recent = "recent"
+        case highValue = "highValue"
+        case popular = "popular"
+        case waterproof = "waterproof"
+        case idle = "idle"
         
         var id: String { rawValue }
+        
+        var displayName: String {
+            switch self {
+            case .all: return "filter_all".localized
+            case .recent: return "filter_recent".localized
+            case .highValue: return "filter_high_value".localized
+            case .popular: return "filter_popular".localized
+            case .waterproof: return "filter_waterproof".localized
+            case .idle: return "filter_idle".localized
+            }
+        }
         
         var icon: String {
             switch self {
@@ -55,7 +66,7 @@ class ClothingFilter: ObservableObject {
             case .highValue: return "crown.fill"
             case .popular: return "flame.fill"
             case .waterproof: return "cloud.rain.fill"
-            case .idle: return "clock.badge.exclamationmark"  // ✨ 新增
+            case .idle: return "clock.badge.exclamationmark"
             }
         }
     }

@@ -58,6 +58,7 @@
 "filter_high_value" = "High Value";
 "filter_popular" = "Most Worn";
 "filter_waterproof" = "Waterproof";
+"filter_idle" = "Idle Items";
 
 // MARK: - Sorting
 

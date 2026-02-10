@@ -58,6 +58,7 @@
 "filter_high_value" = "高价值";
 "filter_popular" = "热门单品";
 "filter_waterproof" = "防雨装备";
+"filter_idle" = "闲置衣物";
 
 // MARK: - 排序
 

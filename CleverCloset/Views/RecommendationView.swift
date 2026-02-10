@@ -45,7 +45,7 @@ struct RecommendationView: View {
             ScrollView {
                 VStack(spacing: 10) {
                     // Spacer for Header
-                    Color.clear.frame(height: 180)
+                    Color.clear.frame(height: 260)
                     
                     if locationManager.authorizationStatus == .denied {
                         VStack(spacing: 8) {

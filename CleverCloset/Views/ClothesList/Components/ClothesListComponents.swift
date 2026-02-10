@@ -78,7 +78,7 @@ struct EnhancedClothingRow: View {
             
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
-                    Text(item.categoryEnum?.rawValue ?? "未分类")
+                    Text(item.categoryEnum?.displayName ?? "未分类")
                         .font(AppFonts.headline(16))
                         .foregroundColor(AppColors.textPrimary)
                     
@@ -195,7 +195,7 @@ struct GridClothingCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 16))
             
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.subCategory ?? item.categoryEnum?.rawValue ?? "未分类")
+                Text(item.subCategory ?? item.categoryEnum?.displayName ?? "未分类")
                     .font(AppFonts.headline(14))
                     .foregroundColor(AppColors.textPrimary)
                     .lineLimit(1)

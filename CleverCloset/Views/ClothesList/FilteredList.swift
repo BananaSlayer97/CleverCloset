@@ -109,7 +109,7 @@ struct FilteredList: View {
                     }
                 } header: {
                     HStack {
-                        Text(group.category.rawValue).font(AppFonts.headline(16))
+                        Text(group.category.displayName).font(AppFonts.headline(16))
                         Spacer()
                         Text("\(group.items.count)件").font(AppFonts.caption(12)).foregroundColor(.secondary)
                     }

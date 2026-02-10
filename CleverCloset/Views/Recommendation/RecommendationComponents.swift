@@ -212,13 +212,19 @@ struct RecommendationHeroView: View {
     
     var body: some View {
         ZStack(alignment: .topTrailing) {
+            // Background Layer
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .ignoresSafeArea()
+                .matchedGeometryEffect(id: "background\(recommendation.id)", in: namespace)
+            
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    // Header Area (Matched)
-                    VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 24) {
+                    // Header Area
+                    VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text(L10n.Recommendation.detailsTitle)
-                                .font(AppFonts.title(28))
+                                .font(AppFonts.title(32))
                                 .foregroundStyle(.primary)
                             Spacer()
                             HStack(spacing: 4) {
@@ -231,85 +237,101 @@ struct RecommendationHeroView: View {
                         }
                         .matchedGeometryEffect(id: "header\(recommendation.id)", in: namespace)
                         
-                        Divider()
-                        
-                        // Items Grid (Details)
-                        Text(L10n.Recommendation.includedItems)
-                            .font(AppFonts.headline())
-                            .foregroundStyle(.secondary)
-                        
-                        ForEach(recommendation.items, id: \.self) { item in
-                            HStack(spacing: 12) {
-                                RecommendationItemThumbnail(item: item)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(item.name ?? L10n.Recommendation.unnamedItem)
-                                        .font(AppFonts.headline())
-                                    Text(item.categoryEnum?.displayName ?? "")
-                                        .font(AppFonts.caption())
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                            }
-                            .padding()
-                            .background(Color.secondary.opacity(0.05))
-                            .cornerRadius(12)
-                        }
-                        .matchedGeometryEffect(id: "content\(recommendation.id)", in: namespace)
-                        
-                        Divider()
-                        
-                        // Reason Area (Matched)
-                        Text(L10n.Recommendation.reasonTitle)
-                            .font(AppFonts.headline())
-                            .foregroundStyle(.secondary)
-                        
                         Text(recommendation.reason)
-                            .font(AppFonts.body())
-                            .foregroundStyle(.primary)
+                            .font(AppFonts.body(16))
+                            .foregroundStyle(.secondary)
                             .padding()
-                            .background(Color.blue.opacity(0.1))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.primary.opacity(0.05))
                             .cornerRadius(12)
                             .matchedGeometryEffect(id: "reason\(recommendation.id)", in: namespace)
                     }
-                    .padding(16)
-                    .padding(.top, 40) // Safe area
+                    .padding(.top, 60) // Space for close button
+                    
+                    Divider()
+                    
+                    // Items Grid
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text(L10n.Recommendation.includedItems)
+                            .font(AppFonts.headline(20))
+                            .foregroundStyle(.primary)
+                        
+                        ForEach(recommendation.items, id: \.self) { item in
+                            HStack(spacing: 16) {
+                                RecommendationItemThumbnail(item: item)
+                                    .frame(width: 70, height: 70)
+                                
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(item.name ?? L10n.Recommendation.unnamedItem)
+                                        .font(AppFonts.headline(16))
+                                        .foregroundStyle(.primary)
+                                    
+                                    HStack {
+                                        if let brand = item.brand, !brand.isEmpty {
+                                            Text(brand)
+                                                .font(.caption)
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 2)
+                                                .background(Color.primary.opacity(0.05))
+                                                .cornerRadius(4)
+                                        }
+                                        Text(item.categoryEnum?.displayName ?? "")
+                                            .font(AppFonts.caption())
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary.opacity(0.5))
+                            }
+                            .padding(12)
+                            .background(Color.primary.opacity(0.03))
+                            .cornerRadius(16)
+                        }
+                        .matchedGeometryEffect(id: "content\(recommendation.id)", in: namespace)
+                    }
+                    
+                    Spacer(minLength: 100)
                 }
+                .padding(24)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.ultraThinMaterial)
-            .background(Color.white.opacity(0.5))
-            .matchedGeometryEffect(id: "background\(recommendation.id)", in: namespace)
-            .ignoresSafeArea()
+            .scrollIndicators(.hidden)
             
             // Close Button
             Button(action: onClose) {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.title)
+                    .font(.system(size: 30))
                     .foregroundStyle(.secondary)
                     .padding(24)
+                    .background(Circle().fill(.ultraThinMaterial).blur(radius: 10))
             }
-            .padding(.top, 40)
             
-            // Confirm Button (Floating - Non matched)
+            // Floating Confirm Button
             VStack {
                 Spacer()
                 Button(action: onConfirm) {
                     HStack {
                         Image(systemName: "checkmark.circle.fill")
+                            .font(.title3)
                         Text(L10n.Recommendation.confirmOutfit)
-                            .fontWeight(.bold)
+                            .font(AppFonts.headline(18))
                     }
-                    .font(AppFonts.headline())
                     .foregroundStyle(.white)
                     .padding(.vertical, 16)
                     .frame(maxWidth: .infinity)
-                    .background(AppColors.primary)
+                    .background(
+                        LinearGradient(colors: [AppColors.primary, AppColors.primary.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
                     .clipShape(Capsule())
                     .shadow(color: AppColors.primary.opacity(0.4), radius: 10, y: 5)
+                    .scaleEffect(1.0)
                 }
+                .buttonStyle(ScaleButtonStyle())
                 .padding(24)
             }
         }
+        .zIndex(2)
     }
 }
 
@@ -362,39 +384,128 @@ struct WearRecommendationSheet: View {
     @State private var note = ""
     @State private var date = Date()
     @State private var isSaving = false
+    @FocusState private var isNoteFocused: Bool
     
     var body: some View {
-        VStack(spacing: 24) {
-            Text(L10n.Recommendation.confirmOutfit).font(AppFonts.title(20))
-            HStack(spacing: 16) {
-                ForEach(recommendation.items, id: \.self) { item in
-                    RecommendationItemThumbnail(item: item)
+        VStack(spacing: 0) {
+            // Header
+            HStack {
+                Text(L10n.Recommendation.confirmOutfit)
+                    .font(AppFonts.title(22))
+                Spacer()
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(.secondary.opacity(0.5))
                 }
+                .buttonStyle(.plain)
             }
-            Divider()
-            DatePicker(L10n.Recommendation.date, selection: $date, displayedComponents: .date)
-            TextField(L10n.Recommendation.addNote, text: $note).textFieldStyle(.roundedBorder)
-            HStack(spacing: 16) {
-                Button(L10n.General.cancel) { dismiss() }.buttonStyle(.bordered)
-                Button(action: saveRecord) {
-                    if isSaving { ProgressView().scaleEffect(0.8) }
-                    else { Text(L10n.Recommendation.confirmExecution) }
+            .padding(24)
+            .padding(.bottom, -10)
+            
+            ScrollView {
+                VStack(spacing: 24) {
+                    // Items Preview
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 12) {
+                            ForEach(recommendation.items, id: \.self) { item in
+                                RecommendationItemThumbnail(item: item)
+                            }
+                        }
+                        .padding(.horizontal, 24)
+                    }
+                    
+                    VStack(spacing: 20) {
+                        // Date Picker
+                        HStack {
+                            Image(systemName: "calendar")
+                                .foregroundStyle(AppColors.primary)
+                                .font(.title3)
+                                .frame(width: 24)
+                            
+                            DatePicker(L10n.Recommendation.date, selection: $date, displayedComponents: .date)
+                                .datePickerStyle(.compact)
+                                .labelsHidden()
+                            
+                            Spacer()
+                        }
+                        .padding(16)
+                        .background(Color.primary.opacity(0.03))
+                        .cornerRadius(16)
+                        
+                        // Note Input
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Image(systemName: "note.text")
+                                    .foregroundStyle(AppColors.primary)
+                                Text(L10n.Recommendation.addNote)
+                                    .font(AppFonts.headline(14))
+                            }
+                            
+                            TextField("记录你的穿搭感受...", text: $note, axis: .vertical)
+                                .lineLimit(3...6)
+                                .textFieldStyle(.plain)
+                                .padding(12)
+                                .background(Color.primary.opacity(0.03))
+                                .cornerRadius(12)
+                                .focused($isNoteFocused)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(isNoteFocused ? AppColors.primary.opacity(0.3) : Color.clear, lineWidth: 1)
+                                )
+                        }
+                        .padding(16)
+                        .background(Color.primary.opacity(0.02))
+                        .cornerRadius(16)
+                    }
+                    .padding(.horizontal, 24)
+                    
+                    // Action Button
+                    Button(action: saveRecord) {
+                        HStack {
+                            if isSaving {
+                                ProgressView()
+                                    .tint(.white)
+                                    .padding(.trailing, 4)
+                            }
+                            Text(isSaving ? "Creating Record..." : L10n.Recommendation.confirmExecution)
+                                .fontWeight(.bold)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(AppColors.primary)
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .shadow(color: AppColors.primary.opacity(0.3), radius: 8, y: 4)
+                    }
+                    .disabled(isSaving)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 24)
                 }
-                .buttonStyle(.borderedProminent).tint(AppColors.primary).disabled(isSaving)
             }
         }
-        .padding(24).frame(width: 400)
+        #if os(macOS)
+        .frame(width: 420, height: 550)
+        #endif
+        .background(.ultraThinMaterial)
+        .cornerRadius(24)
     }
     
     private func saveRecord() {
         isSaving = true
-        do {
-            try OutfitService.shared.createRecord(date: date, note: note.isEmpty ? nil : note, items: recommendation.items, in: context)
-            ThemeManager.shared.showToast(L10n.Recommendation.savedToast, type: .success)
-            dismiss()
-        } catch {
-            ErrorHandler.shared.handleSaveError(error, context: L10n.Recommendation.errorContext)
-            isSaving = false
+        
+        // Simulate a small delay for better UX
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            do {
+                try OutfitService.shared.createRecord(date: date, note: note.isEmpty ? nil : note, items: recommendation.items, in: context)
+                ThemeManager.shared.showToast(L10n.Recommendation.savedToast, type: .success)
+                dismiss()
+            } catch {
+                ErrorHandler.shared.handleSaveError(error, context: L10n.Recommendation.errorContext)
+                isSaving = false
+            }
         }
     }
 }

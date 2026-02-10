@@ -108,7 +108,7 @@ struct SemanticSearchSheet: View {
                             .font(AppFonts.caption(13))
                             .foregroundColor(.secondary)
                         
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 200))], alignment: .leading, spacing: 10) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))], alignment: .leading, spacing: 10) {
                             ForEach(suggestions, id: \.self) { suggestion in
                                 Button {
                                     withAnimation {
@@ -153,7 +153,11 @@ struct SemanticSearchSheet: View {
                 .padding(24)
             }
         }
+        #if os(macOS)
         .frame(width: 520, height: 500)
+        #else
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        #endif
         .liquidGlassBackground(radius: 24, atmosphereTint: isAnalyzing ? Color.blue.opacity(0.1) : .clear)
         .hueRotation(.degrees(backgroundHue))
         .onAppear {

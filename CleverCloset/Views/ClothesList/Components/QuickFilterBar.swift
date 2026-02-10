@@ -15,14 +15,14 @@ struct QuickFilterBar: View {
             // 第一层：智能筛选 + 大类图标
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 16) {
-                    filterButton(title: "全部", icon: "square.grid.2x2", isSelected: !filter.isFiltering) {
+                    filterButton(title: ClothingFilter.QuickFilterType.all.displayName, icon: "square.grid.2x2", isSelected: !filter.isFiltering) {
                         withAnimation { filter.reset() }
                     }
                     
                     Divider().frame(height: 20)
                     
                     ForEach([ClothingFilter.QuickFilterType.recent, .popular, .highValue, .idle], id: \.self) { type in
-                        filterButton(title: type.rawValue, icon: type.icon, isSelected: filter.activeQuickFilter == type) {
+                        filterButton(title: type.displayName, icon: type.icon, isSelected: filter.activeQuickFilter == type) {
                             withAnimation { filter.activeQuickFilter = type }
                         }
                     }
@@ -40,7 +40,7 @@ struct QuickFilterBar: View {
             if let selectedCategory = currentSingleCategory {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
-                        Text("\(selectedCategory.rawValue)细分:").font(AppFonts.caption(11)).foregroundColor(.secondary)
+                        Text("\(selectedCategory.displayName)细分:").font(AppFonts.caption(11)).foregroundColor(.secondary)
                         
                         ForEach(selectedCategory.subCategories, id: \.identifier) { sub in
                             let isSubSelected = filter.selectedSubCategories.contains(sub.rawValue)
@@ -50,7 +50,7 @@ struct QuickFilterBar: View {
                                     else { filter.selectedSubCategories.insert(sub.rawValue) }
                                 }
                             } label: {
-                                Text(sub.rawValue).font(AppFonts.caption(12)).padding(.horizontal, 12).padding(.vertical, 6)
+                                Text(sub.displayName).font(AppFonts.caption(12)).padding(.horizontal, 12).padding(.vertical, 6)
                                     .background(isSubSelected ? AppColors.primary.opacity(0.15) : Color.primary.opacity(0.04))
                                     .foregroundColor(isSubSelected ? AppColors.primary : .secondary)
                                     .cornerRadius(8)
@@ -98,7 +98,7 @@ struct QuickFilterBar: View {
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: categoryIcon(for: category)).font(.system(size: 18)).frame(width: 20, height: 20)
-                Text(category.rawValue).font(AppFonts.caption(10))
+                Text(category.displayName).font(AppFonts.caption(10))
             }
             .frame(width: 50).foregroundColor(isSelected ? AppColors.primary : .secondary).scaleEffect(isSelected ? 1.1 : 1.0)
         }
