@@ -7,6 +7,27 @@
 
 import SwiftUI
 import Combine
+import Foundation
+
+#if os(macOS)
+import AppKit
+public typealias PlatformImage = NSImage
+public typealias PlatformColor = NSColor
+#else
+import UIKit
+public typealias PlatformImage = UIImage
+public typealias PlatformColor = UIColor
+#endif
+
+extension Image {
+    init(platformImage: PlatformImage) {
+        #if os(macOS)
+        self.init(nsImage: platformImage)
+        #else
+        self.init(uiImage: platformImage)
+        #endif
+    }
+}
 
 // MARK: - 主题管理器
 
@@ -57,16 +78,83 @@ class ThemeManager: ObservableObject {
 class HapticManager {
     static let shared = HapticManager()
     
-    func play(_ pattern: NSHapticFeedbackManager.FeedbackPattern) {
-        NSHapticFeedbackManager.defaultPerformer.perform(pattern, performanceTime: .now)
+    private init() {}
+    
+    func light() {
+        #if os(macOS)
+        play(.generic)
+        #else
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        #endif
     }
     
-    func light() { play(.generic) }
-    func medium() { play(.alignment) }
-    func heavy() { play(.levelChange) }
-    func selection() { play(.generic) }
-    func success() { play(.generic) }
-    func error() { play(.alignment) }
+    func medium() {
+        #if os(macOS)
+        play(.alignment)
+        #else
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        #endif
+    }
+    
+    func heavy() {
+        #if os(macOS)
+        play(.levelChange)
+        #else
+        UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        #endif
+    }
+    
+    func selection() {
+        #if os(macOS)
+        play(.generic)
+        #else
+        UISelectionFeedbackGenerator().selectionChanged()
+        #endif
+    }
+    
+    func success() {
+        #if os(macOS)
+        play(.generic)
+        #else
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        #endif
+    }
+    
+    func error() {
+        #if os(macOS)
+        play(.alignment)
+        #else
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
+        #endif
+    }
+    
+    // MARK: - Cross-platform Pattern Support
+    
+    enum HapticPattern {
+        case generic, alignment, levelChange
+        
+        #if os(macOS)
+        var nsPattern: NSHapticFeedbackManager.FeedbackPattern {
+            switch self {
+            case .generic: return .generic
+            case .alignment: return .alignment
+            case .levelChange: return .levelChange
+            }
+        }
+        #endif
+    }
+    
+    func play(_ pattern: HapticPattern) {
+        #if os(macOS)
+        NSHapticFeedbackManager.defaultPerformer.perform(pattern.nsPattern, performanceTime: .now)
+        #else
+        switch pattern {
+        case .generic: selection()
+        case .alignment: medium()
+        case .levelChange: heavy()
+        }
+        #endif
+    }
 }
 
 // MARK: - 调色板
@@ -105,11 +193,19 @@ enum AppColors {
     static let danger = Color(hex: "F5365C")
     static let info = Color(hex: "11CDEF")
     
+    #if os(macOS)
     static var cardBackground: Color { Color(NSColor.controlBackgroundColor) }
     static var surfaceBackground: Color { Color(NSColor.windowBackgroundColor) }
     static var textPrimary: Color { Color(NSColor.labelColor) }
     static var textSecondary: Color { Color(NSColor.secondaryLabelColor) }
     static var separator: Color { Color(NSColor.separatorColor) }
+    #else
+    static var cardBackground: Color { Color(UIColor.secondarySystemGroupedBackground) }
+    static var surfaceBackground: Color { Color(UIColor.systemBackground) }
+    static var textPrimary: Color { Color(UIColor.label) }
+    static var textSecondary: Color { Color(UIColor.secondaryLabel) }
+    static var separator: Color { Color(UIColor.separator) }
+    #endif
 }
 
 // MARK: - 字体
@@ -161,5 +257,47 @@ enum ColorMapping {
         case "white", "beige", "yellow": return .black
         default: return .white
         }
+    }
+}
+
+// MARK: - 平台相关工具
+enum PlatformUser {
+    static var fullName: String {
+        #if os(macOS)
+        return NSFullUserName()
+        #else
+        return "Clever User"
+        #endif
+    }
+}
+// MARK: - 视觉组件
+
+
+// MARK: - 阴影系统
+
+struct AppShadows {
+    static let small = ShadowStyle(color: .black.opacity(0.08), radius: 4, x: 0, y: 2)
+    static let medium = ShadowStyle(color: .black.opacity(0.12), radius: 8, x: 0, y: 4)
+    static let large = ShadowStyle(color: .black.opacity(0.15), radius: 16, x: 0, y: 8)
+    static let float = ShadowStyle(color: .black.opacity(0.2), radius: 24, x: 0, y: 12)
+}
+
+struct ShadowStyle {
+    let color: Color
+    let radius: CGFloat
+    let x: CGFloat
+    let y: CGFloat
+}
+
+extension ShadowStyle {
+    static let small = AppShadows.small
+    static let medium = AppShadows.medium
+    static let large = AppShadows.large
+    static let float = AppShadows.float
+}
+
+extension View {
+    func appShadow(_ style: ShadowStyle) -> some View {
+        self.shadow(color: style.color, radius: style.radius, x: style.x, y: style.y)
     }
 }

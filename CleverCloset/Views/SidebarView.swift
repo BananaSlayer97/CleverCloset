@@ -22,7 +22,7 @@ struct SidebarView: View {
                     
                     Image(systemName: "tshirt.fill")
                         .foregroundColor(.white)
-                        .font(.system(size: 16, weight: .bold))
+                        .font(AppFonts.headline(16))
                 }
                 
                 Text("CleverCloset")
@@ -54,10 +54,11 @@ struct SidebarView: View {
                     .font(.title3)
                     .foregroundColor(.secondary)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(NSFullUserName())
+                    Text(PlatformUser.fullName)
                         .font(AppFonts.caption(12))
+                    
                     Text("Fashion Enthusiast")
-                        .font(.system(size: 10))
+                        .font(AppFonts.caption(10))
                         .foregroundColor(.secondary)
                 }
                 Spacer()
@@ -65,9 +66,14 @@ struct SidebarView: View {
             .padding(16)
             .background(Color.primary.opacity(0.03))
         }
+        #if os(macOS)
         .background(VisualEffectView(material: .sidebar, blendingMode: .withinWindow))
+        #else
+        .background(VisualEffectView(style: .systemThinMaterial))
+        #endif
     }
-}
+    }
+
 
 struct SidebarRow: View {
     let item: SidebarItem
@@ -88,7 +94,7 @@ struct SidebarRow: View {
                     }
                     
                     Image(systemName: isSelected ? "\(item.icon).fill" : item.icon)
-                        .font(.system(size: 14, weight: isSelected ? .bold : .medium))
+                        .font(AppFonts.body(14).weight(isSelected ? .bold : .medium))
                         .foregroundColor(isSelected ? AppColors.primary : .secondary)
                 }
                 .frame(width: 28, height: 28)

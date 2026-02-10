@@ -6,10 +6,15 @@
 //
 
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 /// 全屏图片查看器
 struct ImageViewer: View {
-    let image: NSImage
+    let image: PlatformImage
     @Binding var isPresented: Bool
     
     @State private var scale: CGFloat = 1.0
@@ -25,7 +30,7 @@ struct ImageViewer: View {
                     }
                 }
             
-            Image(nsImage: image)
+            Image(platformImage: image)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .scaleEffect(scale)

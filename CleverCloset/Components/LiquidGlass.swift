@@ -6,6 +6,11 @@
 //
 
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 /// Liquid Glass 2.0 核心视觉修饰符
 struct LiquidGlassModifier: ViewModifier {
@@ -26,8 +31,13 @@ struct LiquidGlassModifier: ViewModifier {
                     // 1. 基底模糊 (支持氛围渲染)
                     atmosphereTint
                     
+                    #if os(macOS)
                     VisualEffectView(material: .hudWindow, blendingMode: .withinWindow)
                         .opacity(opacity ?? theme.glassOpacity)
+                    #else
+                    VisualEffectView(style: .systemUltraThinMaterial)
+                        .opacity(opacity ?? theme.glassOpacity)
+                    #endif
                     
                     // 2. 噪点颗粒感 (纹理)
                     Image(systemName: "circle.fill")
@@ -82,6 +92,7 @@ struct LiquidGlassModifier: ViewModifier {
             // 4. 环境光感阴影
             .shadow(color: .black.opacity(isHovered ? 0.1 : 0.06), radius: isHovered ? 15 : 1, x: 0, y: isHovered ? 10 : 1)
             .shadow(color: .black.opacity(0.12 * theme.glassBlurIntensity), radius: isHovered ? 20 : 12, x: 0, y: isHovered ? 12 : 8)
+            #if os(macOS)
             .onContinuousHover { phase in
                 switch phase {
                 case .active(let location):
@@ -91,12 +102,31 @@ struct LiquidGlassModifier: ViewModifier {
                     isHovered = false
                 }
             }
+            #endif
             .animation(AppAnimations.liquid, value: isHovered)
     }
 }
 
-/// macOS 原生视觉效果视图包装 (毛玻璃)
-struct VisualEffectView: NSViewRepresentable {
+/// 跨平台视觉效果视图包装 (毛玻璃)
+struct VisualEffectView: View {
+    #if os(macOS)
+    var material: NSVisualEffectView.Material
+    var blendingMode: NSVisualEffectView.BlendingMode
+    #else
+    var style: UIBlurEffect.Style
+    #endif
+    
+    var body: some View {
+        #if os(macOS)
+        MacVisualEffectView(material: material, blendingMode: blendingMode)
+        #else
+        IOSVisualEffectView(style: style)
+        #endif
+    }
+}
+
+#if os(macOS)
+struct MacVisualEffectView: NSViewRepresentable {
     var material: NSVisualEffectView.Material
     var blendingMode: NSVisualEffectView.BlendingMode
     
@@ -109,11 +139,20 @@ struct VisualEffectView: NSViewRepresentable {
     }
     
     func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
-        if nsView.material != material {
-            nsView.material = material
-        }
-        if nsView.blendingMode != blendingMode {
-            nsView.blendingMode = blendingMode
-        }
+        nsView.material = material
+        nsView.blendingMode = blendingMode
     }
 }
+#else
+struct IOSVisualEffectView: UIViewRepresentable {
+    var style: UIBlurEffect.Style
+    
+    func makeUIView(context: Context) -> UIVisualEffectView {
+        UIVisualEffectView(effect: UIBlurEffect(style: style))
+    }
+    
+    func updateUIView(_ uiView: UIVisualEffectView, context: Context) {
+        uiView.effect = UIBlurEffect(style: style)
+    }
+}
+#endif

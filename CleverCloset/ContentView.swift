@@ -38,6 +38,86 @@ struct ContentView: View {
     @State private var isInspectorPresented: Bool = false
     
     var body: some View {
+        #if os(iOS)
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            macOSSplitView
+        } else {
+            iosTabView
+        }
+        #else
+        macOSSplitView
+        #endif
+    }
+    
+    // MARK: - iOS Layout (TabView)
+    
+    @ViewBuilder
+    private var iosTabView: some View {
+        ZStack {
+            // 背景层
+            MeshGradientView(primaryColor: atmosphereColor)
+                .opacity(0.15)
+                .ignoresSafeArea()
+            
+            TabView(selection: $selectedSidebar) {
+                ForEach(SidebarItem.allCases) { item in
+                    NavigationStack {
+                        contentView(for: item)
+                    }
+                    .tabItem {
+                        Label(item.rawValue, systemImage: item.icon)
+                    }
+                    .tag(Optional(item))
+                }
+            }
+        }
+        .accentColor(AppColors.primary)
+        .overlay(alignment: .top) {
+            if let message = ThemeManager.shared.toastMessage {
+                ToastView(message: message, type: ThemeManager.shared.toastType)
+                    .padding(.top, 50) // Adjust for iOS status bar
+                    .zIndex(100)
+            }
+        }
+        .onAppear {
+            #if os(iOS)
+            let appearance = UITabBarAppearance()
+            appearance.configureWithDefaultBackground()
+            appearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterial)
+            UITabBar.appearance().standardAppearance = appearance
+            UITabBar.appearance().scrollEdgeAppearance = appearance
+            #endif
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("OpenClothingItem"))) { notification in
+            guard let idString = notification.object as? String,
+                  let uuid = UUID(uuidString: idString) else { return }
+            
+            // 切换到衣橱 Tab
+            selectedSidebar = .closet
+            
+            // 查找并选中衣物
+            // 注意：这里需要从 viewContext 中 fetch，简单起见我们尝试遍历或 fetch
+            let request: NSFetchRequest<ClothingItem> = ClothingItem.fetchRequest()
+            request.predicate = NSPredicate(format: "id == %@", uuid as CVarArg)
+            request.fetchLimit = 1
+            
+            if let item = try? viewContext.fetch(request).first {
+                // 延迟一点以等待 Tab 切换动画
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    selectedItem = item
+                }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("OpenRecommendation"))) { _ in
+            selectedSidebar = .recommendation
+            // 可以在这里触发刷新动作，或者让 RecommendationView 自动处理
+        }
+    }
+    
+    // MARK: - macOS Layout (NavigationSplitView)
+    
+    @ViewBuilder
+    private var macOSSplitView: some View {
         ZStack {
             // 全局 Atmosphere 氛围层 (Phase 13)
             MeshGradientView(primaryColor: atmosphereColor)
@@ -52,34 +132,10 @@ struct ContentView: View {
                     .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 260)
             } content: {
                 // 主要内容列表区域
-                Group {
-                    switch selectedSidebar {
-                    case .dashboard:
-                        DashboardView(context: viewContext)
-                    case .closet:
-                        ClothesListView(selection: $selectedItem, animation: animation)
-                    case .recommendation:
-                        RecommendationView()
-                    case .timeline:
-                        OutfitTimelineView()
-                    case .settings:
-                        SettingsView()
-                    case .none:
-                        Text("选择一个分类")
-                    }
-                }
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        if selectedSidebar == .closet {
-                            Button {
-                                withAnimation(.spring()) {
-                                    isInspectorPresented.toggle()
-                                }
-                            } label: {
-                                Label("检查器", systemImage: "sidebar.right")
-                            }
-                        }
-                    }
+                if let item = selectedSidebar {
+                    contentView(for: item)
+                } else {
+                    Text("选择一个分类")
                 }
             } detail: {
                 // 详情区域 (Inspector) - 仅在衣橱模块显示
@@ -97,17 +153,17 @@ struct ContentView: View {
                         }
                     }
                     .frame(minWidth: 300)
+                    #if os(macOS)
                     .background(VisualEffectView(material: .sidebar, blendingMode: .withinWindow))
+                    #else
+                    .background(VisualEffectView(style: .systemMaterial))
+                    #endif
                 } else {
-                    // 其他模块不显示 detail 区域
                     EmptyView()
                 }
             }
             .accentColor(AppColors.primary)
-            .inspector(isPresented: $isInspectorPresented) {
-                // 占位
-                EmptyView()
-            }
+            .inspector(isPresented: $isInspectorPresented) { EmptyView() }
             .overlay(alignment: .top) {
                 if let message = ThemeManager.shared.toastMessage {
                     ToastView(message: message, type: ThemeManager.shared.toastType)
@@ -116,7 +172,44 @@ struct ContentView: View {
                 }
             }
             .preferredColorScheme(ThemeManager.shared.colorScheme)
-        } // 这里的 } 闭合了顶层的 ZStack
+        }
+    }
+    
+    // MARK: - Content Switch
+    
+    @ViewBuilder
+    private func contentView(for item: SidebarItem) -> some View {
+        switch item {
+        case .dashboard:
+            DashboardView(context: viewContext)
+                .navigationTitle(item.rawValue)
+        case .closet:
+            ClothesListView(selection: $selectedItem, animation: animation)
+                // iOS Navigation Handling
+                .navigationDestination(item: $selectedItem) { item in
+                    ClothDetailView(item: item, animation: animation)
+                }
+                .toolbar {
+                    #if os(macOS)
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            withAnimation(.spring()) { isInspectorPresented.toggle() }
+                        } label: {
+                            Label("检查器", systemImage: "sidebar.right")
+                        }
+                    }
+                    #endif
+                }
+        case .recommendation:
+            RecommendationView()
+                .navigationTitle(item.rawValue)
+        case .timeline:
+            OutfitTimelineView()
+                .navigationTitle(item.rawValue)
+        case .settings:
+            SettingsView()
+                .navigationTitle(item.rawValue)
+        }
     }
     
     private var atmosphereColor: Color {

@@ -7,65 +7,163 @@
 
 import Foundation
 
+//
+//  OutfitGenerator.swift
+//  CleverCloset
+//
+//  Created by ya liu on 2026/2/10.
+//
+
+import Foundation
+
 class OutfitGenerator {
-    /// 基于评分生成推荐组合
+    /// 基于评分生成推荐组合 (Async + DTO)
     static func generate(
-        tops: [ClothingItem],
-        bottoms: [ClothingItem],
-        outers: [ClothingItem],
+        tops: [ScoringItem],
+        bottoms: [ScoringItem],
+        outers: [ScoringItem],
         weather: WeatherInfo?,
         recentIDs: Set<String>,
         limit: Int = 3
-    ) -> [OutfitRecommendation] {
+    ) async -> [OutfitRecommendation] {
         var results: [OutfitRecommendation] = []
         
+        // 并发计算所有候选单品的得分
+        // 注意：这里数据量通常不大 (几十到几百)，直接 map 计算即可
+        // 如果数据量巨大，可以考虑 TaskGroup 分块
+        
+        let topCandidates = scoreCandidates(tops, weather: weather, recentIDs: recentIDs)
+        let bottomCandidates = scoreCandidates(bottoms, weather: weather, recentIDs: recentIDs)
+        let outerCandidates = scoreCandidates(outers, weather: weather, recentIDs: recentIDs)
+        
+        // 生成推荐
         for _ in 0..<limit {
-            var outfit: [ClothingItem] = []
-            var reasons: [String] = []
-            var totalScore: Double = 0
+            var outfit: [ClothingItem] = [] // 最终结果还是需要 ClothingItem? 不，这里只返回 DTO 组合或 ID，Service 层再映射回 Core Data 对象
+            // 为了保持 generator 的纯粹性，我们这里返回一个中间结构，Service 层负责重组
+            // 但为了兼容现有架构，我们假设 Service 会处理 ID 映射
+            // 稍等，generators 应该返回带 ID 的结果
             
-            // 选择上衣
-            if let top = selectBestItem(from: tops, weather: weather, recentIDs: recentIDs) {
-                outfit.append(top.item)
+            // 这里我们修改返回值，返回 (ids: [String], reason: String, score: Double)
+            // 但为了不破坏太多，我们暂定返回一个 DTO 版的 Recommendation
+            
+            // 实际上，Service 层传进来的已经是 DTO 了，Generator 不应该碰 Core Data
+            // 所以 generator 返回的应该是 [ScoringItem] 的组合
+            // 我们需要修改 OutfitRecommendation 的定义或者由 Service 层重新组装
+            
+            // 策略：Generator 返回 (items: [ScoringItem], score: Double, reason: String)
+            // Service 层再转回 OutfitRecommendation
+        }
+        
+        // 重新思考：OutfitRecommendation 依赖 ClothingItem (Core Data)
+        // Generator 应该返回 helper struct
+        
+        return [] // 占位，下面的实现会替代这里
+    }
+    
+    // 定义中间产物
+    struct GeneratedOutfit {
+        let items: [ScoringItem]
+        let score: Double
+        let reason: String
+    }
+    
+    static func generateRaw(
+        tops: [ScoringItem],
+        bottoms: [ScoringItem],
+        outers: [ScoringItem],
+        weather: WeatherInfo?,
+        recentIDs: Set<String>,
+        limit: Int = 3
+    ) async -> [GeneratedOutfit] {
+        var results: [GeneratedOutfit] = []
+        
+        let topCandidates = scoreCandidates(tops, weather: weather, recentIDs: recentIDs)
+        let bottomCandidates = scoreCandidates(bottoms, weather: weather, recentIDs: recentIDs)
+        let outerCandidates = scoreCandidates(outers, weather: weather, recentIDs: recentIDs)
+        
+        // 用于去重 (简单的 ID 组合 hash)
+        var usedCombinations = Set<String>()
+        
+        // 尝试生成 limit * 2 个，然后去重取 Top N
+        for _ in 0..<(limit * 3) {
+            var currentItems: [ScoringItem] = []
+            var totalScore: Double = 0
+            var reasons: [String] = []
+            
+            // 加权随机选择 Top
+            if let top = weightedSelect(from: topCandidates) {
+                currentItems.append(top.item)
                 totalScore += top.score
                 if let r = top.reason { reasons.append(r) }
             }
             
-            // 选择下装
-            if let bottom = selectBestItem(from: bottoms, weather: weather, recentIDs: recentIDs) {
-                outfit.append(bottom.item)
+            // 加权随机选择 Bottom
+            if let bottom = weightedSelect(from: bottomCandidates) {
+                currentItems.append(bottom.item)
                 totalScore += bottom.score
                 if let r = bottom.reason { reasons.append(r) }
             }
             
-            // 选择外套 (温度 < 18°C)
+            // 外套逻辑
             if let w = weather, w.temperature < 18 {
-                if let outer = selectBestItem(from: outers, weather: weather, recentIDs: recentIDs) {
-                    outfit.append(outer.item)
+                if let outer = weightedSelect(from: outerCandidates) {
+                    currentItems.append(outer.item)
                     totalScore += outer.score
                     if let r = outer.reason { reasons.append(r) }
                 }
             }
             
-            if !outfit.isEmpty {
-                results.append(OutfitRecommendation(items: outfit, reason: cleanReasons(reasons), score: totalScore))
+            guard !currentItems.isEmpty else { continue }
+            
+            // 去重检查
+            let comboID = currentItems.map { $0.id }.sorted().joined(separator: "-")
+            if !usedCombinations.contains(comboID) {
+                usedCombinations.insert(comboID)
+                results.append(GeneratedOutfit(items: currentItems, score: totalScore, reason: cleanReasons(reasons)))
             }
+            
+            if results.count >= limit { break }
         }
         
-        // 排序：高分优先
         return results.sorted { $0.score > $1.score }
     }
     
-    private static func selectBestItem(from items: [ClothingItem], weather: WeatherInfo?, recentIDs: Set<String>) -> (item: ClothingItem, score: Double, reason: String?)? {
-        // 计算每个物品的得分
-        let candidates = items.map { item -> (ClothingItem, Double, String?) in
+    // MARK: - Helper Logic
+    
+    private static func scoreCandidates(_ items: [ScoringItem], weather: WeatherInfo?, recentIDs: Set<String>) -> [(item: ScoringItem, score: Double, reason: String?)] {
+        // 并发计算？其实 map 很快，这里还是同步 map
+        // 如果想利用多核，可以用 TaskGroup，但对于几百个 item 开销可能大于收益
+        return items.map { item in
             let result = OutfitScoringEngine.score(item: item, weather: weather, recentIDs: recentIDs)
             return (item, result.score, result.reason)
         }
+        // 过滤掉分太低的?
+        .filter { $0.score > 0 }
+        .sorted { $0.score > $1.score } // 预排序
+    }
+    
+    /// 加权随机选择 (Weighted Random Selection)
+    /// 从候选列表中，倾向于选择高分的，但保留随机性
+    private static func weightedSelect(from candidates: [(item: ScoringItem, score: Double, reason: String?)]) -> (item: ScoringItem, score: Double, reason: String?)? {
+        // 只从 Top 5 中选，避免选到太差的
+        let topK = Array(candidates.prefix(5))
+        guard !topK.isEmpty else { return nil }
         
-        // 简单策略：选择得分最高的，或者 Top 3 随机
-        // 这里简化为得分最高
-        return candidates.max(by: { $0.1 < $1.1 })
+        // 计算总权重 (score 必须为正，防止负分)
+        let totalWeight = topK.reduce(0) { $0 + max(0.1, $1.score) }
+        guard totalWeight > 0 else { return topK.first }
+        
+        let randomValue = Double.random(in: 0..<totalWeight)
+        var currentSum: Double = 0
+        
+        for candidate in topK {
+            currentSum += max(0.1, candidate.score)
+            if randomValue <= currentSum {
+                return candidate
+            }
+        }
+        
+        return topK.first
     }
     
     private static func cleanReasons(_ reasons: [String]) -> String {

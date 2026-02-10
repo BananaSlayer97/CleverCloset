@@ -6,7 +6,11 @@
 //
 
 import SwiftUI
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 
 /// 智能色彩引擎：负责从图片中提取主导色并提供氛围渲染建议
 @MainActor
@@ -24,20 +28,21 @@ class VisualColorService {
             return cached
         }
         
-        guard let nsImage = ImageManager.shared.loadImage(relativePath: path) else {
+        guard let platformImage = ImageManager.shared.loadImage(relativePath: path) else {
             return .clear
         }
         
-        // 直接在主线程分析（因为涉及 NSImage 绘图，且 8x8 规模极小，不会阻塞）
-        let color = self.analyzeImage(nsImage)
+        // 直接在主线程分析（因为涉及绘图，且 8x8 规模极小，不会阻塞）
+        let color = self.analyzeImage(platformImage)
         
         colorCache[path] = color
         return color
     }
     
     /// 核心算法：对图片进行极低像素缩放，然后计算平均色彩
-    private func analyzeImage(_ image: NSImage) -> Color {
-        // 将图片缩放到 8x8，以极低成本获取整体色调
+    private func analyzeImage(_ image: PlatformImage) -> Color {
+        #if os(macOS)
+        // macOS 实现：利用 NSBitmapImageRep
         let targetSize = NSSize(width: 8, height: 8)
         
         guard let bitmap = NSBitmapImageRep(
@@ -81,9 +86,44 @@ class VisualColorService {
         let avgG = totalG / CGFloat(pixelCount)
         let avgB = totalB / CGFloat(pixelCount)
         
-        // 返回稍微提高饱和度和降低明度的颜色，更适合作为氛围背景
-        let finalColor = Color(red: avgR, green: avgG, blue: avgB)
-        return finalColor
+        return Color(red: avgR, green: avgG, blue: avgB)
+        
+        #else
+        // iOS 实现：利用 CoreGraphics
+        let targetSize = CGSize(width: 8, height: 8)
+        
+        UIGraphicsBeginImageContextWithOptions(targetSize, false, 1.0)
+        image.draw(in: CGRect(origin: .zero, size: targetSize))
+        let resizedImage = UIGraphicsGetImageFromCurrentImageContext()
+        UIGraphicsEndImageContext()
+        
+        guard let cgImage = resizedImage?.cgImage,
+              let data = cgImage.dataProvider?.data,
+              let ptr = CFDataGetBytePtr(data) else {
+            return .clear
+        }
+        
+        var totalR: CGFloat = 0
+        var totalG: CGFloat = 0
+        var totalB: CGFloat = 0
+        let pixelCount = Int(targetSize.width * targetSize.height)
+        
+        // 假设是 RGBA 格式
+        let bytesPerPixel = 4
+        
+        for i in 0..<pixelCount {
+            let offset = i * bytesPerPixel
+            totalR += CGFloat(ptr[offset]) / 255.0
+            totalG += CGFloat(ptr[offset + 1]) / 255.0
+            totalB += CGFloat(ptr[offset + 2]) / 255.0
+        }
+        
+        let avgR = totalR / CGFloat(pixelCount)
+        let avgG = totalG / CGFloat(pixelCount)
+        let avgB = totalB / CGFloat(pixelCount)
+        
+        return Color(red: avgR, green: avgG, blue: avgB)
+        #endif
     }
     
     /// 为玻璃材质提供建议的 Tint 色（增加适当的透明度和混合）

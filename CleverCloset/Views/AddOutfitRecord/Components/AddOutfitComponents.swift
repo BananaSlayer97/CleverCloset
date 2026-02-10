@@ -6,6 +6,11 @@
 //
 
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 // MARK: - 衣物选择行
 struct ClothingSelectionRow: View {
@@ -46,7 +51,7 @@ struct SelectedItemCell: View {
         VStack(spacing: 4) {
             ZStack(alignment: .topTrailing) {
                 if let imagePath = item.imagePath, let image = ImageManager.shared.loadImage(relativePath: imagePath) {
-                    Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+                    Image(platformImage: image).resizable().aspectRatio(contentMode: .fill)
                         .frame(width: 70, height: 70).cornerRadius(8).clipped()
                 } else {
                     Image(systemName: "tshirt").font(.title).frame(width: 70, height: 70)

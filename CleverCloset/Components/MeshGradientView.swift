@@ -6,59 +6,55 @@
 //
 
 import SwiftUI
-import Combine
 
-/// 动态弥散性网格背景 (macOS 适配)
+/// 动态极光网格背景 (Aurora Mesh Gradient)
 struct MeshGradientView: View {
-    var primaryColor: Color = AppColors.primary
-    @State private var t: CGFloat = 0.0
-    private let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
-    private var theme: ThemeManager { ThemeManager.shared }
+    let primaryColor: Color
+    @State private var animate = false
     
     var body: some View {
-        if theme.enableMeshGradient {
-            TimelineView(.animation) { timeline in
-                Canvas { context, size in
-                    // 在 macOS 上使用 Canvas 模拟 Mesh Gradient 效果
-                    let time = timeline.date.timeIntervalSinceReferenceDate
-                    
-                    // 背景色
-                    context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(AppColors.surfaceBackground))
-                    
-                    // 动态色块 1
-                    drawBlob(in: context, size: size, color: primaryColor.opacity(0.15), 
-                            offset: animate(time, speed: 0.4, radius: 100))
-                    
-                    // 动态色块 2
-                    drawBlob(in: context, size: size, color: AppColors.secondary.opacity(0.1), 
-                            offset: animate(time, speed: 0.3, radius: 150, phase: .pi))
-                    
-                    // 动态色块 3
-                    drawBlob(in: context, size: size, color: AppColors.accent.opacity(0.1), 
-                            offset: animate(time, speed: 0.5, radius: 120, phase: .pi/2))
-                }
-                .blur(radius: 60)
-                .ignoresSafeArea()
+        GeometryReader { proxy in
+            ZStack {
+                // 背景底色
+                AppColors.surfaceBackground.opacity(0.8)
+                
+                // 动态光晕 1
+                Circle()
+                    .fill(primaryColor.opacity(0.3))
+                    .frame(width: proxy.size.width * 0.8)
+                    .blur(radius: 60)
+                    .offset(x: animate ? -30 : 30, y: animate ? -30 : 30)
+                    .animation(.easeInOut(duration: 5.0).repeatForever(autoreverses: true), value: animate)
+                
+                // 动态光晕 2
+                Circle()
+                    .fill(AppColors.secondary.opacity(0.2))
+                    .frame(width: proxy.size.width * 0.6)
+                    .blur(radius: 50)
+                    .offset(x: animate ? 40 : -40, y: animate ? 40 : -20)
+                    .animation(.easeInOut(duration: 4.0).repeatForever(autoreverses: true), value: animate)
+                
+                // 动态光晕 3 (Accent)
+                Circle()
+                    .fill(AppColors.accent.opacity(0.15))
+                    .frame(width: proxy.size.width * 0.5)
+                    .blur(radius: 40)
+                    .offset(y: animate ? 50 : -50)
+                    .animation(.easeInOut(duration: 6.0).repeatForever(autoreverses: true), value: animate)
+                
+                // 统一的毛玻璃覆盖层，使光晕更柔和
+                #if os(macOS)
+                VisualEffectView(material: .headerView, blendingMode: .withinWindow)
+                    .opacity(0.3)
+                #else
+                VisualEffectView(style: .systemUltraThinMaterial)
+                    .opacity(0.3)
+                #endif
             }
-        } else {
-            AppColors.surfaceBackground
-                .ignoresSafeArea()
+            .onAppear {
+                animate.toggle()
+            }
         }
-    }
-    
-    private func drawBlob(in context: GraphicsContext, size: CGSize, color: Color, offset: CGPoint) {
-        let center = CGPoint(x: size.width/2 + offset.x, y: size.height/2 + offset.y)
-        context.fill(
-            Path(ellipseIn: CGRect(x: center.x - 200, y: center.y - 200, width: 400, height: 400)),
-            with: .radialGradient(Gradient(colors: [color, color.opacity(0)]), 
-                                center: center, 
-                                startRadius: 0, 
-                                endRadius: 200)
-        )
-    }
-    
-    private func animate(_ time: TimeInterval, speed: Double, radius: CGFloat, phase: Double = 0) -> CGPoint {
-        let angle = time * speed + phase
-        return CGPoint(x: CGFloat(Foundation.cos(angle)) * radius, y: CGFloat(Foundation.sin(angle)) * radius)
+        .ignoresSafeArea()
     }
 }

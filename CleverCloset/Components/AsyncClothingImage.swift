@@ -6,6 +6,11 @@
 //
 
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 /// 异步加载衣物图片的组件
 /// 自动处理加载状态、缓存和占位符
@@ -15,13 +20,13 @@ struct AsyncClothingImage: View {
     var cornerRadius: CGFloat = 14
     var showPlaceholder: Bool = true
     
-    @State private var image: NSImage?
+    @State private var image: PlatformImage? = nil
     @State private var isLoading = true
     
     var body: some View {
         Group {
             if let image = image {
-                Image(nsImage: image)
+                Image(platformImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
             } else if isLoading && showPlaceholder {

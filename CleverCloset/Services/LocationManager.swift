@@ -27,6 +27,19 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         // 由于 Info.plist 中配置的是 When In Use 权限，这里统一请求 When In Use
         // macOS 上即使是 requestWhenInUseAuthorization 也需要 Info.plist 对应配置
         locationManager.requestWhenInUseAuthorization()
+        
+        // 检查当前状态，如果已授权则直接请求定位
+        let status = locationManager.authorizationStatus
+        
+        #if os(macOS)
+        let isAuthorized = (status == .authorizedAlways)
+        #else
+        let isAuthorized = (status == .authorizedAlways || status == .authorizedWhenInUse)
+        #endif
+        
+        if isAuthorized {
+            requestLocation()
+        }
     }
     
     func requestLocation() {

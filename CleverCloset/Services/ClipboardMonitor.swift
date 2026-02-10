@@ -7,22 +7,31 @@
 
 import SwiftUI
 import Combine
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 
 class ClipboardMonitor: ObservableObject {
     static let shared = ClipboardMonitor()
     
-    @Published var detectedImage: NSImage?
+    @Published var detectedImage: PlatformImage?
     @Published var showImportPrompt = false
     
     private var lastChangeCount: Int
     
     private init() {
+        #if os(macOS)
         self.lastChangeCount = NSPasteboard.general.changeCount
+        #else
+        self.lastChangeCount = UIPasteboard.general.changeCount
+        #endif
     }
     
     /// 当 App 变为活跃状态时调用
     func checkClipboard() {
+        #if os(macOS)
         let currentCount = NSPasteboard.general.changeCount
         
         // 只有当剪贴板内容发生变化时才检查
@@ -37,6 +46,19 @@ class ClipboardMonitor: ObservableObject {
                 self.showImportPrompt = true
             }
         }
+        #else
+        let currentCount = UIPasteboard.general.changeCount
+        guard currentCount != lastChangeCount else { return }
+        lastChangeCount = currentCount
+        
+        if UIPasteboard.general.hasImages {
+            if let image = UIPasteboard.general.image {
+                print("📋 [Clipboard] 检测到新图片")
+                self.detectedImage = image
+                self.showImportPrompt = true
+            }
+        }
+        #endif
     }
     
     /// 忽略当前检测到的图片

@@ -6,6 +6,11 @@
 //
 
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 // MARK: - AI 识别状态视图
 struct AIRecognitionStatusView: View {
@@ -39,8 +44,8 @@ struct AIRecognitionStatusView: View {
 
 // MARK: - 图片选择与处理区域
 struct ImagePickerSection: View {
-    @Binding var selectedImage: NSImage?
-    @Binding var originalImage: NSImage?
+    @Binding var selectedImage: PlatformImage?
+    @Binding var originalImage: PlatformImage?
     @Binding var isRemovingBackground: Bool
     var isRecognizing: Bool
     var onPickImage: () -> Void
@@ -60,13 +65,13 @@ struct ImagePickerSection: View {
     }
     
     @ViewBuilder
-    private func imagePreview(_ image: NSImage) -> some View {
+    private func imagePreview(_ image: PlatformImage) -> some View {
         ZStack {
             if !isRemovingBackground && originalImage != nil && selectedImage != originalImage {
-                RoundedRectangle(cornerRadius: 12).fill(Color(nsColor: .controlBackgroundColor)).frame(maxHeight: 200)
+                RoundedRectangle(cornerRadius: 12).fill(AppColors.cardBackground).frame(maxHeight: 200)
             }
             
-            Image(nsImage: image).resizable().aspectRatio(contentMode: .fit).frame(maxHeight: 200)
+            Image(platformImage: image).resizable().aspectRatio(contentMode: .fit).frame(maxHeight: 200)
                 .cornerRadius(12).shadow(radius: (originalImage != nil && selectedImage != originalImage) ? 4 : 0, y: 2)
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.secondary.opacity(0.3), lineWidth: 1))
             
@@ -81,12 +86,15 @@ struct ImagePickerSection: View {
                 Button("重新识别", action: onRetryRecognition).buttonStyle(.bordered).disabled(isRemovingBackground)
             }
             
-            if #available(macOS 14.0, *) {
-                bgRemovalButton
-            }
+        #if os(macOS)
+        if #available(macOS 14.0, *) {
+            bgRemovalButton
         }
+        #endif
     }
-    
+}
+
+#if os(macOS)
     @available(macOS 14.0, *)
     private var bgRemovalButton: some View {
         Group {
@@ -101,6 +109,7 @@ struct ImagePickerSection: View {
             }
         }.disabled(isRemovingBackground)
     }
+    #endif
     
     private var placeholderView: some View {
         Button(action: onPickImage) {

@@ -6,6 +6,11 @@
 //
 
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 struct EditBatchItemView: View {
     @Environment(\.dismiss) private var dismiss
@@ -40,7 +45,7 @@ struct EditBatchItemView: View {
                 ScrollView {
                     VStack(spacing: 24) {
                         // 图片
-                        Image(nsImage: item.processedImage ?? item.originalImage)
+                        Image(platformImage: item.processedImage ?? item.originalImage)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .frame(height: 200)
@@ -94,7 +99,7 @@ struct EditBatchItemView: View {
                             }
                         }
                         .padding()
-                        .background(Color(nsColor: .controlBackgroundColor))
+                        .background(AppColors.cardBackground)
                         .cornerRadius(12)
                     }
                     .padding()

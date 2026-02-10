@@ -7,6 +7,11 @@
 
 import SwiftUI
 import CoreData
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 struct ClothDetailView: View {
     @Environment(\.managedObjectContext) private var viewContext
@@ -78,7 +83,7 @@ struct ClothDetailView: View {
             if let imagePath = item.imagePath,
                let image = ImageManager.shared.loadImage(relativePath: imagePath) {
                 ZStack(alignment: .bottomTrailing) {
-                    Image(nsImage: image)
+                    Image(platformImage: image)
                         .resizable().aspectRatio(contentMode: .fit)
                         .frame(maxWidth: .infinity, maxHeight: 400)
                         .liquidGlassBackground(radius: 24)

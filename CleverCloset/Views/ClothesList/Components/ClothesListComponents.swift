@@ -6,6 +6,12 @@
 //
 
 import SwiftUI
+import CoreData
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 // MARK: - 缩略图视图
 struct ClothingThumbnailView: View {
@@ -17,12 +23,12 @@ struct ClothingThumbnailView: View {
             if let imagePath = item.imagePath,
                let image = ImageManager.shared.loadImage(relativePath: imagePath) {
                 if let animation = animation {
-                    Image(nsImage: image)
+                    Image(platformImage: image)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                         .matchedGeometryEffect(id: "thumb-\(item.objectID)", in: animation)
                 } else {
-                    Image(nsImage: image)
+                    Image(platformImage: image)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                 }
@@ -57,27 +63,28 @@ struct ClothingThumbnailView: View {
     }
 }
 
-// MARK: - 增强版衣物行
+// MARK: - 增强版衣物行 (Premium Card Style)
 struct EnhancedClothingRow: View {
     let item: ClothingItem
     var animation: Namespace.ID
     var index: Int = 0
     
     @State private var isHovered = false
+    @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
         HStack(spacing: 16) {
             ClothingThumbnailView(item: item, animation: animation)
             
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     Text(item.categoryEnum?.rawValue ?? "未分类")
-                        .font(AppFonts.headline())
-                        .foregroundColor(.primary)
+                        .font(AppFonts.headline(16))
+                        .foregroundColor(AppColors.textPrimary)
                     
                     if let subCategory = item.subCategory, !subCategory.isEmpty {
                         Text("·").foregroundColor(.secondary)
-                        Text(subCategory).font(AppFonts.body()).foregroundColor(.secondary)
+                        Text(subCategory).font(AppFonts.body(14)).foregroundColor(AppColors.textSecondary)
                     }
                 }
                 
@@ -87,30 +94,48 @@ struct EnhancedClothingRow: View {
                             ForEach(item.colors.prefix(4), id: \.self) { colorId in
                                 Circle()
                                     .fill(ColorMapping.color(for: colorId))
-                                    .frame(width: 16, height: 16)
-                                    .overlay(Circle().stroke(Color.primary.opacity(0.15), lineWidth: 1))
+                                    .frame(width: 14, height: 14)
+                                    .overlay(Circle().stroke(Color.white.opacity(0.5), lineWidth: 1))
+                                    .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
                             }
                         }
                     }
                     
                     if let brand = item.brand, !brand.isEmpty {
-                        Label(brand, systemImage: "tag.fill").font(AppFonts.caption()).foregroundColor(.secondary)
+                        Text(brand)
+                            .font(AppFonts.caption(12))
+                            .foregroundColor(AppColors.textSecondary)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(AppColors.primary.opacity(0.08))
+                            .cornerRadius(6)
                     }
                     
                     Spacer()
                     
                     if item.wearCount > 0 {
-                        Label("\(item.wearCount)", systemImage: "flame.fill")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(.orange)
-                            .padding(.horizontal, 10).padding(.vertical, 4)
-                            .background(Capsule().fill(Color.orange.opacity(0.15)))
+                        HStack(spacing: 4) {
+                            Image(systemName: "flame.fill")
+                                .font(.system(size: 10))
+                            Text("\(item.wearCount)")
+                                .font(.system(size: 12, weight: .bold))
+                        }
+                        .foregroundColor(.orange)
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .background(Capsule().fill(Color.orange.opacity(0.1)))
                     }
                 }
             }
         }
-        .padding(.vertical, 8).padding(.horizontal, 4)
-        .background(RoundedRectangle(cornerRadius: 12).fill(isHovered ? AppColors.primary.opacity(0.08) : Color.clear))
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(AppColors.cardBackground)
+                .shadow(color: .black.opacity(colorScheme == .dark ? 0.3 : 0.05), radius: 8, x: 0, y: 4)
+        )
+        .padding(.vertical, 6).padding(.horizontal, 4)
+        .scaleEffect(isHovered ? 1.02 : 1.0)
+        .animation(.spring(response: 0.3), value: isHovered)
         .onHover { isHovered = $0 }
         .contextMenu {
             Button { item.recordWear(); try? item.managedObjectContext?.save() } label: { Label("记录今日穿着", systemImage: "plus.circle") }
@@ -128,7 +153,7 @@ struct EnhancedClothingRow: View {
     }
 }
 
-// MARK: - Grid Card
+// MARK: - Grid Card (Premium Style)
 struct GridClothingCard: View {
     let item: ClothingItem
     var animation: Namespace.ID
@@ -137,35 +162,66 @@ struct GridClothingCard: View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topTrailing) {
                 if let imagePath = item.imagePath, let image = ImageManager.shared.loadImage(relativePath: imagePath) {
-                    Image(nsImage: image).resizable().aspectRatio(contentMode: .fill).frame(height: 180).clipped()
+                    Image(platformImage: image)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(minWidth: 0, maxWidth: .infinity)
+                        .aspectRatio(3/4, contentMode: .fit) // Fashion standard ratio
+                        .clipped()
                 } else {
-                    Rectangle().fill(Color.gray.opacity(0.1)).frame(height: 180)
+                    Rectangle()
+                        .fill(Color.gray.opacity(0.1))
+                        .aspectRatio(3/4, contentMode: .fit)
+                        .overlay(Image(systemName: "tshirt").font(.largeTitle).foregroundColor(.secondary))
                 }
+                
+                // Gradient Overlay for text readability
+                LinearGradient(
+                    colors: [.black.opacity(0.4), .clear],
+                    startPoint: .bottom,
+                    endPoint: .center
+                )
                 
                 if item.wearCount > 0 {
                     Label("\(item.wearCount)", systemImage: "flame.fill")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(.white).padding(6).background(Color.orange.opacity(0.8)).clipShape(Capsule()).padding(8)
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(.white)
+                        .padding(6)
+                        .background(.ultraThinMaterial)
+                        .clipShape(Circle())
+                        .padding(8)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 16))
             
-            VStack(alignment: .leading, spacing: 6) {
-                Text(item.subCategory ?? item.categoryEnum?.rawValue ?? "未分类").font(AppFonts.headline(15)).lineLimit(1)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.subCategory ?? item.categoryEnum?.rawValue ?? "未分类")
+                    .font(AppFonts.headline(14))
+                    .foregroundColor(AppColors.textPrimary)
+                    .lineLimit(1)
+                
                 HStack {
-                    if !item.colors.isEmpty {
-                        HStack(spacing: -6) {
-                            ForEach(item.colors.prefix(3), id: \.self) { colorId in
-                                Circle().fill(ColorMapping.color(for: colorId)).frame(width: 14, height: 14).overlay(Circle().stroke(.background, lineWidth: 1.5))
-                            }
-                        }
+                    if let brand = item.brand, !brand.isEmpty {
+                        Text(brand).font(AppFonts.caption(11)).foregroundColor(AppColors.textSecondary).lineLimit(1)
                     }
+                    
                     Spacer()
-                    if item.price > 0 { Text(item.priceText).font(AppFonts.mono(12)).foregroundColor(AppColors.primary.opacity(0.8)) }
+                    
+                    if item.price > 0 {
+                        Text(item.priceText)
+                            .font(AppFonts.mono(11))
+                            .foregroundColor(AppColors.primary)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(AppColors.primary.opacity(0.1))
+                            .cornerRadius(4)
+                    }
                 }
             }
-            .padding(12)
+            .padding(10)
         }
-        .background(Color(NSColor.controlBackgroundColor).opacity(0.5)).background(.ultraThinMaterial).cornerRadius(16)
+        .background(AppColors.cardBackground)
+        .cornerRadius(16)
+        .appShadow(.medium)
     }
 }

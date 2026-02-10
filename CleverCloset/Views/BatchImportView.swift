@@ -7,6 +7,7 @@
 
 import SwiftUI
 import UniformTypeIdentifiers
+import PhotosUI
 
 struct BatchImportView: View {
     @Environment(\.managedObjectContext) private var viewContext
@@ -15,6 +16,7 @@ struct BatchImportView: View {
     
     @State private var isTargeted = false
     @State private var selectedItemID: IdentifiableUUID?
+    @State private var photosPickerItems: [PhotosPickerItem] = []
     
     var body: some View {
         VStack(spacing: 0) {
@@ -33,7 +35,9 @@ struct BatchImportView: View {
             // 底部操作栏
             if !service.items.isEmpty { bottomBar.padding().background(.ultraThinMaterial) }
         }
+        #if os(macOS)
         .frame(minWidth: 600, minHeight: 400)
+        #endif
     }
     
     // MARK: - Subviews
@@ -43,15 +47,42 @@ struct BatchImportView: View {
             Text("批量导入").font(.title2).fontWeight(.bold)
             Spacer()
             if service.isProcessing { ProgressView().controlSize(.small).padding(.trailing, 8) }
+            
+            #if os(macOS)
+            Toggle("AI 去背", isOn: $service.shouldRemoveBackground)
+                .controlSize(.small)
+                .padding(.trailing, 8)
+                .disabled(!ImageProcessingService.supportsBackgroundRemoval)
             Button(action: openFilePanel) { Label("选择图片...", systemImage: "plus") }
                 .disabled(service.isProcessing)
+            #else
+            Menu {
+                Toggle("AI 自动去背", isOn: $service.shouldRemoveBackground)
+                    .disabled(!ImageProcessingService.supportsBackgroundRemoval)
+            } label: {
+                Image(systemName: "ellipsis.circle")
+            }
+            .padding(.trailing, 8)
+            
+            PhotosPicker(selection: $photosPickerItems, matching: .images) {
+                Label("选择图片...", systemImage: "plus")
+            }
+            .onChange(of: photosPickerItems) { newItems in
+                handlePhotosPickerChange(newItems)
+            }
+            .disabled(service.isProcessing)
+            #endif
         }
     }
     
     private var emptyStateView: some View {
         VStack(spacing: 20) {
             Image(systemName: "square.and.arrow.down.on.square").font(.system(size: 48)).foregroundColor(.secondary)
+            #if os(iOS)
+            Text("点击右上角添加图片").font(.title3).foregroundColor(.secondary)
+            #else
             Text("拖拽图片到这里或点击右上角添加").font(.title3).foregroundColor(.secondary)
+            #endif
             Text("支持批量导入衣物图片，AI 将自动识别分类").font(.caption).foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -87,16 +118,39 @@ struct BatchImportView: View {
     
     // MARK: - Actions
     
+    #if os(macOS)
     private func openFilePanel() {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
         panel.canCreateDirectories = false
-        panel.allowedContentTypes = [.image]
+        panel.allowedContentTypes = [UTType.image]
         
         panel.begin { response in
             if response == .OK {
                 loadImages(from: panel.urls)
+            }
+        }
+    }
+    #endif
+    
+    private func handlePhotosPickerChange(_ items: [PhotosPickerItem]) {
+        guard !items.isEmpty else { return }
+        
+        Task {
+            var newURLs: [URL] = []
+            
+            for item in items {
+                if let data = try? await item.loadTransferable(type: Data.self) {
+                    let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
+                    try? data.write(to: tempURL)
+                    newURLs.append(tempURL)
+                }
+            }
+            
+            await MainActor.run {
+                service.addImages(from: newURLs)
+                photosPickerItems = [] // 重置以允许再次选择
             }
         }
     }

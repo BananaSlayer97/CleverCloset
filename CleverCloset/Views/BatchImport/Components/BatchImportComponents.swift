@@ -7,6 +7,11 @@
 
 import SwiftUI
 import UniformTypeIdentifiers
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 // MARK: - 单个图片卡片
 struct BatchItemCard: View {
@@ -16,7 +21,7 @@ struct BatchItemCard: View {
         VStack(alignment: .leading, spacing: 0) {
             // 图片区域
             ZStack {
-                Image(nsImage: item.processedImage ?? item.originalImage)
+                Image(platformImage: item.processedImage ?? item.originalImage)
                     .resizable().aspectRatio(contentMode: .fill)
                     .frame(height: 160).clipped()
                 
@@ -74,7 +79,7 @@ struct BatchItemCard: View {
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 8)
                 }
             }
-            .padding(8).background(Color(nsColor: .controlBackgroundColor))
+            .padding(8).background(AppColors.cardBackground)
         }
         .cornerRadius(12)
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.secondary.opacity(0.2), lineWidth: 1))

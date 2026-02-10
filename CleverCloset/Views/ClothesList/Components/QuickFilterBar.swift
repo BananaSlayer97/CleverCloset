@@ -64,7 +64,13 @@ struct QuickFilterBar: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .background(VisualEffectView(material: .titlebar, blendingMode: .withinWindow))
+        .background {
+            #if os(macOS)
+            VisualEffectView(material: .titlebar, blendingMode: .withinWindow)
+            #else
+            VisualEffectView(style: .systemUltraThinMaterial)
+            #endif
+        }
     }
     
     private var currentSingleCategory: ClothingCategory? {

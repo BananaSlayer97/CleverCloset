@@ -7,6 +7,11 @@
 
 import SwiftUI
 import CoreData
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 struct AddOutfitRecordView: View {
     @Environment(\.managedObjectContext) private var viewContext
@@ -42,12 +47,26 @@ struct AddOutfitRecordView: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            headerView.padding().background(Color(NSColor.windowBackgroundColor))
+            headerView.padding().background(AppColors.surfaceBackground)
             Divider()
+            #if os(macOS)
             HSplitView {
                 clothingSelectionView.frame(minWidth: 300)
                 selectedItemsPreview.frame(minWidth: 200)
             }
+            #else
+            VStack(spacing: 0) {
+                // Remove Divider and swap order for mobile:
+                // Top: Selected items preview (so user sees what they picked)
+                selectedItemsPreview
+                    .frame(maxHeight: 200) // Limit height of preview
+                
+                Divider()
+                
+                // Bottom: List of clothes to pick from (takes remaining space)
+                clothingSelectionView
+            }
+            #endif
         }
         .frame(minWidth: 700, minHeight: 500)
     }
@@ -99,7 +118,11 @@ struct AddOutfitRecordView: View {
                 Spacer()
                 VStack(spacing: 8) {
                     Image(systemName: "tshirt").font(.largeTitle).foregroundColor(.secondary)
+                    #if os(macOS)
                     Text("点击左侧衣物添加").font(.caption).foregroundColor(.secondary)
+                    #else
+                    Text("点击下方衣物添加").font(.caption).foregroundColor(.secondary)
+                    #endif
                 }.frame(maxWidth: .infinity)
                 Spacer()
             } else {
@@ -118,7 +141,7 @@ struct AddOutfitRecordView: View {
                 TextField("可选：今天的心情或场合", text: $note).textFieldStyle(.roundedBorder)
             }.padding()
         }
-        .background(Color(NSColor.controlBackgroundColor))
+        .background(AppColors.cardBackground)
     }
     
     // MARK: - Logic

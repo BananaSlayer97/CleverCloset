@@ -6,7 +6,11 @@
 //
 
 import Foundation
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 
 /// AI 识别结果
 struct AIRecognitionResult: Codable {
@@ -29,24 +33,35 @@ class AIRecognitionService {
     
     // MARK: - 图片转 Base64
     
-    func imageToBase64(_ image: NSImage) -> String? {
+    func imageToBase64(_ image: PlatformImage) -> String? {
+        #if os(macOS)
         guard let tiffData = image.tiffRepresentation,
               let bitmapRep = NSBitmapImageRep(data: tiffData),
               let jpegData = bitmapRep.representation(using: .jpeg, properties: [.compressionFactor: 0.8]) else {
             return nil
         }
         return jpegData.base64EncodedString()
+        #else
+        guard let jpegData = image.jpegData(compressionQuality: 0.8) else {
+            return nil
+        }
+        return jpegData.base64EncodedString()
+        #endif
     }
     
     func imageToBase64(from path: String) -> String? {
         let url = ImageManager.shared.imageURL(for: path)
+        #if os(macOS)
         guard let image = NSImage(contentsOf: url) else { return nil }
+        #else
+        guard let image = UIImage(contentsOfFile: url.path) else { return nil }
+        #endif
         return imageToBase64(image)
     }
     
     // MARK: - 识别入口
     
-    func recognizeClothing(image: NSImage) async -> AIRecognitionResult? {
+    func recognizeClothing(image: PlatformImage) async -> AIRecognitionResult? {
         guard let base64 = imageToBase64(image) else {
             return nil
         }
@@ -332,7 +347,7 @@ class AIRecognitionService {
 
 extension ClothingItem {
     @MainActor
-    func recognizeWithAI(image: NSImage) async -> Bool {
+    func recognizeWithAI(image: PlatformImage) async -> Bool {
         guard let result = await AIRecognitionService.shared.recognizeClothing(image: image) else {
             return false
         }

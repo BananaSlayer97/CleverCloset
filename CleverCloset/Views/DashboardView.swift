@@ -177,8 +177,8 @@ struct DashboardView: View {
                 )
                 
                 GradientStatCard(
-                    title: "平均 CPV",
-                    value: String(format: "¥%.1f", viewModel.calculateAverageCPV(items: Array(allItems))),
+                    title: "平均 CPW",
+                    value: String(format: "¥%.1f", viewModel.calculateAverageCPW(items: Array(allItems))),
                     icon: "chart.pie.fill",
                     gradient: AppColors.gradientCool
                 )
@@ -297,7 +297,7 @@ struct DashboardView: View {
             RankingCard(title: "最高性价比", icon: "star.fill", iconColor: .yellow) {
                 VStack(spacing: 0) {
                     ForEach(Array(bestValue.enumerated()), id: \.element) { index, item in
-                        EnhancedRankingRow(rank: index + 1, item: item, valueText: item.costPerDayText, isLast: index == bestValue.count - 1)
+                        EnhancedRankingRow(rank: index + 1, item: item, valueText: item.costPerWearText, isLast: index == bestValue.count - 1)
                     }
                 }
             }

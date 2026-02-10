@@ -7,123 +7,318 @@
 
 import SwiftUI
 import CoreData
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 // MARK: - 天气卡片组件
-// MARK: - 天气卡片组件
-struct WeatherCard: View {
+// MARK: - 沉浸式天气页头
+struct WeatherHeaderView: View {
     let weather: WeatherInfo
-    @State private var appeared = false
+    @State private var animate = false
     
     var body: some View {
-        VStack(spacing: 16) {
-            // 上半部分：主要天气
-            HStack(spacing: 20) {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Image(systemName: "location.fill").font(.caption)
-                        Text(weather.cityName).font(AppFonts.caption())
-                    }.foregroundColor(.white.opacity(0.8))
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text("\(Int(weather.temperature))").font(AppFonts.title(48))
-                        Text("°C").font(AppFonts.title(24))
-                    }.foregroundColor(.white)
-                    Text(weather.condition.rawValue).font(AppFonts.body()).foregroundColor(.white.opacity(0.9))
+        ZStack {
+            // 动态背景
+            MeshGradientView(primaryColor: weatherColor)
+                .ignoresSafeArea()
+            
+            // 天气内容
+            VStack(spacing: 8) {
+                HStack(alignment: .center, spacing: 20) {
+                    // 左侧：温度与城市
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(alignment: .top, spacing: 4) {
+                            Text("\(Int(weather.temperature))")
+                                .font(.system(size: 88, weight: .thin, design: .rounded))
+                                .tracking(-2)
+                            Text("°")
+                                .font(.system(size: 44, weight: .light, design: .rounded))
+                                .padding(.top, 12)
+                        }
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.1), radius: 10)
+                        
+                        HStack {
+                            Image(systemName: "location.fill")
+                                .font(.caption)
+                            Text(weather.cityName)
+                                .font(AppFonts.headline())
+                        }
+                        .foregroundStyle(.white.opacity(0.9))
+                    }
+                    
+                    Spacer()
+                    
+                    // 右侧：天气图标与状况
+                    VStack(alignment: .trailing, spacing: 8) {
+                        Image(systemName: weather.condition.icon)
+                            .symbolRenderingMode(.multicolor)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: 80, height: 80)
+                            .symbolEffect(.bounce, value: animate)
+                            .shadow(color: .black.opacity(0.2), radius: 10, y: 10)
+                        
+                        Text(weather.condition.rawValue)
+                            .font(AppFonts.title(24))
+                            .foregroundStyle(.white)
+                    }
                 }
-                Spacer()
-                Image(systemName: weather.condition.icon).font(.system(size: 64)).foregroundColor(.white.opacity(0.9)).symbolEffect(.pulse)
+                .padding(.horizontal, 32)
+                .padding(.top, 60)
+                
+                // 详细数据网格
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 20) {
+                    detailItem(icon: "thermometer.medium", value: "\(Int(weather.feelsLike))°", label: "体感")
+                    detailItem(icon: "humidity", value: "\(Int(weather.humidity))%", label: "湿度")
+                    detailItem(icon: "wind", value: "\(Int(weather.windSpeed))m/s", label: "风速")
+                    detailItem(icon: "eye", value: "\(Int(weather.visibility/1000))km", label: "能见度")
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 20)
+                .background(.ultraThinMaterial.opacity(0.3))
+                .cornerRadius(20)
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
             }
-            
-            Divider().background(Color.white.opacity(0.3))
-            
-            // 下半部分：详细数据
-            HStack(spacing: 0) {
-                detailItem(icon: "thermometer", value: "\(Int(weather.feelsLike))°", label: "体感")
-                divider
-                detailItem(icon: "humidity", value: "\(Int(weather.humidity))%", label: "湿度")
-                divider
-                detailItem(icon: "wind", value: "\(String(format: "%.1f", weather.windSpeed))m/s", label: "风速")
-                divider
-                detailItem(icon: "eye", value: "\(weather.visibility/1000)km", label: "能见度")
-                divider
-                detailItem(icon: "gauge", value: "\(weather.pressure)hPa", label: "气压")
+            .padding(.bottom, 40)
+        }
+        .onAppear {
+            withAnimation(.spring(duration: 1.0)) {
+                animate = true
             }
         }
-        .padding(24).background(LinearGradient(colors: gradientColors, startPoint: .topLeading, endPoint: .bottomTrailing))
-        .cornerRadius(24).shadow(color: gradientColors[0].opacity(0.4), radius: 20, x: 0, y: 10)
-        .scaleEffect(appeared ? 1.0 : 0.95).opacity(appeared ? 1.0 : 0)
-        .onAppear { withAnimation(AppAnimations.bouncy) { appeared = true } }
     }
     
     private func detailItem(icon: String, value: String, label: String) -> some View {
-        VStack(spacing: 4) {
-            Image(systemName: icon).font(.system(size: 14))
-            Text(value).font(.system(size: 14, weight: .semibold))
-            Text(label).font(.system(size: 10))
+        VStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 20))
+                .symbolRenderingMode(.hierarchical)
+            Text(value)
+                .font(.system(size: 16, weight: .semibold, design: .rounded))
+            Text(label)
+                .font(.system(size: 12))
+                .opacity(0.8)
         }
-        .foregroundColor(.white.opacity(0.9))
-        .frame(maxWidth: .infinity)
+        .foregroundStyle(.white)
     }
     
-    private var divider: some View {
-        Rectangle().fill(Color.white.opacity(0.3)).frame(width: 1, height: 30)
-    }
-    
-    private var gradientColors: [Color] {
+    private var weatherColor: Color {
         switch weather.condition {
-        case .sunny: return [Color(hex: "FF512F"), Color(hex: "F09819")]
-        case .cloudy: return [Color(hex: "757F9A"), Color(hex: "D7DDE8")]
-        case .rainy: return [Color(hex: "304352"), Color(hex: "d7d2cc")]
-        case .snowy: return [Color(hex: "E6DADA"), Color(hex: "274046")]
-        case .windy: return [Color(hex: "00C9FF"), Color(hex: "92FE9D")]
+        case .sunny: return Color(hex: "FF9500") // 暖橙
+        case .cloudy: return Color(hex: "8E8E93") // 灰色
+        case .rainy: return Color(hex: "5E5CE6") // 深蓝
+        case .snowy: return Color(hex: "A4BCC4") // 冰蓝
+        case .windy: return Color(hex: "30B0C7") // 青色
         }
     }
 }
 
-// MARK: - 穿搭推荐卡片
+// MARK: - 穿搭推荐卡片 (Liquid Glass Style)
 struct RecommendationCard: View {
     let recommendation: OutfitRecommendation
     let index: Int
+    let namespace: Namespace.ID
     let onSelect: () -> Void
     
-    @State private var isHovered = false
+    @State private var isPressed = false
     @State private var appeared = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            // Header
             HStack {
-                Text("推荐 #\(index)").font(AppFonts.headline())
+                Text("推荐 #\(index)")
+                    .font(AppFonts.headline())
+                    .foregroundStyle(.primary)
                 Spacer()
                 HStack(spacing: 4) {
                     ForEach(0..<min(Int(recommendation.score / 20), 5), id: \.self) { _ in
-                        Image(systemName: "star.fill").font(.caption)
+                        Image(systemName: "star.fill")
+                            .font(.caption)
+                            .foregroundStyle(.yellow)
                     }
-                }.foregroundColor(.yellow)
+                }
             }
+            .matchedGeometryEffect(id: "header\(recommendation.id)", in: namespace)
             
+            // Items Stack
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(recommendation.items, id: \.self) { item in
                         RecommendationItemThumbnail(item: item)
                     }
                 }
+                .padding(.horizontal, 4)
             }
+            .matchedGeometryEffect(id: "content\(recommendation.id)", in: namespace)
             
-            Text(recommendation.reason).font(AppFonts.caption()).foregroundColor(.secondary).lineLimit(2)
+            // Reason
+            Text(recommendation.reason)
+                .font(AppFonts.caption())
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+                .padding(.vertical, 4)
+                .matchedGeometryEffect(id: "reason\(recommendation.id)", in: namespace)
             
-            Button(action: onSelect) {
+            // Action Button
+            Button(action: {
+                HapticManager.shared.light()
+                onSelect()
+            }) {
                 HStack {
-                    Image(systemName: "checkmark.circle")
-                    Text("穿这套")
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    Text("查看详情")
+                        .fontWeight(.semibold)
                 }
-                .font(AppFonts.headline()).foregroundColor(.white).padding(.horizontal, 20).padding(.vertical, 10)
-                .background(AppColors.gradientPrimary).cornerRadius(10)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(AppColors.primary.opacity(0.1))
+                .foregroundStyle(AppColors.primary)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ScaleButtonStyle())
         }
-        .padding(20).liquidGlassBackground(radius: 20, opacity: isHovered ? 1.0 : 0.85).floatingEffect()
-        .scaleEffect(isHovered ? 1.01 : 1.0).opacity(appeared ? 1.0 : 0).offset(y: appeared ? 0 : 20)
-        .onHover { isHovered = $0 }
-        .onAppear { withAnimation(AppAnimations.smooth.delay(Double(index) * 0.1)) { appeared = true } }
+        .padding(20)
+        .background(.ultraThinMaterial)
+        .background(Color.white.opacity(0.1))
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .matchedGeometryEffect(id: "background\(recommendation.id)", in: namespace)
+        .appShadow(.float)
+        .scaleEffect(isPressed ? 0.98 : 1.0)
+        .opacity(appeared ? 1.0 : 0)
+        .offset(y: appeared ? 0 : 20)
+        .onAppear {
+            withAnimation(AppAnimations.spring.delay(Double(index) * 0.1)) {
+                appeared = true
+            }
+        }
+        .onTapGesture {
+            onSelect()
+        }
+    }
+}
+
+// MARK: - 推荐详情 Hero 视图
+struct RecommendationHeroView: View {
+    let recommendation: OutfitRecommendation
+    let namespace: Namespace.ID
+    let onClose: () -> Void
+    let onConfirm: () -> Void
+    
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    // Header Area (Matched)
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack {
+                            Text("推荐详情")
+                                .font(AppFonts.title(28))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            HStack(spacing: 4) {
+                                ForEach(0..<min(Int(recommendation.score / 20), 5), id: \.self) { _ in
+                                    Image(systemName: "star.fill")
+                                        .font(.caption)
+                                        .foregroundStyle(.yellow)
+                                }
+                            }
+                        }
+                        .matchedGeometryEffect(id: "header\(recommendation.id)", in: namespace)
+                        
+                        Divider()
+                        
+                        // Items Grid (Details)
+                        Text("包含单品")
+                            .font(AppFonts.headline())
+                            .foregroundStyle(.secondary)
+                        
+                        ForEach(recommendation.items, id: \.self) { item in
+                            HStack(spacing: 12) {
+                                RecommendationItemThumbnail(item: item)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(item.name ?? "未命名单品")
+                                        .font(AppFonts.headline())
+                                    Text(item.categoryEnum?.rawValue ?? "")
+                                        .font(AppFonts.caption())
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                            }
+                            .padding()
+                            .background(Color.secondary.opacity(0.05))
+                            .cornerRadius(12)
+                        }
+                        .matchedGeometryEffect(id: "content\(recommendation.id)", in: namespace)
+                        
+                        Divider()
+                        
+                        // Reason Area (Matched)
+                        Text("推荐理由")
+                            .font(AppFonts.headline())
+                            .foregroundStyle(.secondary)
+                        
+                        Text(recommendation.reason)
+                            .font(AppFonts.body())
+                            .foregroundStyle(.primary)
+                            .padding()
+                            .background(Color.blue.opacity(0.1))
+                            .cornerRadius(12)
+                            .matchedGeometryEffect(id: "reason\(recommendation.id)", in: namespace)
+                    }
+                    .padding(24)
+                    .padding(.top, 60) // Safe area
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.ultraThinMaterial)
+            .background(Color.white.opacity(0.5))
+            .matchedGeometryEffect(id: "background\(recommendation.id)", in: namespace)
+            .ignoresSafeArea()
+            
+            // Close Button
+            Button(action: onClose) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.title)
+                    .foregroundStyle(.secondary)
+                    .padding(24)
+            }
+            .padding(.top, 40)
+            
+            // Confirm Button (Floating - Non matched)
+            VStack {
+                Spacer()
+                Button(action: onConfirm) {
+                    HStack {
+                        Image(systemName: "checkmark.circle.fill")
+                        Text("确认今日穿搭")
+                            .fontWeight(.bold)
+                    }
+                    .font(AppFonts.headline())
+                    .foregroundStyle(.white)
+                    .padding(.vertical, 16)
+                    .frame(maxWidth: .infinity)
+                    .background(AppColors.primary)
+                    .clipShape(Capsule())
+                    .shadow(color: AppColors.primary.opacity(0.4), radius: 10, y: 5)
+                }
+                .padding(24)
+            }
+        }
+    }
+}
+
+// MARK: - 按钮动画样式
+struct ScaleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+            .animation(.interactiveSpring, value: configuration.isPressed)
     }
 }
 
@@ -131,19 +326,33 @@ struct RecommendationCard: View {
 struct RecommendationItemThumbnail: View {
     let item: ClothingItem
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             Group {
                 if let imagePath = item.imagePath, let image = ImageManager.shared.loadImage(relativePath: imagePath) {
-                    Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+                    Image(platformImage: image)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
                 } else {
-                    Image(systemName: "tshirt").font(.title).foregroundStyle(AppColors.gradientPrimary)
+                    Image(systemName: "tshirt")
+                        .font(.title2)
+                        .foregroundStyle(.secondary)
                 }
             }
-            .frame(width: 80, height: 80).background(Color.secondary.opacity(0.1)).cornerRadius(12).clipped()
-            Text(item.categoryEnum?.rawValue ?? "").font(AppFonts.caption()).foregroundColor(.secondary)
+            .frame(width: 70, height: 70)
+            .background(Color.secondary.opacity(0.1))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(.white.opacity(0.2), lineWidth: 1)
+            )
+            
+            Text(item.categoryEnum?.rawValue ?? "")
+                .font(AppFonts.caption(10))
+                .foregroundStyle(.secondary)
         }
     }
 }
+
 
 // MARK: - 穿搭确认弹窗
 struct WearRecommendationSheet: View {

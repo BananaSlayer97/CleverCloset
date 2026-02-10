@@ -27,37 +27,63 @@ struct RecommendationView: View {
     @State private var recommendations: [OutfitRecommendation] = []
     @State private var isLoading = true
     @State private var selectedRecommendation: OutfitRecommendation?
+    @Namespace private var namespace
+    @State private var showConfirmSheet = false
     
     var body: some View {
-        ScrollView {
-            VStack(spacing: 24) {
-                if locationManager.authorizationStatus == .denied {
-                    Text("请在系统设置中允许访问位置以获取当地天气").font(.caption).foregroundColor(.secondary)
-                }
-                
-                // 调试信息 (仅在开发时显示，或暂时保留帮助排查)
-                if let loc = locationManager.location {
-                    Text("当前定位: \(loc.coordinate.latitude), \(loc.coordinate.longitude)")
-                        .font(.caption2).foregroundColor(.secondary)
-                } else {
-                    Button("点击获取定位") {
-                        locationManager.requestPermission()
-                        locationManager.requestLocation()
-                    }
-                    .font(.caption).buttonStyle(.bordered)
-                }
-                
-                if let weather = weather {
-                    WeatherCard(weather: weather)
-                }
-                
-                contentSection
-                
-                refreshButton
+        ZStack(alignment: .top) {
+            // Layer 0: Background & Header
+            if let weather = weather {
+                WeatherHeaderView(weather: weather)
+                    .zIndex(0)
+            } else {
+                // Fallback background
+                AppColors.surfaceBackground
+                    .ignoresSafeArea()
             }
-            .padding(24)
+            
+            // Layer 1: Scrollable Content
+            ScrollView {
+                VStack(spacing: 24) {
+                    // Spacer for Header
+                    Color.clear.frame(height: 320)
+                    
+                    if locationManager.authorizationStatus == .denied {
+                        Text("请在系统设置中允许访问位置以获取当地天气")
+                            .font(AppFonts.caption())
+                            .foregroundStyle(.secondary)
+                            .padding()
+                            .background(.ultraThinMaterial)
+                            .cornerRadius(12)
+                    }
+                    
+                    contentSection
+                    
+                    refreshButton
+                        .padding(.bottom, 100)
+                }
+                .padding(.horizontal, 16)
+            }
+            .scrollIndicators(.hidden)
+            // Layer 2: Hero Overlay
+            if let selected = selectedRecommendation {
+                RecommendationHeroView(
+                    recommendation: selected,
+                    namespace: namespace,
+                    onClose: {
+                        withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) {
+                            selectedRecommendation = nil
+                        }
+                    },
+                    onConfirm: {
+                        showConfirmSheet = true
+                    }
+                )
+                .zIndex(2)
+                .transition(.asymmetric(insertion: .identity, removal: .opacity))
+            }
         }
-        .navigationTitle("穿搭推荐")
+        .ignoresSafeArea(edges: .top)
         .task { await loadData() }
         .onChange(of: locationManager.location) { _, _ in
             Task { await loadData() }
@@ -65,8 +91,10 @@ struct RecommendationView: View {
         .onAppear {
             locationManager.requestPermission()
         }
-        .sheet(item: $selectedRecommendation) { recommendation in
-            WearRecommendationSheet(recommendation: recommendation, context: viewContext)
+        .sheet(isPresented: $showConfirmSheet) {
+            if let selected = selectedRecommendation {
+                WearRecommendationSheet(recommendation: selected, context: viewContext)
+            }
         }
     }
     
@@ -74,16 +102,48 @@ struct RecommendationView: View {
     private var contentSection: some View {
         if isLoading {
             VStack(spacing: 16) {
-                ForEach(0..<2, id: \.self) { _ in SkeletonView().frame(height: 180) }
+                ProgressView()
+                    .controlSize(.large)
+                    .tint(.white)
+                Text("正在分析天气与衣柜...")
+                    .font(AppFonts.body())
+                    .foregroundStyle(.white.opacity(0.8))
             }
+            .frame(height: 200)
         } else if recommendations.isEmpty {
-            EmptyStateView(icon: "star", title: "无法生成推荐", description: "请先添加衣物并等待天气数据加载")
+            EmptyStateView(
+                icon: "sparkles",
+                title: "暂无推荐",
+                description: "可能是因为缺少衣物数据或天气信息获取失败。",
+                actionTitle: "刷新重试",
+                action: { Task { await loadData() } }
+            )
         } else {
-            VStack(alignment: .leading, spacing: 16) {
-                SectionHeader("今日推荐", icon: "star")
+            VStack(alignment: .leading, spacing: 20) {
+                HStack {
+                    Image(systemName: "wand.and.stars")
+                        .symbolRenderingMode(.multicolor)
+                    Text("今日推荐")
+                }
+                .font(AppFonts.title(22))
+                .foregroundStyle(.primary)
+                .padding(.leading, 8)
+                .padding(.bottom, -8)
+                
                 ForEach(Array(recommendations.enumerated()), id: \.element.id) { index, recommendation in
-                    RecommendationCard(recommendation: recommendation, index: index + 1) {
-                        selectedRecommendation = recommendation
+                    if selectedRecommendation?.id != recommendation.id {
+                        RecommendationCard(
+                            recommendation: recommendation,
+                            index: index + 1,
+                            namespace: namespace
+                        ) {
+                            withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) {
+                                selectedRecommendation = recommendation
+                            }
+                        }
+                    } else {
+                        // Placeholder to keep layout stability
+                        Color.clear.frame(height: 180)
                     }
                 }
             }
@@ -92,12 +152,23 @@ struct RecommendationView: View {
     
     private var refreshButton: some View {
         Button(action: refreshRecommendations) {
-            Label("换一批推荐", systemImage: "arrow.clockwise")
-                .font(AppFonts.headline()).foregroundColor(.white)
-                .padding(.horizontal, 24).padding(.vertical, 12)
-                .background(AppColors.gradientSecondary).cornerRadius(12)
+            HStack {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                Text("换一批灵感")
+            }
+            .font(AppFonts.headline())
+            .foregroundStyle(.white)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 14)
+            .background(.ultraThinMaterial)
+            .background(Color.black.opacity(0.2))
+            .clipShape(Capsule())
+            .overlay(
+                Capsule()
+                    .stroke(.white.opacity(0.3), lineWidth: 1)
+            )
         }
-        .buttonStyle(.plain).magneticHover().padding(.top, 8)
+        .buttonStyle(ScaleButtonStyle())
     }
     
     // MARK: - Logic
@@ -109,23 +180,27 @@ struct RecommendationView: View {
         let lon = locationManager.location?.coordinate.longitude
         
         do {
+            // 模拟延迟以展示动画
+            try await Task.sleep(nanoseconds: 500_000_000)
             weather = try await WeatherService.shared.getCurrentWeather(latitude: lat, longitude: lon)
         } catch {
             print("RecommendationView: 天气加载失败 - \(error.localizedDescription)")
-            // 失败时也生成推荐（使用默认天气或无天气逻辑）
         }
         
         if let weather = weather {
-            recommendations = OutfitRecommendationService.shared.generateRecommendations(
+            recommendations = await OutfitRecommendationService.shared.generateRecommendations(
                 weather: weather,
                 items: Array(allItems),
                 recentRecords: Array(recentRecords)
             )
         }
+        
         isLoading = false
+        HapticManager.shared.success()
     }
     
     private func refreshRecommendations() {
+        HapticManager.shared.medium()
         Task { await loadData() }
     }
 }

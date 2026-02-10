@@ -69,7 +69,7 @@ struct StylePassportView: View {
                         }
                         
                         VStack(alignment: .leading, spacing: 12) {
-                            passportField(label: "NAME", value: NSFullUserName())
+                            passportField(label: "NAME", value: PlatformUser.fullName)
                             passportField(label: "ISSUED BY", value: "CLEVER CLOSET AI")
                             passportField(label: "PRIMARY STYLE", value: dna.max(by: { $0.value < $1.value })?.dimension.rawValue.uppercased() ?? "UNKNOWN")
                         }
@@ -174,6 +174,6 @@ struct StylePassportView: View {
             .environment(\.font, AppFonts.body()) // 确保字体一致
             .frame(width: 440, height: 620)
         
-        ExportService.shared.exportToPNG(view: exportView, fileName: "CleverCloset_StylePassport_\(NSFullUserName()).png")
+        ExportService.shared.exportToPNG(view: exportView, fileName: "CleverCloset_StylePassport_\(PlatformUser.fullName).png")
     }
 }

@@ -8,6 +8,11 @@
 import SwiftUI
 import Combine
 import CoreData
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 enum BatchItemStatus: Equatable {
     case pending
@@ -18,8 +23,8 @@ enum BatchItemStatus: Equatable {
 
 struct BatchImportItem: Identifiable, Equatable {
     let id = UUID()
-    let originalImage: NSImage
-    var processedImage: NSImage? // 去背后的图
+    let originalImage: PlatformImage
+    var processedImage: PlatformImage? // 去背后的图
     var status: BatchItemStatus = .pending
     var result: AIRecognitionResult?
     
@@ -41,22 +46,30 @@ class BatchAddingService: ObservableObject {
     
     // 配置
     private let maxConcurrentTasks = 2
+    @Published var shouldRemoveBackground = true
     
     private init() {}
     
     /// 添加图片到队列
     func addImages(from urls: [URL]) {
         for url in urls {
+            #if os(macOS)
             if let image = NSImage(contentsOf: url) {
                 let item = BatchImportItem(originalImage: image)
                 items.append(item)
             }
+            #else
+            if let image = UIImage(contentsOfFile: url.path) {
+                let item = BatchImportItem(originalImage: image)
+                items.append(item)
+            }
+            #endif
         }
         processQueue()
     }
     
     /// 添加单张图片 (用于剪贴板导入)
-    func addImage(_ image: NSImage) {
+    func addImage(_ image: PlatformImage) {
         let item = BatchImportItem(originalImage: image)
         items.append(item)
         processQueue()
@@ -84,7 +97,7 @@ class BatchAddingService: ObservableObject {
         // 取出下一批 (控制并发)
         let batchIndices = pendingIndices.prefix(maxConcurrentTasks)
         
-        await withTaskGroup(of: (Int, AIRecognitionResult?, NSImage?).self) { group in
+        await withTaskGroup(of: (Int, AIRecognitionResult?, PlatformImage?).self) { group in
             for index in batchIndices {
                 // 标记为处理中
                 items[index].status = .processing
@@ -93,7 +106,15 @@ class BatchAddingService: ObservableObject {
                 group.addTask {
                     // 1. 并发执行 AI 识别
                     let result = await AIRecognitionService.shared.recognizeClothing(image: image)
-                    return (index, result, nil)
+                    
+                    // 2. 并发执行去背
+                    var processedImage: PlatformImage?
+                    if await BatchAddingService.shared.shouldRemoveBackground {
+                        try? await Task.sleep(nanoseconds: 100_000_000)
+                        processedImage = try? await ImageProcessingService.shared.removeBackground(from: image)
+                    }
+                    
+                    return (index, result, processedImage)
                 }
             }
             
@@ -151,11 +172,15 @@ class BatchAddingService: ObservableObject {
             // 其他默认值
             newItem.createdAt = Date()
             newItem.wearCount = 0
+            
+            // 建立 Spotlight 索引
+            SpotlightDelegate.shared.indexItem(newItem)
         }
         
         try? context.save()
         
-        // 移除已保存的项目
+        // 移除已保存的项目 (仅移除成功的)
         items.removeAll { $0.status == .success }
+        isProcessing = false
     }
 }

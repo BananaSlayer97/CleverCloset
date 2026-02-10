@@ -14,15 +14,17 @@ struct FilteredList: View {
     @Binding var selection: ClothingItem?
     var animation: Namespace.ID
     @Binding var viewMode: ClothesListView.ViewMode
+    var onAdd: () -> Void
     
     @FetchRequest private var clothItems: FetchedResults<ClothingItem>
     @State private var weatherCondition: WeatherInfo.WeatherCondition?
     
-    init(filter: ClothingFilter, selection: Binding<ClothingItem?>, animation: Namespace.ID, viewMode: Binding<ClothesListView.ViewMode>) {
+    init(filter: ClothingFilter, selection: Binding<ClothingItem?>, animation: Namespace.ID, viewMode: Binding<ClothesListView.ViewMode>, onAdd: @escaping () -> Void) {
         self.filter = filter
         self._selection = selection
         self.animation = animation
         self._viewMode = viewMode
+        self.onAdd = onAdd
         
         _clothItems = FetchRequest<ClothingItem>(
             sortDescriptors: filter.sortDescriptors,
@@ -54,11 +56,14 @@ struct FilteredList: View {
             ContentUnavailableView.search(text: filter.searchText)
         } else {
             EmptyStateView(
-                icon: "tshirt.fill",
+                icon: weatherCondition != nil ? "cloud.sun.fill" : "tshirt.fill",
                 title: emptyStateTitle,
                 description: emptyStateDescription,
                 actionTitle: "添加第一件衣服",
-                action: { /* Parent handles addition */ }
+                action: { 
+                    HapticManager.shared.medium()
+                    onAdd()
+                }
             )
         }
     }
@@ -80,8 +85,11 @@ struct FilteredList: View {
         HStack {
             Text("找到 \(clothItems.count) 件符合条件的衣物").font(AppFonts.caption(11)).foregroundColor(.secondary)
             Spacer()
-            Button("清除筛选") { withAnimation { filter.reset() } }
-                .buttonStyle(.plain).font(AppFonts.caption(11)).foregroundColor(AppColors.primary)
+            Button("清除筛选") { 
+                HapticManager.shared.light()
+                withAnimation { filter.reset() } 
+            }
+            .buttonStyle(.plain).font(AppFonts.caption(11)).foregroundColor(AppColors.primary)
         }
         .padding(.horizontal, 24).padding(.vertical, 8)
     }
@@ -93,7 +101,10 @@ struct FilteredList: View {
                     ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
                         EnhancedClothingRow(item: item, animation: animation, index: index)
                             .contentShape(Rectangle())
-                            .onTapGesture { withAnimation(.spring()) { selection = item } }
+                            .onTapGesture { 
+                                HapticManager.shared.selection()
+                                withAnimation(.spring()) { selection = item } 
+                            }
                             .listRowBackground(selection == item ? AppColors.primary.opacity(0.1) : Color.clear)
                     }
                 } header: {
@@ -106,6 +117,8 @@ struct FilteredList: View {
             }
         }
         .listStyle(.inset)
+        .scrollContentBackground(.hidden)
+        .background(Color.clear)
     }
     
     private var gridView: some View {
@@ -113,7 +126,10 @@ struct FilteredList: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 180, maximum: 220), spacing: 16)], spacing: 16) {
                 ForEach(Array(clothItems.enumerated()), id: \.element.id) { index, item in
                     GridClothingCard(item: item, animation: animation)
-                        .onTapGesture { withAnimation(.spring()) { selection = item } }
+                        .onTapGesture { 
+                            HapticManager.shared.selection()
+                            withAnimation(.spring()) { selection = item } 
+                        }
                         .overlay(RoundedRectangle(cornerRadius: 16).stroke(selection == item ? AppColors.primary : Color.clear, lineWidth: 2))
                 }
             }

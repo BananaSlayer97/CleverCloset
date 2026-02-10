@@ -56,29 +56,49 @@ struct PersistenceController {
         return result
     }()
 
-    let container: NSPersistentContainer
+    let container: NSPersistentCloudKitContainer
 
     init(inMemory: Bool = false) {
-        container = NSPersistentContainer(name: "CleverCloset")
+        container = NSPersistentCloudKitContainer(name: "CleverCloset")
         if inMemory {
             container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
+        } else {
+            // 配置 CloudKit 同步与 App Group (Widget 共享)
+            // 请确保在 Xcode 中添加 App Group Capability 并替换为您实际的 Group ID
+            let appGroupID = "group.com.clevercloset"
+            
+            guard let description = container.persistentStoreDescriptions.first else {
+                fatalError("Failed to retrieve a persistent store description.")
+            }
+            
+            // 设置存储路径到共享容器
+            // 注意：如果您的开发者账号未配置 App Group，这会导致崩溃 (Error 512)。
+            // 为了保证 App 能运行，我们先注释掉这部分。如果您需要 Widget 功能，请确保在开发者后台配置了 Group ID，并取消注释。
+            /*
+            if let sharedContainerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID) {
+                let storeURL = sharedContainerURL.appendingPathComponent("CleverCloset.sqlite")
+                description.url = storeURL
+            } else {
+                print("⚠️ Warning: App Group \(appGroupID) not found. Falling back to default container.")
+                // Fallback to default, do not crash
+            }
+            */
+            
+            // 启用持久化历史记录跟踪（CloudKit 同步必须）
+            description.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
+            // 接收远程变更通知
+            description.setOption(true as NSNumber, forKey: NSPersistentStoreRemoteChangeNotificationPostOptionKey)
         }
+        
         container.loadPersistentStores(completionHandler: { (storeDescription, error) in
             if let error = error as NSError? {
-                // Replace this implementation with code to handle the error appropriately.
-                // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-
-                /*
-                 Typical reasons for an error here include:
-                 * The parent directory does not exist, cannot be created, or disallows writing.
-                 * The persistent store is not accessible, due to permissions or data protection when the device is locked.
-                 * The device is out of space.
-                 * The store could not be migrated to the current model version.
-                 Check the error message to determine what the actual problem was.
-                 */
                 fatalError("Unresolved error \(error), \(error.userInfo)")
             }
         })
+        
+        // 自动合并来自父上下文（同步）的更改
         container.viewContext.automaticallyMergesChangesFromParent = true
+        // 设置合并策略：内存中的对象优先（也可以选择数据库优先，视需求而定）
+        container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
     }
 }

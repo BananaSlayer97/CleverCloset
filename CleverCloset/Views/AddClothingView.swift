@@ -8,15 +8,21 @@
 import SwiftUI
 import CoreData
 import UniformTypeIdentifiers
+import PhotosUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 struct AddClothingView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.dismiss) private var dismiss
     
-    let initialImage: NSImage?
+    let initialImage: PlatformImage?
     
-    @State private var selectedImage: NSImage?
-    @State private var originalImage: NSImage?
+    @State private var selectedImage: PlatformImage?
+    @State private var originalImage: PlatformImage?
     @State private var isShowingImagePicker = false
     @State private var isRemovingBackground = false
     @State private var isRecognizing = false
@@ -29,12 +35,13 @@ struct AddClothingView: View {
     @State private var selectedColors: Set<String> = []
     @State private var selectedMaterials: Set<String> = []
     @State private var price: String = ""
+    @State private var photosPickerItem: PhotosPickerItem? = nil
     
     @State private var isSaving = false
     @State private var showError = false
     @State private var errorMessage = ""
     
-    init(initialImage: NSImage? = nil) {
+    init(initialImage: PlatformImage? = nil) {
         self.initialImage = initialImage
     }
     
@@ -57,6 +64,13 @@ struct AddClothingView: View {
                         onRetryRecognition: { if let img = selectedImage { performAIRecognition(image: img) } },
                         onRemoveBackground: performBackgroundRemoval
                     )
+                    .overlay {
+                        #if !os(macOS)
+                        PhotosPicker(selection: $photosPickerItem, matching: .images) {
+                            Color.clear
+                        }
+                        #endif
+                    }
                     
                     Divider()
                     basicInfoSection
@@ -66,8 +80,13 @@ struct AddClothingView: View {
                 .padding()
             }
         }
+        #if os(macOS)
         .frame(minWidth: 500, minHeight: 600)
+        #endif
         .onAppear { handleInitialImage() }
+        .onChange(of: photosPickerItem) { newItem in
+            handlePhotosPickerChange(newItem)
+        }
         .alert("保存失败", isPresented: $showError) { Button("确定") {} } message: { Text(errorMessage) }
     }
     
@@ -81,7 +100,7 @@ struct AddClothingView: View {
                 .keyboardShortcut(.defaultAction)
                 .disabled(selectedImage == nil || isSaving)
         }
-        .padding().background(Color(NSColor.windowBackgroundColor))
+        .padding().background(AppColors.surfaceBackground)
     }
     
     private var basicInfoSection: some View {
@@ -153,14 +172,19 @@ struct AddClothingView: View {
     }
     
     private func openImagePicker() {
+        #if os(macOS)
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.jpeg, .png, .heic]
         panel.begin { if $0 == .OK, let url = panel.url, let img = NSImage(contentsOf: url) {
             selectedImage = img; originalImage = img; performAIRecognition(image: img)
         }}
+        #else
+        // 在 iOS 上通常使用 PhotosPicker
+        isShowingImagePicker = true
+        #endif
     }
     
-    private func performAIRecognition(image: NSImage) {
+    private func performAIRecognition(image: PlatformImage) {
         guard AIConfigManager.shared.isCurrentProviderConfigured else {
             recognitionError = "未配置 AI API Key"; return
         }
@@ -170,6 +194,21 @@ struct AddClothingView: View {
                 await MainActor.run { applyRecognitionResult(result); isRecognizing = false }
             } else {
                 await MainActor.run { recognitionError = "识别失败"; isRecognizing = false }
+            }
+        }
+    }
+    
+    private func handlePhotosPickerChange(_ item: PhotosPickerItem?) {
+        guard let item = item else { return }
+        Task {
+            if let data = try? await item.loadTransferable(type: Data.self),
+               let image = PlatformImage(data: data) {
+                await MainActor.run {
+                    selectedImage = image
+                    originalImage = image
+                    performAIRecognition(image: image)
+                    photosPickerItem = nil
+                }
             }
         }
     }

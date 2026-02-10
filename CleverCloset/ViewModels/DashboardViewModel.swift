@@ -76,7 +76,7 @@ class DashboardViewModel: ObservableObject {
         items.reduce(0) { $0 + Int($1.wearCount) }
     }
     
-    func calculateAverageCPV(items: [ClothingItem]) -> Double {
+    func calculateAverageCPW(items: [ClothingItem]) -> Double {
         let totalValue = calculateTotalClosetValue(items: items)
         let totalWears = calculateTotalWearCount(items: items)
         return totalWears > 0 ? totalValue / Double(totalWears) : 0
@@ -121,8 +121,8 @@ class DashboardViewModel: ObservableObject {
     }
     
     func getBestValueItems(items: [ClothingItem]) -> [ClothingItem] {
-        let itemsWithValue = items.filter { $0.price > 0 && $0.daysOwned > 0 }
-        let sorted = itemsWithValue.sorted { $0.costPerDay < $1.costPerDay }
+        let itemsWithValue = items.filter { $0.price > 0 && $0.wearCount > 0 }
+        let sorted = itemsWithValue.sorted { ($0.costPerWear ?? Double.infinity) < ($1.costPerWear ?? Double.infinity) }
         return Array(sorted.prefix(5))
     }
 }

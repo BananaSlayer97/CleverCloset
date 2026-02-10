@@ -40,16 +40,41 @@ class OutfitRecommendationService {
     
     // MARK: - 推荐生成 (Coordinator)
     
-    func generateRecommendations(weather: WeatherInfo?, items: [ClothingItem], recentRecords: [OutfitRecord], count: Int = 3) -> [OutfitRecommendation] {
-        let tops = items.filter { $0.category == "top" }
-        let bottoms = items.filter { $0.category == "bottom" }
-        let outers = items.filter { $0.category == "outer" }
+    // MARK: - 推荐生成 (Coordinator)
+    
+    func generateRecommendations(weather: WeatherInfo?, items: [ClothingItem], recentRecords: [OutfitRecord], count: Int = 3) async -> [OutfitRecommendation] {
+        // 1. (Main Thread) 快速映射 Core Data -> DTO
+        // 并在 map 中建立 id -> object 的索引以便后续还原
+        var itemMap: [String: ClothingItem] = [:]
         
-        // 收集近期已穿过的单品 ID
+        let allScoringItems = items.compactMap { item -> ScoringItem? in
+            guard let id = item.id?.uuidString else { return nil }
+            itemMap[id] = item
+            
+            // 提取材质列表
+            let materials = item.materials
+            
+            return ScoringItem(
+                id: id,
+                category: item.category ?? "unknown",
+                subCategory: item.subCategory ?? "",
+                materials: materials,
+                price: item.price,
+                wearCount: Int(item.wearCount),
+                lastWornDate: item.lastWornAt,
+                color: item.colors.first
+            )
+        }
+        
+        let tops = allScoringItems.filter { $0.category == "top" }
+        let bottoms = allScoringItems.filter { $0.category == "bottom" }
+        let outers = allScoringItems.filter { $0.category == "outer" }
+        
+        // 2. 收集近期已穿过的单品 ID
         let recentItemIDs = Set(recentRecords.flatMap { ($0.items?.allObjects as? [ClothingItem] ?? []).compactMap { $0.id?.uuidString } })
         
-        // 调用生成器
-        return OutfitGenerator.generate(
+        // 3. (Background) 调用异步生成器
+        let generated = await OutfitGenerator.generateRaw(
             tops: tops,
             bottoms: bottoms,
             outers: outers,
@@ -57,6 +82,18 @@ class OutfitRecommendationService {
             recentIDs: recentItemIDs,
             limit: count
         )
+        
+        // 4. (Main Thread) 还原为 OutfitRecommendation 对象
+        return generated.compactMap { generatedOutfit in
+            let clothingItems = generatedOutfit.items.compactMap { itemMap[$0.id] }
+            guard !clothingItems.isEmpty else { return nil }
+            
+            return OutfitRecommendation(
+                items: clothingItems,
+                reason: generatedOutfit.reason,
+                score: generatedOutfit.score
+            )
+        }
     }
     
     func generatePredictiveTips(items: [ClothingItem], forecast: [WeatherInfo]) -> [PredictiveTip] {

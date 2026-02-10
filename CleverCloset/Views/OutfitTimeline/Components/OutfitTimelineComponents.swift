@@ -7,6 +7,11 @@
 
 import SwiftUI
 import CoreData
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 // MARK: - 增强版穿搭记录行
 struct EnhancedOutfitRecordRow: View {
@@ -83,7 +88,7 @@ struct EnhancedSmallThumbnail: View {
     var body: some View {
         Group {
             if let imagePath = item.imagePath, let image = ImageManager.shared.loadImage(relativePath: imagePath) {
-                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+                Image(platformImage: image).resizable().aspectRatio(contentMode: .fill)
             } else {
                 Image(systemName: "tshirt").foregroundColor(.secondary)
             }

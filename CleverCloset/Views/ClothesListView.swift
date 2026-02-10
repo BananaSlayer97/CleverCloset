@@ -29,7 +29,7 @@ struct ClothesListView: View {
     @State private var viewMode: ViewMode = .list
     
     var body: some View {
-        FilteredList(filter: filter, selection: $selection, animation: animation, viewMode: $viewMode)
+        FilteredList(filter: filter, selection: $selection, animation: animation, viewMode: $viewMode, onAdd: { showAddSheet = true })
             .navigationTitle("衣橱")
             .searchable(text: $filter.searchText, prompt: "搜索品牌、类别...")
             .toolbar { toolbarContent }
@@ -63,7 +63,7 @@ struct ClothesListView: View {
                     Button(action: { showAddSheet = true }) { Label("添加一件", systemImage: "tshirt") }
                     Button(action: { showBatchImportSheet = true }) { Label("批量导入", systemImage: "square.grid.3x3") }
                 } label: { Label("添加衣服", systemImage: "plus") }
-                .menuStyle(.borderedButton).tint(AppColors.primary)
+                .tint(AppColors.primary)
             }
         }
     }

@@ -7,7 +7,11 @@
 
 import Foundation
 import CoreData
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 
 /// 备份服务
 /// 负责将应用数据和图片资源打包导出与恢复

@@ -9,10 +9,23 @@ import SwiftUI
 import Vision
 import CoreImage
 import CoreImage.CIFilterBuiltins
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 /// 图片处理服务 (AI 抠图)
 actor ImageProcessingService {
     static let shared = ImageProcessingService()
+    
+    static var supportsBackgroundRemoval: Bool {
+        if #available(iOS 17.0, macOS 14.0, *) {
+            return true
+        } else {
+            return false
+        }
+    }
     
     enum ProcessingError: LocalizedError {
         case invalidImage
@@ -30,24 +43,31 @@ actor ImageProcessingService {
         }
     }
     
-    /// 移除图片背景
-    /// - Parameter inputImage: 输入的 NSImage
-    /// - Returns: 去除背景后的 NSImage
-    func removeBackground(from inputImage: NSImage) async throws -> NSImage {
+    /// 移除图片背景 (使用 Vision 人物分割)
+    /// - Parameter inputImage: 输入的 PlatformImage
+    /// - Returns: 去除背景后的 PlatformImage
+    func removeBackground(from inputImage: PlatformImage) async throws -> PlatformImage {
         // 1. 转换为 CGImage
+        #if os(macOS)
         guard let cgImage = inputImage.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
             throw ProcessingError.invalidImage
         }
+        #else
+        guard let cgImage = inputImage.cgImage else {
+            throw ProcessingError.invalidImage
+        }
+        #endif
         
         // 2. 创建请求处理器
         let requestHandler = VNImageRequestHandler(cgImage: cgImage, options: [:])
         
         // 3. 创建主体分割请求
-        let request = VNGenerateForegroundInstanceMaskRequest()
-        
-        do {
-            // 4. 执行请求
-            try requestHandler.perform([request])
+        if #available(iOS 17.0, macOS 14.0, *) {
+            let request = VNGenerateForegroundInstanceMaskRequest()
+            
+            do {
+                // 4. 执行请求
+                try requestHandler.perform([request])
             
             // 5. 获取结果
             guard let result = request.results?.first else {
@@ -58,7 +78,12 @@ actor ImageProcessingService {
             let maskPixelBuffer = try result.generateMaskedImage(ofInstances: result.allInstances, from: requestHandler, croppedToInstancesExtent: false)
             
             // 7. 合成图片 (Core Image)
-            let maskedImage = try applyMask(maskPixelBuffer, to: cgImage)
+            #if os(macOS)
+            let scale: CGFloat = 1.0
+            #else
+            let scale = inputImage.scale
+            #endif
+            let maskedImage = try applyMask(maskPixelBuffer, to: cgImage, scale: scale)
             
             // 8. 自动裁剪透明区域
             let trimmedImage = try trimTransparentPixels(from: maskedImage)
@@ -70,10 +95,15 @@ actor ImageProcessingService {
         } catch {
             throw ProcessingError.visionError(error)
         }
+        } else {
+            // Fallback for older OS: Use Person Segmentation or throw
+            // For this phase, we make it an iOS 17+ feature
+            throw ProcessingError.processingFailed("AI 自动去背需要 iOS 17 或 macOS 14 以上版本")
+        }
     }
     
     /// 将遮罩应用到原图
-    private func applyMask(_ maskPixelBuffer: CVPixelBuffer, to originalCGImage: CGImage) throws -> NSImage {
+    private func applyMask(_ maskPixelBuffer: CVPixelBuffer, to originalCGImage: CGImage, scale: CGFloat) throws -> PlatformImage {
         let originalCIImage = CIImage(cgImage: originalCGImage)
         let maskCIImage = CIImage(cvPixelBuffer: maskPixelBuffer)
         
@@ -92,22 +122,30 @@ actor ImageProcessingService {
             throw ProcessingError.processingFailed("滤镜合成失败")
         }
         
-        // 渲染回 NSImage
+        // 渲染回 PlatformImage
         let context = CIContext()
         guard let outputCGImage = context.createCGImage(outputCIImage, from: outputCIImage.extent) else {
             throw ProcessingError.processingFailed("渲染输出失败")
         }
         
+        #if os(macOS)
         return NSImage(cgImage: outputCGImage, size: NSSize(width: outputCGImage.width, height: outputCGImage.height))
+        #else
+        return UIImage(cgImage: outputCGImage, scale: scale, orientation: .up)
+        #endif
     }
     
     /// 自动裁剪透明像素
-    private func trimTransparentPixels(from image: NSImage) throws -> NSImage {
+    private func trimTransparentPixels(from image: PlatformImage) throws -> PlatformImage {
+        #if os(macOS)
         guard let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
             throw ProcessingError.invalidImage
         }
-        
-
+        #else
+        guard let cgImage = image.cgImage else {
+            throw ProcessingError.invalidImage
+        }
+        #endif
         
         // 1. 获取非透明区域的边界
         // 使用 CIAreaOfUseFilter (macOS 14+) 或手动计算
@@ -121,7 +159,7 @@ actor ImageProcessingService {
         return cropTransparent(cgImage: cgImage) ?? image
     }
     
-    private func cropTransparent(cgImage: CGImage) -> NSImage? {
+    private func cropTransparent(cgImage: CGImage) -> PlatformImage? {
         let width = cgImage.width
         let height = cgImage.height
         let bytesPerPixel = 4
@@ -175,9 +213,12 @@ actor ImageProcessingService {
         maxY = min(height, maxY + padding)
         
         let rect = CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
-        
         guard let croppedCGImage = cgImage.cropping(to: rect) else { return nil }
         
+        #if os(macOS)
         return NSImage(cgImage: croppedCGImage, size: NSSize(width: rect.width, height: rect.height))
+        #else
+        return UIImage(cgImage: croppedCGImage)
+        #endif
     }
 }
