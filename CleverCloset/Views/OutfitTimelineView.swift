@@ -15,6 +15,7 @@ struct OutfitTimelineView: View {
     
     @State private var showAddSheet = false
     @State private var selectedRecord: OutfitRecord?
+    private let formatter = DateFormatter()
     
     var body: some View {
         VStack(spacing: 0) {

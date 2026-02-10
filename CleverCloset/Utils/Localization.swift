@@ -62,6 +62,8 @@ enum L10n {
         static let searchPlaceholder = "closet_search_placeholder".localized
         static let listMode = "closet_list_mode".localized
         static let gridMode = "closet_grid_mode".localized
+        static let showAsGrid = "closet_show_as_grid".localized
+        static let showAsList = "closet_show_as_list".localized
         static let releaseToImport = "closet_release_to_import".localized
         static let previewCenter = "closet_preview_center".localized
         static let previewDescription = "closet_preview_description".localized
@@ -129,10 +131,67 @@ enum L10n {
         static let share = "style_passport_share".localized
     }
     
+    // MARK: - 风格分析
+    
+    enum Style {
+        enum Dimension {
+            static let minimalist = "style_dim_minimalist".localized
+            static let professional = "style_dim_professional".localized
+            static let casual = "style_dim_casual".localized
+            static let sporty = "style_dim_sporty".localized
+            static let elegant = "style_dim_elegant".localized
+        }
+        
+        static let explorationDescription = "style_exploration_description".localized
+        static func summaryMixed(_ label1: String, _ label2: String) -> String {
+            String(format: "style_summary_mixed".localized, label1, label2)
+        }
+        static func summarySingle(_ label: String) -> String {
+            String(format: "style_summary_single".localized, label)
+        }
+        
+        enum Achievement {
+            static func masterTitle(_ dim: String) -> String {
+                String(format: "style_ach_master_title".localized, dim)
+            }
+            static let masterDesc = "style_ach_master_desc".localized
+            static let tycoonTitle = "style_ach_tycoon_title".localized
+            static let tycoonDesc = "style_ach_tycoon_desc".localized
+            static let bloggerTitle = "style_ach_blogger_title".localized
+            static let bloggerDesc = "style_ach_blogger_desc".localized
+            static let saverTitle = "style_ach_saver_title".localized
+            static let saverDesc = "style_ach_saver_desc".localized
+        }
+    }
+    
+    // MARK: - 添加衣物
+    
+    enum AddClothing {
+        static let title = "add_clothing_title".localized
+        static let selectImage = "add_clothing_select_image".localized
+        static let aiRecognize = "add_clothing_ai_recognize".localized
+        static let recognizing = "add_clothing_recognizing".localized
+        static let category = "add_clothing_category".localized
+        static let subcategory = "add_clothing_subcategory".localized
+        static let subcategoryPlaceholder = "add_clothing_subcategory_placeholder".localized
+        static let brand = "add_clothing_brand".localized
+        static let price = "add_clothing_price".localized
+        static let materials = "add_clothing_materials".localized
+        static let colors = "add_clothing_colors".localized
+        static let seasons = "add_clothing_seasons".localized
+        static let notes = "add_clothing_notes".localized
+        static let success = "add_clothing_success".localized
+        static let optional = "add_clothing_optional".localized
+        static let setDate = "add_clothing_set_date".localized
+        static let purchaseDate = "add_clothing_purchase_date".localized
+        static let purchaseLocation = "add_clothing_purchase_location".localized
+    }
+    
     // MARK: - 详情
     
     enum Detail {
         static let basicInfo = "detail_basic_info".localized
+        static let purchaseInfo = "detail_purchase_info".localized
         static let usageStats = "detail_usage_stats".localized
         static let serviceRecord = "detail_service_record".localized
         static let wearCount = "detail_wear_count".localized

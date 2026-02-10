@@ -45,6 +45,8 @@
 "closet_search_placeholder" = "Search brands, categories...";
 "closet_list_mode" = "List Mode";
 "closet_grid_mode" = "Grid Mode";
+"closet_show_as_grid" = "Show as Grid";
+"closet_show_as_list" = "Show as List";
 "closet_release_to_import" = "Release to Import";
 "closet_preview_center" = "Preview Center";
 "closet_preview_description" = "Select an item from the list to see details here";
@@ -144,6 +146,27 @@
 "style_passport_footer" = "CLEVERCLOSET V2.0 🧬 GENETIC FASHION";
 "style_passport_share" = "SHARE PASSPORT";
 
+// MARK: - Style DNA
+
+"style_dim_minimalist" = "Minimalist";
+"style_dim_professional" = "Business";
+"style_dim_casual" = "Casual";
+"style_dim_sporty" = "Sporty";
+"style_dim_elegant" = "Elegant";
+
+"style_exploration_description" = "Your style is evolving. Record more outfits to unlock DNA analysis.";
+"style_summary_mixed" = "Your style balances **%@** and **%@**, reflecting a unique persona.";
+"style_summary_single" = "You are a dedicated follower of **%@** style, with a wardrobe full of iconic pieces.";
+
+"style_ach_master_title" = "%@ Master";
+"style_ach_master_desc" = "Exceed 80% in a style dimension. You are a true practitioner of style.";
+"style_ach_tycoon_title" = "Closet Tycoon";
+"style_ach_tycoon_desc" = "Own over 50 digitized items.";
+"style_ach_blogger_title" = "Outfit Blogger";
+"style_ach_blogger_desc" = "Log more than 30 outfits.";
+"style_ach_saver_title" = "Value Hunter";
+"style_ach_saver_desc" = "Own 5+ items with cost per wear under $20.";
+
 // MARK: - Add Clothing
 
 "add_clothing_title" = "Add New Item";
@@ -153,6 +176,7 @@
 "add_clothing_recognizing" = "Recognizing...";
 "add_clothing_category" = "Category";
 "add_clothing_subcategory" = "Subcategory";
+"add_clothing_subcategory_placeholder" = "e.g. T-Shirt, Shirt";
 "add_clothing_brand" = "Brand";
 "add_clothing_price" = "Price";
 "add_clothing_materials" = "Materials";
@@ -160,10 +184,15 @@
 "add_clothing_seasons" = "Seasons";
 "add_clothing_notes" = "Notes";
 "add_clothing_success" = "Item added successfully 👕";
+"add_clothing_optional" = "Optional";
+"add_clothing_set_date" = "Set Date";
+"add_clothing_purchase_date" = "Purchase Date";
+"add_clothing_purchase_location" = "Purchase Location";
 
 // MARK: - Item Details
 
 "detail_basic_info" = "Basic Info";
+"detail_purchase_info" = "Purchase Info";
 "detail_usage_stats" = "Usage Stats";
 "detail_service_record" = "Wear History";
 "detail_wear_count" = "Times Worn";

@@ -17,6 +17,16 @@ enum StyleDimension: String, CaseIterable, Identifiable {
     
     var id: String { rawValue }
     
+    var displayName: String {
+        switch self {
+        case .minimalist: return L10n.Style.Dimension.minimalist
+        case .professional: return L10n.Style.Dimension.professional
+        case .casual: return L10n.Style.Dimension.casual
+        case .sporty: return L10n.Style.Dimension.sporty
+        case .elegant: return L10n.Style.Dimension.elegant
+        }
+    }
+    
     var icon: String {
         switch self {
         case .minimalist: return "circle"
@@ -124,14 +134,14 @@ class StyleDNAService {
     func generateStyleSummary(points: [StylePoint]) -> String {
         let topDimensions = points.sorted { $0.value > $1.value }.prefix(2)
         guard let first = topDimensions.first, first.value > 20 else {
-            return "你的风格正在探索中。多记录一些穿搭来开启 DNA 分析吧。"
+            return L10n.Style.explorationDescription
         }
         
-        let firstLabel = first.dimension.rawValue
+        let firstLabel = first.dimension.displayName
         if topDimensions.count > 1, let second = topDimensions.last, second.value > 15 {
-            return "你的风格主要偏向于 **\(firstLabel)** 与 **\(second.dimension.rawValue)** 的平衡，展现出一种独特的个人气质。"
+            return L10n.Style.summaryMixed(firstLabel, second.dimension.displayName)
         } else {
-            return "你是一位忠实的 **\(firstLabel)** 风格拥趸，衣橱里充满了极具辨识度的单品。"
+            return L10n.Style.summarySingle(firstLabel)
         }
     }
     
@@ -190,8 +200,8 @@ class StyleDNAService {
         for point in dna {
             if point.value > 80 {
                 achievements.append(StyleAchievement(
-                    title: "\(point.dimension.rawValue)大师",
-                    description: "某个风格维度超过 80%，你是极致风格的践行者。",
+                    title: L10n.Style.Achievement.masterTitle(point.dimension.displayName),
+                    description: L10n.Style.Achievement.masterDesc,
                     icon: point.dimension.icon,
                     isUnlocked: true
                 ))
@@ -200,16 +210,16 @@ class StyleDNAService {
         
         // 2. 数量系列
         achievements.append(StyleAchievement(
-            title: "衣橱大富翁",
-            description: "拥有超过 50 件数字化单品。",
+            title: L10n.Style.Achievement.tycoonTitle,
+            description: L10n.Style.Achievement.tycoonDesc,
             icon: "banknote.fill",
             isUnlocked: totalItems >= 50
         ))
         
         // 3. 活跃度系列
         achievements.append(StyleAchievement(
-            title: "穿搭博主",
-            description: "累计记录超过 30 次穿搭。",
+            title: L10n.Style.Achievement.bloggerTitle,
+            description: L10n.Style.Achievement.bloggerDesc,
             icon: "camera.fill",
             isUnlocked: records.count >= 30
         ))
@@ -217,8 +227,8 @@ class StyleDNAService {
         // 4. 性价比系列
         let highValueItems = items.filter { ($0.costPerWear ?? 999) < 20 && $0.wearCount > 10 }
         achievements.append(StyleAchievement(
-            title: "省钱达人",
-            description: "拥有 5 件以上单次穿着成本低于 ¥20 的单品。",
+            title: L10n.Style.Achievement.saverTitle,
+            description: L10n.Style.Achievement.saverDesc,
             icon: "percent",
             isUnlocked: highValueItems.count >= 5
         ))

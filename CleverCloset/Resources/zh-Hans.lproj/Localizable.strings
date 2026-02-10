@@ -43,8 +43,10 @@
 "closet_add_clothing" = "添加衣物";
 "closet_batch_import" = "批量导入";
 "closet_search_placeholder" = "搜索品牌、分类...";
-"closet_list_mode" = "列表视图";
-"closet_grid_mode" = "网格视图";
+"closet_list_mode" = "列表模式";
+"closet_grid_mode" = "网格模式";
+"closet_show_as_grid" = "以网格显示";
+"closet_show_as_list" = "以列表显示";
 "closet_release_to_import" = "松开以导入";
 "closet_preview_center" = "预览中心";
 "closet_preview_description" = "在列表中选择衣物以在此处查看详情";
@@ -142,7 +144,28 @@
 "style_passport_dna_summary" = "DNA 概论";
 "style_passport_signature_items" = "标志性单品";
 "style_passport_footer" = "CLEVERCLOSET V2.0 🧬 基因时尚";
-"style_passport_share" = "分享风格护照";
+"style_passport_share" = "分享护照";
+
+// MARK: - 风格 DNA
+
+"style_dim_minimalist" = "极简";
+"style_dim_professional" = "商务";
+"style_dim_casual" = "休闲";
+"style_dim_sporty" = "运动";
+"style_dim_elegant" = "精致";
+
+"style_exploration_description" = "你的风格正在探索中。多记录一些穿搭来开启 DNA 分析吧。";
+"style_summary_mixed" = "你的风格主要偏向于 **%@** 与 **%@** 的平衡，展现出一种独特的个人气质。";
+"style_summary_single" = "你是一位忠实的 **%@** 风格拥趸，衣橱里充满了极具辨识度的单品。";
+
+"style_ach_master_title" = "%@大师";
+"style_ach_master_desc" = "某个风格维度超过 80%%，你是极致风格的践行者。";
+"style_ach_tycoon_title" = "衣橱大富翁";
+"style_ach_tycoon_desc" = "拥有超过 50 件数字化单品。";
+"style_ach_blogger_title" = "穿搭博主";
+"style_ach_blogger_desc" = "累计记录超过 30 次穿搭。";
+"style_ach_saver_title" = "省钱达人";
+"style_ach_saver_desc" = "拥有 5 件以上单次穿着成本低于 ¥20 的单品。";
 
 // MARK: - 添加衣物
 
@@ -151,19 +174,25 @@
 "add_clothing_drop_hint" = "拖放图片到此处";
 "add_clothing_ai_recognize" = "AI 识别";
 "add_clothing_recognizing" = "正在识别...";
-"add_clothing_category" = "类别";
+"add_clothing_category" = "分类";
 "add_clothing_subcategory" = "子类别";
+"add_clothing_subcategory_placeholder" = "如：T恤、衬衫";
 "add_clothing_brand" = "品牌";
 "add_clothing_price" = "价格";
 "add_clothing_materials" = "材质";
 "add_clothing_colors" = "颜色";
-"add_clothing_seasons" = "适用季节";
+"add_clothing_seasons" = "季节";
 "add_clothing_notes" = "备注";
-"add_clothing_success" = "新衣物已成功入库 👕";
+"add_clothing_success" = "单品添加成功 👕";
+"add_clothing_optional" = "可选";
+"add_clothing_set_date" = "设置日期";
+"add_clothing_purchase_date" = "购买日期";
+"add_clothing_purchase_location" = "购买地点";
 
 // MARK: - 衣物详情
 
 "detail_basic_info" = "基本信息";
+"detail_purchase_info" = "购买信息";
 "detail_usage_stats" = "使用统计";
 "detail_service_record" = "服役记录";
 "detail_wear_count" = "穿着次数";
