@@ -22,6 +22,12 @@ struct ClothDetailView: View {
     @State private var atmosphereColor: Color = .clear
     @Environment(\.colorScheme) var colorScheme
     
+    // 3D 扫描相关状态
+    @State private var showScanner = false
+    @State private var show3DViewer = false
+    @State private var has3DModel = false
+    @State private var is3DMode = false
+    
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
@@ -68,6 +74,20 @@ struct ClothDetailView: View {
                let image = ImageManager.shared.loadImage(relativePath: imagePath) {
                 ImageViewer(image: image, isPresented: $showImageViewer)
             }
+            }
+        }
+        // 3D 扫描器 Sheet
+        .sheet(isPresented: $showScanner) {
+            if let id = item.id {
+                ObjectCaptureContainer(isPresented: $showScanner, itemID: id) {
+                    // 扫描完成回调
+                    check3DModelStatus()
+                    is3DMode = true
+                }
+            }
+        }
+        .onAppear {
+            check3DModelStatus()
         }
         .task(id: item.imagePath) {
             if let path = item.imagePath {
@@ -80,18 +100,56 @@ struct ClothDetailView: View {
     
     private var imageSection: some View {
         Group {
-            if let imagePath = item.imagePath,
+            if is3DMode, let id = item.id, ModelManager.shared.modelExists(for: id) {
+                // 3D 模式
+                ZStack(alignment: .bottomTrailing) {
+                    InteractiveModelViewer(modelURL: ModelManager.shared.modelURL(for: id))
+                        .frame(height: 400)
+                        .cornerRadius(24)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 24)
+                                .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                        )
+                    
+                    // 切换回 2D
+                    Button(action: { is3DMode = false }) {
+                        Label("2D", systemImage: "photo")
+                            .font(AppFonts.caption()).foregroundColor(.white).padding(8)
+                            .background(.ultraThinMaterial).background(Color.black.opacity(0.3)).cornerRadius(20)
+                    }
+                    .buttonStyle(.plain).padding(16)
+                }
+                .floatingEffect()
+            } else if let imagePath = item.imagePath,
                let image = ImageManager.shared.loadImage(relativePath: imagePath) {
+                // 2.5D 模式
                 ZStack(alignment: .bottomTrailing) {
                     ParallaxImageView(image: image)
                         .frame(height: 400)
                         .liquidGlassBackground(radius: 24)
                         .onTapGesture { showImageViewer = true }
                     
-                    Button(action: { showImageViewer = true }) {
-                        Label("查看大图", systemImage: "arrow.up.left.and.arrow.down.right")
-                            .font(AppFonts.caption()).foregroundColor(.white).padding(8)
-                            .background(.ultraThinMaterial).background(Color.black.opacity(0.3)).cornerRadius(20)
+                    HStack(spacing: 8) {
+                        // 3D 开关 / 扫描按钮
+                        if has3DModel {
+                            Button(action: { is3DMode = true }) {
+                                Label("3D", systemImage: "cube.transparent")
+                                    .font(AppFonts.caption()).foregroundColor(.white).padding(8)
+                                    .background(.ultraThinMaterial).background(Color.blue.opacity(0.5)).cornerRadius(20)
+                            }
+                        } else {
+                            Button(action: { showScanner = true }) {
+                                Label("扫描 3D", systemImage: "arkit")
+                                    .font(AppFonts.caption()).foregroundColor(.white).padding(8)
+                                    .background(.ultraThinMaterial).background(Color.black.opacity(0.3)).cornerRadius(20)
+                            }
+                        }
+                        
+                        Button(action: { showImageViewer = true }) {
+                            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                .font(AppFonts.caption()).foregroundColor(.white).padding(8)
+                                .background(.ultraThinMaterial).background(Color.black.opacity(0.3)).clipShape(Circle())
+                        }
                     }
                     .buttonStyle(.plain).padding(16)
                 }
@@ -100,6 +158,12 @@ struct ClothDetailView: View {
                 EmptyStateView(icon: "photo", title: "暂无图片", description: "点击上方添加图片")
                     .frame(height: 280).liquidGlassBackground(radius: 24)
             }
+        }
+    }
+    
+    private func check3DModelStatus() {
+        if let id = item.id {
+            has3DModel = ModelManager.shared.modelExists(for: id)
         }
     }
     
