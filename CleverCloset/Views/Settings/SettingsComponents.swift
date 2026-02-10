@@ -49,7 +49,7 @@ struct AIProviderConfigView: View {
 struct VisualSettingsSection: View {
     var body: some View {
         Section {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text(L10n.Settings.Theme.title)
                         .font(AppFonts.body())

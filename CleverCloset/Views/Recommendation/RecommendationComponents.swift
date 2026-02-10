@@ -26,13 +26,13 @@ struct WeatherHeaderView: View {
                 .ignoresSafeArea()
             
             // 天气内容
-            VStack(spacing: 8) {
+            VStack(spacing: 4) {
                 HStack(alignment: .center, spacing: 20) {
                     // 左侧：温度与城市
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(alignment: .top, spacing: 4) {
                             Text("\(Int(weather.temperature))")
-                                .font(.system(size: 88, weight: .thin, design: .rounded))
+                                .font(.system(size: 64, weight: .thin, design: .rounded))
                                 .tracking(-2)
                             Text("°")
                                 .font(.system(size: 44, weight: .light, design: .rounded))
@@ -58,7 +58,7 @@ struct WeatherHeaderView: View {
                             .symbolRenderingMode(.multicolor)
                             .resizable()
                             .aspectRatio(contentMode: .fit)
-                            .frame(width: 80, height: 80)
+                            .frame(width: 60, height: 60)
                             .symbolEffect(.bounce, value: animate)
                             .shadow(color: .black.opacity(0.2), radius: 10, y: 10)
                         
@@ -77,12 +77,12 @@ struct WeatherHeaderView: View {
                     detailItem(icon: "wind", value: "\(Int(weather.windSpeed))m/s", label: L10n.Weather.windSpeed)
                     detailItem(icon: "eye", value: "\(Int(weather.visibility/1000))km", label: L10n.Weather.visibility)
                 }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 20)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
                 .background(.ultraThinMaterial.opacity(0.3))
-                .cornerRadius(20)
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
+                .cornerRadius(16)
+                .padding(.horizontal, 12)
+                .padding(.top, 12)
             }
             .padding(.bottom, 40)
         }
@@ -183,10 +183,10 @@ struct RecommendationCard: View {
             }
             .buttonStyle(ScaleButtonStyle())
         }
-        .padding(20)
+        .padding(12)
         .background(.ultraThinMaterial)
         .background(Color.white.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .matchedGeometryEffect(id: "background\(recommendation.id)", in: namespace)
         .appShadow(.float)
         .scaleEffect(isPressed ? 0.98 : 1.0)
@@ -271,8 +271,8 @@ struct RecommendationHeroView: View {
                             .cornerRadius(12)
                             .matchedGeometryEffect(id: "reason\(recommendation.id)", in: namespace)
                     }
-                    .padding(24)
-                    .padding(.top, 60) // Safe area
+                    .padding(16)
+                    .padding(.top, 40) // Safe area
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -338,7 +338,7 @@ struct RecommendationItemThumbnail: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .frame(width: 70, height: 70)
+            .frame(width: 60, height: 60)
             .background(Color.secondary.opacity(0.1))
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(

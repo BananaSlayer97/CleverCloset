@@ -123,7 +123,7 @@ struct FilteredList: View {
     
     private var gridView: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 180, maximum: 220), spacing: 16)], spacing: 16) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 144, maximum: 200), spacing: 12)], spacing: 12) {
                 ForEach(Array(clothItems.enumerated()), id: \.element.id) { index, item in
                     GridClothingCard(item: item, animation: animation)
                         .onTapGesture { 
@@ -133,7 +133,7 @@ struct FilteredList: View {
                         .overlay(RoundedRectangle(cornerRadius: 16).stroke(selection == item ? AppColors.primary : Color.clear, lineWidth: 2))
                 }
             }
-            .padding(16)
+            .padding(12)
         }
     }
     

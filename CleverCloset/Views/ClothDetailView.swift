@@ -30,7 +30,7 @@ struct ClothDetailView: View {
     
     var body: some View {
         ScrollView {
-            VStack(spacing: 24) {
+            VStack(spacing: 16) {
                 imageSection
                 
                 BasicInfoCard(
@@ -72,7 +72,7 @@ struct ClothDetailView: View {
                     thumbnailAnimation: animation
                 )
             }
-            .padding(24)
+            .padding(16)
         }
         .background {
             if let palette = colorPalette {
@@ -166,7 +166,7 @@ struct ClothDetailView: View {
                 }
             }
         }
-        .padding(20).background(.ultraThinMaterial).cornerRadius(20)
+        .padding(12).background(.ultraThinMaterial).cornerRadius(16)
     }
     
     private var aiInsightCard: some View {
@@ -197,7 +197,7 @@ struct ClothDetailView: View {
                 }
             }
         }
-        .padding(20).background(.ultraThinMaterial).cornerRadius(20)
+        .padding(12).background(.ultraThinMaterial).cornerRadius(16)
     }
     
     private func attributeTag(_ text: String, icon: String) -> some View {
@@ -230,7 +230,7 @@ struct ClothDetailView: View {
                 }
             }
         }
-        .padding(20).background(.ultraThinMaterial).cornerRadius(20)
+        .padding(12).background(.ultraThinMaterial).cornerRadius(16)
     }
     
     private func loadInspiration() {
@@ -267,10 +267,10 @@ struct ClothDetailView: View {
                 // 3D 模式
                 ZStack(alignment: .bottomTrailing) {
                     InteractiveModelViewer(modelURL: ModelManager.shared.modelURL(for: id))
-                        .frame(height: 400)
-                        .cornerRadius(24)
+                        .frame(height: 320)
+                        .cornerRadius(16)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 24)
+                            RoundedRectangle(cornerRadius: 16)
                                 .stroke(Color.white.opacity(0.2), lineWidth: 1)
                         )
                     
@@ -288,8 +288,8 @@ struct ClothDetailView: View {
                 // 2.5D 模式
                 ZStack(alignment: .bottomTrailing) {
                     ParallaxImageView(image: image)
-                        .frame(height: 400)
-                        .liquidGlassBackground(radius: 24)
+                        .frame(height: 320)
+                        .liquidGlassBackground(radius: 16)
                         .onTapGesture { showImageViewer = true }
                     
                     HStack(spacing: 8) {
@@ -350,7 +350,7 @@ struct ClothDetailView: View {
                 }
             }
         }
-        .padding(20).background(.ultraThinMaterial).cornerRadius(20)
+        .padding(12).background(.ultraThinMaterial).cornerRadius(16)
     }
     
     private var materialCard: some View {
@@ -362,7 +362,7 @@ struct ClothDetailView: View {
                 }
             }
         }
-        .padding(20).background(.ultraThinMaterial).cornerRadius(20)
+        .padding(12).background(.ultraThinMaterial).cornerRadius(16)
     }
 
     // MARK: - Bindings (保留逻辑以便同步)

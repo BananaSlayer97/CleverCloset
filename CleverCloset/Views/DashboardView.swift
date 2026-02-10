@@ -29,7 +29,7 @@ struct DashboardView: View {
     
     var body: some View {
         ScrollView {
-            VStack(spacing: 28) {
+            VStack(spacing: 16) {
                 welcomeSection
                 
                 predictiveTipsSection
@@ -55,7 +55,7 @@ struct DashboardView: View {
                 
                 exportSection
             }
-            .padding(24)
+            .padding(16)
         }
         .background(Color.clear) // Clear background to show mesh
         .navigationTitle(L10n.Dashboard.title)
@@ -106,7 +106,7 @@ struct DashboardView: View {
             }
             
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 16) {
+                HStack(spacing: 12) {
                     if let error = viewModel.weatherError {
                         errorTipCard(error: error)
                     }

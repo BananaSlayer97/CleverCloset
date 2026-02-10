@@ -44,7 +44,8 @@ struct StylePassportView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .padding(32)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 20)
                     
                     // 3D PASSPORT CARD
                     ZStack {
@@ -56,7 +57,7 @@ struct StylePassportView: View {
                             .shadow(color: .black.opacity(0.3), radius: 30, x: 0, y: 15)
                         
                         // 2. Content
-                        VStack(spacing: 24) {
+                        VStack(spacing: 16) {
                             // Top: Identity
                             HStack(spacing: 24) {
                                 ZStack {
@@ -85,7 +86,7 @@ struct StylePassportView: View {
                                         .shadow(color: .blue.opacity(0.5), radius: 8, x: 0, y: 0)
                                 }
                                 
-                                VStack(alignment: .leading, spacing: 12) {
+                                VStack(alignment: .leading, spacing: 8) {
                                     passportField(label: L10n.StylePassport.name, value: PlatformUser.fullName)
                                     passportField(label: L10n.StylePassport.issuedBy, value: L10n.StylePassport.issuedByAI)
                                     passportField(label: L10n.StylePassport.primaryStyle, value: dna.max(by: { $0.value < $1.value })?.dimension.displayName.uppercased() ?? L10n.StylePassport.unknown)
@@ -96,7 +97,7 @@ struct StylePassportView: View {
                             Divider().opacity(0.1)
                             
                             // Middle: Radar
-                            HStack(spacing: 30) {
+                            HStack(spacing: 20) {
                                 StyleRadarChart(data: dna)
                                     .frame(width: 140, height: 140)
                                     .grayscale(0.2) // Editorial look
@@ -114,7 +115,7 @@ struct StylePassportView: View {
                             }
                             
                             // Bottom: Signature
-                            VStack(alignment: .leading, spacing: 12) {
+                            VStack(alignment: .leading, spacing: 8) {
                                 Text(L10n.StylePassport.signatureItems)
                                     .font(AppFonts.mono(10))
                                     .foregroundColor(.secondary)
@@ -141,7 +142,7 @@ struct StylePassportView: View {
                                     .foregroundColor(.secondary)
                             }
                         }
-                        .padding(32)
+                        .padding(20)
                         
                         // 3. Holographic / Foil Overlay
                         RoundedRectangle(cornerRadius: 32)
@@ -226,7 +227,7 @@ struct StylePassportView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .padding(.bottom, 40)
+                    .padding(.bottom, 20)
                 }
             }
         }

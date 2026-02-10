@@ -13,7 +13,7 @@ struct GlassEffectContainer<Content: View>: View {
     let spacing: CGFloat
     let content: () -> Content
     
-    init(spacing: CGFloat = 16, @ViewBuilder content: @escaping () -> Content) {
+    init(spacing: CGFloat = 12, @ViewBuilder content: @escaping () -> Content) {
         self.spacing = spacing
         self.content = content
     }
@@ -22,14 +22,14 @@ struct GlassEffectContainer<Content: View>: View {
         VStack(spacing: spacing) {
             content()
         }
-        .padding(16)
+        .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 24)
+            RoundedRectangle(cornerRadius: 16)
                 .fill(.ultraThinMaterial)
                 .opacity(0.3) // Outer container is more subtle
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 24)
+            RoundedRectangle(cornerRadius: 16)
                 .stroke(Color.white.opacity(0.1), lineWidth: 1)
         )
     }

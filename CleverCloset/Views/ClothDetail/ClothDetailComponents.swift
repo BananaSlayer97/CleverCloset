@@ -13,10 +13,10 @@ struct UsageStatisticsCard: View {
     var onRecordWear: () -> Void
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             SectionHeader(L10n.Detail.usageStats, icon: "chart.bar")
             
-            VStack(spacing: 12) {
+            VStack(spacing: 8) {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.Detail.wearCount).foregroundColor(.secondary)
@@ -53,7 +53,7 @@ struct UsageStatisticsCard: View {
                 }
             }
         }
-        .padding(20).background(.ultraThinMaterial).cornerRadius(20)
+        .padding(12).background(.ultraThinMaterial).cornerRadius(16)
     }
 }
 
@@ -64,7 +64,7 @@ struct ServiceRecordSection: View {
     var thumbnailAnimation: Namespace.ID
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             SectionHeader(L10n.Detail.serviceRecord, icon: "clock.arrow.circlepath")
             
             if records.isEmpty {
@@ -77,7 +77,7 @@ struct ServiceRecordSection: View {
                 }
             }
         }
-        .padding(20).background(.ultraThinMaterial).cornerRadius(20)
+        .padding(12).background(.ultraThinMaterial).cornerRadius(16)
     }
     
     private var emptyRecordsView: some View {
@@ -128,10 +128,10 @@ struct BasicInfoCard: View {
     var onSave: () -> Void
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             SectionHeader(L10n.Detail.basicInfo, icon: "info.circle")
             
-            VStack(spacing: 12) {
+            VStack(spacing: 8) {
                 HStack {
                     Text(L10n.AddClothing.category).foregroundColor(.secondary)
                     Spacer()
@@ -177,10 +177,10 @@ struct PurchaseInfoCard: View {
     var onSave: () -> Void
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             SectionHeader(L10n.Detail.purchaseInfo, icon: "cart")
             
-            VStack(spacing: 12) {
+            VStack(spacing: 8) {
                 HStack {
                     Text(L10n.AddClothing.purchaseDate).foregroundColor(.secondary)
                     Spacer()
