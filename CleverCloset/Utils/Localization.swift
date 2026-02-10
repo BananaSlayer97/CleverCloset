@@ -280,7 +280,8 @@ enum L10n {
         static var saveFailed: String { "add_clothing_save_failed".localized }
         static var ok: String { "add_clothing_ok".localized }
         static let errorNoAIConfig = "add_clothing_error_no_ai_config".localized
-        static let errorAIRecognitionFailed = "add_clothing_error_ai_recognition_failed".localized
+        static var errorAIRecognitionFailed: String { "add_clothing_error_ai_recognition_failed".localized }
+        static var aiDescription: String { "add_clothing_ai_description".localized }
     }
     
     // MARK: - 详情
@@ -298,6 +299,11 @@ enum L10n {
         
         static var inspiration: String { "detail_inspiration".localized }
         static var careGuide: String { "detail_care_guide".localized }
+        static var style: String { "detail_style".localized }
+        static var fit: String { "detail_fit".localized }
+        static var pattern: String { "detail_pattern".localized }
+        static var occasion: String { "detail_occasion".localized }
+        static var aiDescription: String { "detail_ai_description".localized }
         static var noPhoto: String { "detail_no_photo".localized }
         static var clickToAdd: String { "detail_click_to_add".localized }
         static var scan3D: String { "detail_scan_3d".localized }

@@ -193,6 +193,7 @@
 "add_clothing_ok" = "确定";
 "add_clothing_error_no_ai_config" = "未配置 AI API Key";
 "add_clothing_error_ai_recognition_failed" = "识别失败";
+"add_clothing_ai_description" = "AI 生成的详细描述";
 
 // MARK: - 衣物详情
 
@@ -218,6 +219,11 @@
 "detail_days_since_last_worn" = "距今天数";
 "detail_days_owned" = "拥有时长";
 "detail_no_records_found" = "尚无穿着记录";
+"detail_style" = "风格倾向";
+"detail_fit" = "剪裁版型";
+"detail_pattern" = "图案纹理";
+"detail_occasion" = "适用场合";
+"detail_ai_description" = "AI 详细描述";
 
 // MARK: - 衣物属性
 "category_top" = "上装";

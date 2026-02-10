@@ -42,6 +42,8 @@ struct ClothDetailView: View {
                 
                 seasonColorCard
                 
+                aiInsightCard
+                
                 materialCard
                 
                 if !item.materials.isEmpty {
@@ -165,6 +167,49 @@ struct ClothDetailView: View {
             }
         }
         .padding(20).background(.ultraThinMaterial).cornerRadius(20)
+    }
+    
+    private var aiInsightCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            SectionHeader(L10n.Detail.aiDescription, icon: "sparkles")
+            
+            if let desc = item.aiDescription, !desc.isEmpty {
+                Text(desc)
+                    .font(AppFonts.body(15))
+                    .foregroundColor(.primary.opacity(0.9))
+                    .padding(16)
+                    .background(Color.secondary.opacity(0.05))
+                    .cornerRadius(16)
+            }
+            
+            FlowLayout(spacing: 10) {
+                if let style = item.style, !style.isEmpty {
+                    attributeTag(style, icon: "tag.fill")
+                }
+                if let fit = item.fit, !fit.isEmpty {
+                    attributeTag(fit, icon: "person.fill")
+                }
+                if let pattern = item.pattern, !pattern.isEmpty {
+                    attributeTag(pattern, icon: "square.grid.2x2")
+                }
+                ForEach(item.occasion, id: \.self) { occ in
+                    attributeTag(occ, icon: "mappin.and.ellipse")
+                }
+            }
+        }
+        .padding(20).background(.ultraThinMaterial).cornerRadius(20)
+    }
+    
+    private func attributeTag(_ text: String, icon: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: icon).font(.system(size: 11))
+            Text(text).font(AppFonts.caption())
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(AppColors.primary.opacity(0.1))
+        .foregroundColor(AppColors.primary)
+        .cornerRadius(20)
     }
     
     private var careGuideCard: some View {

@@ -42,6 +42,26 @@ extension ClothingItem {
         set { materialsData = newValue.isEmpty ? nil : newValue as NSArray }
     }
     
+    /// 适用场合
+    var occasion: [String] {
+        get { (occasionData as? [String]) ?? [] }
+        set { occasionData = newValue.isEmpty ? nil : newValue as NSArray }
+    }
+    
+    // MARK: - Enriched AI Metadata
+    
+    /// AI 风格
+    var styleText: String? { style }
+    
+    /// AI 版型
+    var fitText: String? { fit }
+    
+    /// AI 图案
+    var patternText: String? { pattern }
+    
+    /// AI 详细描述
+    var descriptionText: String? { aiDescription }
+    
     // MARK: - 类型安全的访问器
     
     /// 获取类别枚举

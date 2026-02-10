@@ -20,6 +20,14 @@ struct AIRecognitionResult: Codable {
     let colors: [String]
     let materials: [String]
     let brand: String?
+    
+    // Enriched fields
+    let style: String?
+    let fit: String?
+    let occasion: [String]?
+    let pattern: String?
+    let description: String?
+    let cutoutImageBase64: String? // Optional: for AI-generated cutout
 }
 
 /// AI 识别服务
@@ -289,7 +297,13 @@ class AIRecognitionService {
             season: finalSeasons,
             colors: validColors.isEmpty ? result.colors : validColors,
             materials: validMaterials.isEmpty ? result.materials : validMaterials,
-            brand: result.brand
+            brand: result.brand,
+            style: result.style,
+            fit: result.fit,
+            occasion: result.occasion,
+            pattern: result.pattern,
+            description: result.description,
+            cutoutImageBase64: result.cutoutImageBase64
         )
     }
     
@@ -312,10 +326,22 @@ class AIRecognitionService {
         4. "colors": Primary colors, array of identifiers:
            - white, black, gray, red, blue, green, yellow, brown, pink, purple, orange, navy, beige
 
-        5. "materials": Material identifiers, array of:
+        5. "materials": Material identifiers, array:
            - cotton, polyester, wool, silk, linen, denim, leather, nylon, cashmere, blend
 
-        6. "brand": Brand name (string), or null if not recognizable.
+        6. "brand": Brand name (string), or null.
+
+        7. "style": Style category (e.g., "minimalist", "professional", "casual", "sporty", "elegant").
+
+        8. "fit": Fit description (e.g., "slim", "oversized", "regular").
+
+        9. "occasion": Typical occasions, array (e.g., ["work", "party", "home", "sports"]).
+
+        10. "pattern": Pattern description (e.g., "solid", "striped", "checkered", "floral").
+
+        11. "description": A concise professional description of the clothing item.
+
+        12. "cutoutImageBase64": If you have background removal capabilities (like Gemini 2.0 Flash Multimedia Output), provide the cutout image as a base64 string. Otherwise, return null.
 
         Output Example:
         {
@@ -324,7 +350,13 @@ class AIRecognitionService {
           "season": ["autumn", "winter"],
           "colors": ["navy"],
           "materials": ["wool", "blend"],
-          "brand": "Uniqlo"
+          "brand": "Uniqlo",
+          "style": "professional",
+          "fit": "regular",
+          "occasion": ["work", "commute"],
+          "pattern": "solid",
+          "description": "A classic navy wool blend overcoat with a clean silhouette.",
+          "cutoutImageBase64": null
         }
         """
     }
@@ -338,6 +370,28 @@ class AIRecognitionService {
         item.colors = result.colors
         item.materials = result.materials
         item.brand = result.brand
+        
+        // Enriched metadata
+        item.style = result.style
+        item.fit = result.fit
+        item.occasion = result.occasion ?? []
+        item.pattern = result.pattern
+        item.aiDescription = result.description
+        
+        // Handle AI-generated cutout
+        if let base64 = result.cutoutImageBase64, let data = Data(base64Encoded: base64) {
+            #if os(macOS)
+            let image = NSImage(data: data)
+            #else
+            let image = UIImage(data: data)
+            #endif
+            
+            if let img = image, let path = ImageManager.shared.saveImage(img) {
+                item.cutoutImagePath = path
+                // Optional: set as primary image? For now, we keep original but store cutout
+                // item.imagePath = path 
+            }
+        }
     }
 }
 

@@ -344,6 +344,12 @@
 "toast_item_removed" = "Item removed";
 "toast_wear_recorded" = "Wear recorded";
 "toast_copied" = "Copied to clipboard";
+detail_style = "Style";
+detail_fit = "Fit";
+detail_pattern = "Pattern";
+detail_occasion = "Occasions";
+detail_ai_description = "AI Description";
+add_clothing_ai_description = "AI Generated Description";
 
 // MARK: - New Audit Keys
 

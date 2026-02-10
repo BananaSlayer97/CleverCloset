@@ -15,6 +15,12 @@
         <attribute name="seasonData" optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromData" customClassName="NSArray"/>
         <attribute name="subCategory" optional="YES" attributeType="String"/>
         <attribute name="wearCount" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="style" optional="YES" attributeType="String"/>
+        <attribute name="fit" optional="YES" attributeType="String"/>
+        <attribute name="pattern" optional="YES" attributeType="String"/>
+        <attribute name="occasionData" optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromData" customClassName="NSArray"/>
+        <attribute name="aiDescription" optional="YES" attributeType="String"/>
+        <attribute name="cutoutImagePath" optional="YES" attributeType="String"/>
         <relationship name="outfits" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="OutfitRecord" inverseName="items" inverseEntity="OutfitRecord"/>
     </entity>
     <entity name="OutfitRecord" representedClassName="OutfitRecord" syncable="YES" codeGenerationType="class">

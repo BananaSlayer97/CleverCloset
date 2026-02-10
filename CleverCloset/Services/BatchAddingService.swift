@@ -46,7 +46,7 @@ class BatchAddingService: ObservableObject {
     
     // 配置
     private let maxConcurrentTasks = 2
-    @Published var shouldRemoveBackground = true
+    @Published var shouldRemoveBackground = false
     
     private init() {}
     

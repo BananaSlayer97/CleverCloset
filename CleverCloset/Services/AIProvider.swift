@@ -27,7 +27,7 @@ enum AIProvider: String, CaseIterable, Identifiable, Codable {
         case .openAI:
             return ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-4"]
         case .gemini:
-            return ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash", "gemini-1.5-pro"]
+            return ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-2.5-flash", "gemini-3.0-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
         }
     }
     

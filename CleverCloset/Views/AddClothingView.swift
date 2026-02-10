@@ -35,6 +35,14 @@ struct AddClothingView: View {
     @State private var selectedColors: Set<String> = []
     @State private var selectedMaterials: Set<String> = []
     @State private var price: String = ""
+    
+    // AI Enriched Fields
+    @State private var style: String = ""
+    @State private var fit: String = ""
+    @State private var pattern: String = ""
+    @State private var aiDescription: String = ""
+    @State private var selectedOccasions: Set<String> = []
+    @State private var cutoutImage: PlatformImage? = nil
     @State private var photosPickerItem: PhotosPickerItem? = nil
     
     @State private var isSaving = false
@@ -129,7 +137,43 @@ struct AddClothingView: View {
                 Text(L10n.AddClothing.price).frame(width: 60, alignment: .leading)
                 TextField(L10n.AddClothing.optional, text: $price).textFieldStyle(.roundedBorder)
             }
+            
+            if !aiDescription.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(L10n.AddClothing.aiDescription).font(.subheadline).foregroundColor(.secondary)
+                    Text(aiDescription)
+                        .font(AppFonts.body(14))
+                        .padding(12)
+                        .background(Color.secondary.opacity(0.1))
+                        .cornerRadius(12)
+                }
+                .padding(.top, 4)
+            }
+            
+            VStack(alignment: .leading, spacing: 8) {
+                Text("AI 风格建议").font(.subheadline).foregroundColor(.secondary)
+                FlowLayout(spacing: 8) {
+                    if !style.isEmpty { tagView(style, icon: "sparkles") }
+                    if !fit.isEmpty { tagView(fit, icon: "person.fill") }
+                    if !pattern.isEmpty { tagView(pattern, icon: "square.grid.2x2") }
+                    ForEach(Array(selectedOccasions), id: \.self) { occ in
+                        tagView(occ, icon: "mappin.and.ellipse")
+                    }
+                }
+            }
         }
+    }
+    
+    private func tagView(_ text: String, icon: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: icon).font(.system(size: 10))
+            Text(text).font(AppFonts.caption())
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(AppColors.primary.opacity(0.1))
+        .foregroundColor(AppColors.primary)
+        .cornerRadius(15)
     }
     
     private var tagSections: some View {
@@ -235,6 +279,19 @@ struct AddClothingView: View {
         selectedSeasons = Set(result.season)
         selectedColors = Set(result.colors)
         selectedMaterials = Set(result.materials)
+        
+        // Populate enriched fields
+        style = result.style ?? ""
+        fit = result.fit ?? ""
+        pattern = result.pattern ?? ""
+        aiDescription = result.description ?? ""
+        selectedOccasions = Set(result.occasion ?? [])
+        
+        // Handle AI-generated cutout
+        if let base64 = result.cutoutImageBase64, let data = Data(base64Encoded: base64), let img = PlatformImage(data: data) {
+            cutoutImage = img
+            selectedImage = img // Automatically use cutout as primary image if AI provided it
+        }
     }
     
     private func performBackgroundRemoval() {
@@ -266,6 +323,18 @@ struct AddClothingView: View {
             item.brand = brand.isEmpty ? nil : brand
             item.season = Array(selectedSeasons); item.colors = Array(selectedColors); item.materials = Array(selectedMaterials)
             if let p = Double(price) { item.price = p }
+            
+            // Save enriched metadata
+            item.style = style.isEmpty ? nil : style
+            item.fit = fit.isEmpty ? nil : fit
+            item.pattern = pattern.isEmpty ? nil : pattern
+            item.occasion = Array(selectedOccasions)
+            item.aiDescription = aiDescription.isEmpty ? nil : aiDescription
+            
+            if let cutout = cutoutImage, let cutoutPath = ImageManager.shared.saveImage(cutout) {
+                item.cutoutImagePath = cutoutPath
+            }
+            
             try? viewContext.save()
             dismiss()
         }
