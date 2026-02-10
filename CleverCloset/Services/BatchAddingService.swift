@@ -46,7 +46,6 @@ class BatchAddingService: ObservableObject {
     
     // 配置
     private let maxConcurrentTasks = 2
-    @Published var shouldRemoveBackground = false
     
     private init() {}
     
@@ -107,12 +106,8 @@ class BatchAddingService: ObservableObject {
                     // 1. 并发执行 AI 识别
                     let result = await AIRecognitionService.shared.recognizeClothing(image: image)
                     
-                    // 2. 并发执行去背
-                    var processedImage: PlatformImage?
-                    if await BatchAddingService.shared.shouldRemoveBackground {
-                        try? await Task.sleep(nanoseconds: 100_000_000)
-                        processedImage = try? await ImageProcessingService.shared.removeBackground(from: image)
-                    }
+                    // 2. 并发执行去背 - 已移除，移动到详情页
+                    let processedImage: PlatformImage? = nil
                     
                     return (index, result, processedImage)
                 }

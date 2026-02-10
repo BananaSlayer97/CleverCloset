@@ -24,7 +24,6 @@ struct AddClothingView: View {
     @State private var selectedImage: PlatformImage?
     @State private var originalImage: PlatformImage?
     @State private var isShowingImagePicker = false
-    @State private var isRemovingBackground = false
     @State private var isRecognizing = false
     @State private var recognitionError: String?
     
@@ -68,11 +67,9 @@ struct AddClothingView: View {
                         ImagePickerSection(
                             selectedImage: $selectedImage,
                             originalImage: $originalImage,
-                            isRemovingBackground: $isRemovingBackground,
                             isRecognizing: isRecognizing,
                             onPickImage: openImagePicker,
-                            onRetryRecognition: { if let img = selectedImage { performAIRecognition(image: img) } },
-                            onRemoveBackground: performBackgroundRemoval
+                            onRetryRecognition: { if let img = selectedImage { performAIRecognition(image: img) } }
                         )
                         .overlay {
                             #if !os(macOS)
@@ -290,18 +287,6 @@ struct AddClothingView: View {
         }
     }
     
-    private func performBackgroundRemoval() {
-        guard let img = selectedImage else { return }
-        isRemovingBackground = true
-        Task {
-            do {
-                let processed = try await ImageProcessingService.shared.removeBackground(from: img)
-                await MainActor.run { selectedImage = processed; isRemovingBackground = false }
-            } catch {
-                await MainActor.run { recognitionError = error.localizedDescription; isRemovingBackground = false }
-            }
-        }
-    }
     
     private func saveClothing() {
         guard let img = selectedImage, let path = ImageManager.shared.saveImage(img) else { return }

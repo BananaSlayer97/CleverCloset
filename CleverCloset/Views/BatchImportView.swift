@@ -49,16 +49,9 @@ struct BatchImportView: View {
             if service.isProcessing { ProgressView().controlSize(.small).padding(.trailing, 8) }
             
             #if os(macOS)
-            Toggle("AI 去背", isOn: $service.shouldRemoveBackground)
-                .controlSize(.small)
-                .padding(.trailing, 8)
-                .disabled(!ImageProcessingService.supportsBackgroundRemoval)
             Button(action: openFilePanel) { Label("选择图片...", systemImage: "plus") }
                 .disabled(service.isProcessing)
             #else
-            Menu {
-                Toggle("AI 自动去背", isOn: $service.shouldRemoveBackground)
-                    .disabled(!ImageProcessingService.supportsBackgroundRemoval)
             } label: {
                 Image(systemName: "ellipsis.circle")
             }

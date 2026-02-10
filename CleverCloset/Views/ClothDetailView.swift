@@ -20,6 +20,7 @@ struct ClothDetailView: View {
     
     @State private var showImageViewer = false
     @State private var atmosphereColor: Color = .clear
+    @State private var isRemovingBackground = false
     @Environment(\.colorScheme) var colorScheme
     
     // 3D 扫描相关状态
@@ -29,9 +30,10 @@ struct ClothDetailView: View {
     @State private var is3DMode = false
     
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                imageSection
+        ZStack {
+            ScrollView {
+                VStack(spacing: 16) {
+                    imageSection
                 
                 BasicInfoCard(
                     category: categoryBinding,
@@ -105,24 +107,33 @@ struct ClothDetailView: View {
             check3DModelStatus()
             loadInspiration()
         }
-        .task(id: item.imagePath) {
-            if let path = item.imagePath {
-               // 旧逻辑：只取主色
-               // atmosphereColor = await VisualColorService.shared.extractDominantColor(from: path)
-               
-               // 新逻辑：智能分析
-               if let image = ImageManager.shared.loadImage(relativePath: path) {
-                   let palette = await ImageAnalysisService.shared.extractColorPalette(from: image)
-                   withAnimation {
-                       self.colorPalette = palette
-                   }
+            .task(id: item.imagePath) {
+                if let path = item.imagePath {
+                   // 旧逻辑：只取主色
+                   // atmosphereColor = await VisualColorService.shared.extractDominantColor(from: path)
                    
-                   // 自动填充颜色标签 (如果为空)
-                   if item.colors.isEmpty {
-                       // 这是一个简化的演示，实际可能需要更复杂的颜色映射
-                       // 这里我们暂时不自动写入 CoreData，以免误操作，或者可以作为一个建议
+                   // 新逻辑：智能分析
+                   if let image = ImageManager.shared.loadImage(relativePath: path) {
+                       let palette = await ImageAnalysisService.shared.extractColorPalette(from: image)
+                       await MainActor.run {
+                           withAnimation {
+                               self.colorPalette = palette
+                           }
+                       }
                    }
-               }
+                }
+            }
+            
+            if isRemovingBackground {
+                Color.black.opacity(0.3).ignoresSafeArea()
+                VStack(spacing: 12) {
+                    ProgressView()
+                        .controlSize(.large)
+                        .tint(.white)
+                    Text("AI 正在处理...")
+                        .font(AppFonts.headline())
+                        .foregroundColor(.white)
+                }
             }
         }
     }
@@ -313,6 +324,20 @@ struct ClothDetailView: View {
                                 .font(AppFonts.caption()).foregroundColor(.white).padding(8)
                                 .background(.ultraThinMaterial).background(Color.black.opacity(0.3)).clipShape(Circle())
                         }
+                        
+                        // Background Removal Button
+                        Button(action: performBackgroundRemoval) {
+                            if isRemovingBackground {
+                                ProgressView().controlSize(.small).padding(8)
+                            } else {
+                                Image(systemName: item.cutoutImagePath == nil ? "scissors" : "arrow.uturn.backward")
+                                    .font(AppFonts.caption()).foregroundColor(.white).padding(8)
+                            }
+                        }
+                        .background(.ultraThinMaterial)
+                        .background(item.cutoutImagePath == nil ? Color.purple.opacity(0.5) : Color.black.opacity(0.3))
+                        .clipShape(Circle())
+                        .disabled(isRemovingBackground)
                     }
                     .buttonStyle(.plain).padding(16)
                 }
@@ -409,5 +434,39 @@ struct ClothDetailView: View {
         if m.contains(material.identifier) { m.removeAll { $0 == material.identifier } }
         else { m.append(material.identifier) }
         item.materials = m; save()
+    }
+    
+    private func performBackgroundRemoval() {
+        if item.cutoutImagePath != nil {
+            // Toggle back to original if cutout already exists? 
+            // Or just allow re-running. 
+            // User requested it as a button, let's make it smarter.
+            // If cutout exists, maybe we just show the cutout in the parity view or allow reset.
+            // For now, let's implement the core removal logic.
+        }
+        
+        guard let path = item.imagePath,
+              let image = ImageManager.shared.loadImage(relativePath: path) else { return }
+        
+        isRemovingBackground = true
+        Task {
+            do {
+                let processed = try await ImageProcessingService.shared.removeBackground(from: image)
+                await MainActor.run {
+                    if let newPath = ImageManager.shared.saveImage(processed) {
+                        item.cutoutImagePath = newPath
+                        save()
+                        HapticManager.shared.success()
+                        ThemeManager.shared.showToast("抠图成功！", type: .success)
+                    }
+                    isRemovingBackground = false
+                }
+            } catch {
+                await MainActor.run {
+                    ThemeManager.shared.showToast("抠图失败: \(error.localizedDescription)", type: .error)
+                    isRemovingBackground = false
+                }
+            }
+        }
     }
 }

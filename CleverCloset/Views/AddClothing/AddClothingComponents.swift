@@ -46,11 +46,9 @@ struct AIRecognitionStatusView: View {
 struct ImagePickerSection: View {
     @Binding var selectedImage: PlatformImage?
     @Binding var originalImage: PlatformImage?
-    @Binding var isRemovingBackground: Bool
     var isRecognizing: Bool
     var onPickImage: () -> Void
     var onRetryRecognition: () -> Void
-    var onRemoveBackground: () -> Void
     
     var body: some View {
         VStack(spacing: 12) {
@@ -67,49 +65,18 @@ struct ImagePickerSection: View {
     @ViewBuilder
     private func imagePreview(_ image: PlatformImage) -> some View {
         ZStack {
-            if !isRemovingBackground && originalImage != nil && selectedImage != originalImage {
-                RoundedRectangle(cornerRadius: 12).fill(AppColors.cardBackground).frame(maxHeight: 200)
-            }
-            
             Image(platformImage: image).resizable().aspectRatio(contentMode: .fit).frame(maxHeight: 200)
-                .cornerRadius(12).shadow(radius: (originalImage != nil && selectedImage != originalImage) ? 4 : 0, y: 2)
+                .cornerRadius(12)
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.secondary.opacity(0.3), lineWidth: 1))
-            
-            if isRemovingBackground {
-                ZStack { Color.black.opacity(0.3).cornerRadius(12); ProgressView().controlSize(.large) }.frame(maxHeight: 200)
-            }
         }
         
         HStack {
-            Button("重新选择", action: onPickImage).buttonStyle(.bordered).disabled(isRemovingBackground)
+            Button("重新选择", action: onPickImage).buttonStyle(.bordered)
             if !isRecognizing {
-                Button("重新识别", action: onRetryRecognition).buttonStyle(.bordered).disabled(isRemovingBackground)
+                Button("重新识别", action: onRetryRecognition).buttonStyle(.bordered)
             }
-            
-        #if os(macOS)
-        if #available(macOS 14.0, *) {
-            bgRemovalButton
         }
-        #endif
     }
-}
-
-#if os(macOS)
-    @available(macOS 14.0, *)
-    private var bgRemovalButton: some View {
-        Group {
-            if originalImage != nil && selectedImage != originalImage {
-                Button(action: { selectedImage = originalImage }) {
-                    Label("恢复原图", systemImage: "arrow.uturn.backward")
-                }.buttonStyle(.bordered)
-            } else {
-                Button(action: onRemoveBackground) {
-                    Label("一键去背", systemImage: "scissors")
-                }.buttonStyle(.borderedProminent).tint(.purple)
-            }
-        }.disabled(isRemovingBackground)
-    }
-    #endif
     
     private var placeholderView: some View {
         Button(action: onPickImage) {
