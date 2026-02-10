@@ -246,6 +246,11 @@
 "settings_restore_confirm_message" = "还原备份将覆盖当前数据。此操作不可撤销。";
 "settings_restoring" = "正在恢复数据...";
 
+"settings_language_and_region" = "语言与地区";
+"settings_language" = "应用语言";
+"settings_currency" = "货币单位";
+"settings_auto" = "跟随系统";
+
 // MARK: - 错误信息
 
 

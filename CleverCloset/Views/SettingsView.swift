@@ -32,10 +32,10 @@ struct SettingsView: View {
                 VStack(spacing: 24) {
                     // Header Area
                     HStack {
-                        Text("Settings")
+                        Text(L10n.Settings.title)
                             .font(AppFonts.title(32))
                             .foregroundStyle(Material.thick) // Glassy text
-                            .overlay(Text("Settings").font(AppFonts.title(32)).foregroundStyle(.primary))
+                            .overlay(Text(L10n.Settings.title).font(AppFonts.title(32)).foregroundStyle(.primary))
                         Spacer()
                     }
                     .padding(.horizontal)
@@ -121,6 +121,41 @@ struct SettingsView: View {
                         }
                     }
                     
+                    // Language & Region
+                    GlassEffectContainer(spacing: 16) {
+                        SectionHeader(title: L10n.Settings.languageAndRegion, icon: "globe")
+                        
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack {
+                                Text(L10n.Settings.language)
+                                    .font(AppFonts.body())
+                                    .foregroundColor(.secondary)
+                                Spacer()
+                                Picker("", selection: LanguageManager.shared.$selectedLanguage) {
+                                    ForEach(LanguageManager.Language.allCases) { lang in
+                                        Text(lang.displayName).tag(lang.rawValue)
+                                    }
+                                }
+                                .pickerStyle(.menu)
+                            }
+                            
+                            Divider().opacity(0.1)
+                            
+                            HStack {
+                                Text(L10n.Settings.currency)
+                                    .font(AppFonts.body())
+                                    .foregroundColor(.secondary)
+                                Spacer()
+                                Picker("", selection: AppFormatters.$selectedCurrency) {
+                                    ForEach(AppCurrency.allCases) { curr in
+                                        Text(curr.displayName).tag(curr)
+                                    }
+                                }
+                                .pickerStyle(.menu)
+                            }
+                        }
+                    }
+                    
                     // About
                     GlassEffectContainer(spacing: 12) {
                         SectionHeader(title: L10n.Settings.about, icon: "info.circle.fill")
@@ -140,7 +175,7 @@ struct SettingsView: View {
         .navigationTitle("") // Hidden for custom header
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Save") { saveSettings() }
+                Button(L10n.General.save) { saveSettings() }
                     .buttonStyle(GlossyButtonStyle())
             }
         }

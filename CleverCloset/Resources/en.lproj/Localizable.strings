@@ -246,6 +246,11 @@
 "settings_restore_confirm_message" = "Restoring will overwrite current data. This cannot be undone.";
 "settings_restoring" = "Restoring data...";
 
+"settings_language_and_region" = "Language & Region";
+"settings_language" = "App Language";
+"settings_currency" = "Currency Unit";
+"settings_auto" = "Auto";
+
 // MARK: - Error Messages
 
 

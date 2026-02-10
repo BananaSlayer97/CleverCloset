@@ -1,37 +1,80 @@
-//
-//  Localization.swift
-//  CleverCloset
-//
-//  Created by CleverCloset on 2026/2/8.
-//
-
 import SwiftUI
+
+// MARK: - 语言管理器
+
+/// 语言管理器，支持应用内动态切换语言
+class LanguageManager: ObservableObject {
+    @AppStorage("app_language") var selectedLanguage: String = "auto" // "auto", "en", "zh-Hans"
+    
+    static let shared = LanguageManager()
+    
+    // 私有化初始化，确保单例
+    private init() {}
+    
+    /// 当前使用的 Bundle
+    var bundle: Bundle {
+        if selectedLanguage == "auto" {
+            return .main
+        }
+        guard let path = Bundle.main.path(forResource: selectedLanguage, ofType: "lproj"),
+              let bundle = Bundle(path: path) else {
+            return .main
+        }
+        return bundle
+    }
+    
+    /// 当前使用的 Locale (用于系统控件如 DatePicker)
+    var locale: Locale {
+        if selectedLanguage == "auto" {
+            return .current
+        }
+        return Locale(identifier: selectedLanguage)
+    }
+    
+    /// 可用语言列表
+    enum Language: String, CaseIterable, Identifiable {
+        case auto = "auto"
+        case en = "en"
+        case zhHans = "zh-Hans"
+        
+        var id: String { rawValue }
+        
+        var displayName: String {
+            switch self {
+            case .auto: return L10n.Settings.auto.localized
+            case .en: return "English"
+            case .zhHans: return "简体中文"
+            }
+        }
+    }
+}
 
 // MARK: - 本地化字符串键
 
 /// 应用本地化字符串键枚举
 /// 提供类型安全的本地化字符串访问
+/// 注意：为了支持即时切换语言，所有属性均必须为计算属性 (static var)
 enum L10n {
     
     // MARK: - 通用
     
     enum General {
-        static let appName = "app_name".localized
-        static let cancel = "cancel".localized
-        static let confirm = "confirm".localized
-        static let save = "save".localized
-        static let delete = "delete".localized
-        static let edit = "edit".localized
-        static let done = "done".localized
-        static let add = "add".localized
-        static let close = "close".localized
-        static let search = "search".localized
-        static let loading = "loading".localized
-        static let error = "error".localized
-        static let success = "success".localized
-        static let warning = "warning".localized
-        static let times = "general_times".localized
-        static let unknownDate = "general_unknown_date".localized
+        static var appName: String { "app_name".localized }
+        static var cancel: String { "cancel".localized }
+        static var confirm: String { "confirm".localized }
+        static var save: String { "save".localized }
+        static var delete: String { "delete".localized }
+        static var edit: String { "edit".localized }
+        static var done: String { "done".localized }
+        static var add: String { "add".localized }
+        static var close: String { "close".localized }
+        static var search: String { "search".localized }
+        static var loading: String { "loading".localized }
+        static var error: String { "error".localized }
+        static var success: String { "success".localized }
+        static var warning: String { "warning".localized }
+        static var times: String { "general_times".localized }
+        static var unknownDate: String { "general_unknown_date".localized }
         
         static func daysCount(_ count: Int) -> String {
             String(format: "general_days_count".localized, count)
@@ -41,59 +84,59 @@ enum L10n {
     // MARK: - 侧边栏
     
     enum Sidebar {
-        static let closet = "sidebar_closet".localized
-        static let dashboard = "sidebar_dashboard".localized
-        static let recommendation = "sidebar_recommendation".localized
-        static let timeline = "sidebar_timeline".localized
-        static let settings = "sidebar_settings".localized
-        static let profile = "sidebar_profile".localized
+        static var closet: String { "sidebar_closet".localized }
+        static var dashboard: String { "sidebar_dashboard".localized }
+        static var recommendation: String { "sidebar_recommendation".localized }
+        static var timeline: String { "sidebar_timeline".localized }
+        static var settings: String { "sidebar_settings".localized }
+        static var profile: String { "sidebar_profile".localized }
         
-        static let selectCategory = "sidebar_select_category".localized
+        static var selectCategory: String { "sidebar_select_category".localized }
     }
     
     // MARK: - 衣橱
     
     enum Closet {
-        static let title = "closet_title".localized
-        static let emptyTitle = "closet_empty_title".localized
-        static let emptyDescription = "closet_empty_description".localized
-        static let addClothing = "closet_add_clothing".localized
-        static let batchImport = "closet_batch_import".localized
-        static let searchPlaceholder = "closet_search_placeholder".localized
-        static let listMode = "closet_list_mode".localized
-        static let gridMode = "closet_grid_mode".localized
-        static let showAsGrid = "closet_show_as_grid".localized
-        static let showAsList = "closet_show_as_list".localized
-        static let releaseToImport = "closet_release_to_import".localized
-        static let previewCenter = "closet_preview_center".localized
-        static let previewDescription = "closet_preview_description".localized
+        static var title: String { "closet_title".localized }
+        static var emptyTitle: String { "closet_empty_title".localized }
+        static var emptyDescription: String { "closet_empty_description".localized }
+        static var addClothing: String { "closet_add_clothing".localized }
+        static var batchImport: String { "closet_batch_import".localized }
+        static var searchPlaceholder: String { "closet_search_placeholder".localized }
+        static var listMode: String { "closet_list_mode".localized }
+        static var gridMode: String { "closet_grid_mode".localized }
+        static var showAsGrid: String { "closet_show_as_grid".localized }
+        static var showAsList: String { "closet_show_as_list".localized }
+        static var releaseToImport: String { "closet_release_to_import".localized }
+        static var previewCenter: String { "closet_preview_center".localized }
+        static var previewDescription: String { "closet_preview_description".localized }
     }
     
     // MARK: - 仪表盘
     
     enum Dashboard {
-        static let title = "sidebar_dashboard".localized
-        static let greetingMorning = "dashboard_greeting_morning".localized
-        static let greetingAfternoon = "dashboard_greeting_afternoon".localized
-        static let greetingEvening = "dashboard_greeting_evening".localized
-        static let welcome = "dashboard_welcome".localized
-        static let totalItems = "dashboard_total_items".localized
-        static let totalWears = "dashboard_total_wears".localized
-        static let closetValue = "dashboard_closet_value".localized
-        static let avgCpv = "dashboard_avg_cpv".localized
-        static let idleItems = "dashboard_idle_items".localized
-        static let avgWear = "dashboard_avg_wear".localized
-        static let mostWorn = "dashboard_most_worn".localized
-        static let leastWorn = "dashboard_least_worn".localized
+        static var title: String { "sidebar_dashboard".localized }
+        static var greetingMorning: String { "dashboard_greeting_morning".localized }
+        static var greetingAfternoon: String { "dashboard_greeting_afternoon".localized }
+        static var greetingEvening: String { "dashboard_greeting_evening".localized }
+        static var welcome: String { "dashboard_welcome".localized }
+        static var totalItems: String { "dashboard_total_items".localized }
+        static var totalWears: String { "dashboard_total_wears".localized }
+        static var closetValue: String { "dashboard_closet_value".localized }
+        static var avgCpv: String { "dashboard_avg_cpv".localized }
+        static var idleItems: String { "dashboard_idle_items".localized }
+        static var avgWear: String { "dashboard_avg_wear".localized }
+        static var mostWorn: String { "dashboard_most_worn".localized }
+        static var leastWorn: String { "dashboard_least_worn".localized }
         
-        static let predictiveTips = "dashboard_predictive_tips".localized
-        static let styleDNAFull = "dashboard_style_dna_full".localized
-        static let styleAchievement = "dashboard_style_achievement".localized
-        static let colorStyle = "dashboard_color_style".localized
-        static let colorAnalysis = "dashboard_color_analysis".localized
-        static let highCPV = "dashboard_high_cpv".localized
-        static let dataReport = "dashboard_data_report".localized
-        static let exportReport = "dashboard_export_report".localized
+        static var predictiveTips: String { "dashboard_predictive_tips".localized }
+        static var styleDNAFull: String { "dashboard_style_dna_full".localized }
+        static var styleAchievement: String { "dashboard_style_achievement".localized }
+        static var colorStyle: String { "dashboard_color_style".localized }
+        static var colorAnalysis: String { "dashboard_color_analysis".localized }
+        static var highCPV: String { "dashboard_high_cpv".localized }
+        static var dataReport: String { "dashboard_data_report".localized }
+        static var exportReport: String { "dashboard_export_report".localized }
         
         static func milestone(_ count: Int) -> String {
             String(format: "dashboard_milestone".localized, count)
@@ -103,46 +146,46 @@ enum L10n {
     // MARK: - 推荐
     
     enum Recommendation {
-        static let title = "sidebar_recommendation".localized
-        static let today = "recommendation_today".localized
-        static let refresh = "recommendation_refresh".localized
-        static let wearThis = "recommendation_wear_this".localized
-        static let emptyTitle = "recommendation_empty_title".localized
-        static let emptyDescription = "recommendation_empty_description".localized
-        static let confirmTitle = "recommendation_confirm_title".localized
-        static let saved = "recommendation_saved".localized
+        static var title: String { "sidebar_recommendation".localized }
+        static var today: String { "recommendation_today".localized }
+        static var refresh: String { "recommendation_refresh".localized }
+        static var wearThis: String { "recommendation_wear_this".localized }
+        static var emptyTitle: String { "recommendation_empty_title".localized }
+        static var emptyDescription: String { "recommendation_empty_description".localized }
+        static var confirmTitle: String { "recommendation_confirm_title".localized }
+        static var saved: String { "recommendation_saved".localized }
         
-        static let analyzing = "recommendation_analyzing".localized
-        static let locationNotice = "recommendation_location_notice".localized
+        static var analyzing: String { "recommendation_analyzing".localized }
+        static var locationNotice: String { "recommendation_location_notice".localized }
     }
 
     // MARK: - 风格护照
     
     enum StylePassport {
-        static let title = "style_passport_title".localized
-        static let titleEn = "style_passport_title_en".localized
-        static let verified = "style_passport_verified".localized
-        static let name = "style_passport_name".localized
-        static let issuedBy = "style_passport_issued_by".localized
-        static let primaryStyle = "style_passport_primary_style".localized
-        static let dnaSummary = "style_passport_dna_summary".localized
-        static let signatureItems = "style_passport_signature_items".localized
-        static let footer = "style_passport_footer".localized
-        static let share = "style_passport_share".localized
+        static var title: String { "style_passport_title".localized }
+        static var titleEn: String { "style_passport_title_en".localized }
+        static var verified: String { "style_passport_verified".localized }
+        static var name: String { "style_passport_name".localized }
+        static var issuedBy: String { "style_passport_issued_by".localized }
+        static var primaryStyle: String { "style_passport_primary_style".localized }
+        static var dnaSummary: String { "style_passport_dna_summary".localized }
+        static var signatureItems: String { "style_passport_signature_items".localized }
+        static var footer: String { "style_passport_footer".localized }
+        static var share: String { "style_passport_share".localized }
     }
     
     // MARK: - 风格分析
     
     enum Style {
         enum Dimension {
-            static let minimalist = "style_dim_minimalist".localized
-            static let professional = "style_dim_professional".localized
-            static let casual = "style_dim_casual".localized
-            static let sporty = "style_dim_sporty".localized
-            static let elegant = "style_dim_elegant".localized
+            static var minimalist: String { "style_dim_minimalist".localized }
+            static var professional: String { "style_dim_professional".localized }
+            static var casual: String { "style_dim_casual".localized }
+            static var sporty: String { "style_dim_sporty".localized }
+            static var elegant: String { "style_dim_elegant".localized }
         }
         
-        static let explorationDescription = "style_exploration_description".localized
+        static var explorationDescription: String { "style_exploration_description".localized }
         static func summaryMixed(_ label1: String, _ label2: String) -> String {
             String(format: "style_summary_mixed".localized, label1, label2)
         }
@@ -154,73 +197,73 @@ enum L10n {
             static func masterTitle(_ dim: String) -> String {
                 String(format: "style_ach_master_title".localized, dim)
             }
-            static let masterDesc = "style_ach_master_desc".localized
-            static let tycoonTitle = "style_ach_tycoon_title".localized
-            static let tycoonDesc = "style_ach_tycoon_desc".localized
-            static let bloggerTitle = "style_ach_blogger_title".localized
-            static let bloggerDesc = "style_ach_blogger_desc".localized
-            static let saverTitle = "style_ach_saver_title".localized
-            static let saverDesc = "style_ach_saver_desc".localized
+            static var masterDesc: String { "style_ach_master_desc".localized }
+            static var tycoonTitle: String { "style_ach_tycoon_title".localized }
+            static var tycoonDesc: String { "style_ach_tycoon_desc".localized }
+            static var bloggerTitle: String { "style_ach_blogger_title".localized }
+            static var bloggerDesc: String { "style_ach_blogger_desc".localized }
+            static var saverTitle: String { "style_ach_saver_title".localized }
+            static var saverDesc: String { "style_ach_saver_desc".localized }
         }
     }
     
     // MARK: - 添加衣物
     
     enum AddClothing {
-        static let title = "add_clothing_title".localized
-        static let selectImage = "add_clothing_select_image".localized
-        static let aiRecognize = "add_clothing_ai_recognize".localized
-        static let recognizing = "add_clothing_recognizing".localized
-        static let category = "add_clothing_category".localized
-        static let subcategory = "add_clothing_subcategory".localized
-        static let subcategoryPlaceholder = "add_clothing_subcategory_placeholder".localized
-        static let brand = "add_clothing_brand".localized
-        static let price = "add_clothing_price".localized
-        static let materials = "add_clothing_materials".localized
-        static let colors = "add_clothing_colors".localized
-        static let seasons = "add_clothing_seasons".localized
-        static let notes = "add_clothing_notes".localized
-        static let success = "add_clothing_success".localized
-        static let optional = "add_clothing_optional".localized
-        static let setDate = "add_clothing_set_date".localized
-        static let purchaseDate = "add_clothing_purchase_date".localized
-        static let purchaseLocation = "add_clothing_purchase_location".localized
+        static var title: String { "add_clothing_title".localized }
+        static var selectImage: String { "add_clothing_select_image".localized }
+        static var aiRecognize: String { "add_clothing_ai_recognize".localized }
+        static var recognizing: String { "add_clothing_recognizing".localized }
+        static var category: String { "add_clothing_category".localized }
+        static var subcategory: String { "add_clothing_subcategory".localized }
+        static var subcategoryPlaceholder: String { "add_clothing_subcategory_placeholder".localized }
+        static var brand: String { "add_clothing_brand".localized }
+        static var price: String { "add_clothing_price".localized }
+        static var materials: String { "add_clothing_materials".localized }
+        static var colors: String { "add_clothing_colors".localized }
+        static var seasons: String { "add_clothing_seasons".localized }
+        static var notes: String { "add_clothing_notes".localized }
+        static var success: String { "add_clothing_success".localized }
+        static var optional: String { "add_clothing_optional".localized }
+        static var setDate: String { "add_clothing_set_date".localized }
+        static var purchaseDate: String { "add_clothing_purchase_date".localized }
+        static var purchaseLocation: String { "add_clothing_purchase_location".localized }
     }
     
     // MARK: - 详情
     
     enum Detail {
-        static let basicInfo = "detail_basic_info".localized
-        static let purchaseInfo = "detail_purchase_info".localized
-        static let usageStats = "detail_usage_stats".localized
-        static let serviceRecord = "detail_service_record".localized
-        static let wearCount = "detail_wear_count".localized
-        static let lastWorn = "detail_last_worn".localized
-        static let createdAt = "detail_created_at".localized
-        static let cpv = "detail_cpv".localized
-        static let neverWorn = "detail_never_worn".localized
-        static let recordWear = "detail_record_wear".localized
-        static let copyInfo = "detail_copy_info".localized
+        static var basicInfo: String { "detail_basic_info".localized }
+        static var purchaseInfo: String { "detail_purchase_info".localized }
+        static var usageStats: String { "detail_usage_stats".localized }
+        static var serviceRecord: String { "detail_service_record".localized }
+        static var wearCount: String { "detail_wear_count".localized }
+        static var lastWorn: String { "detail_last_worn".localized }
+        static var createdAt: String { "detail_created_at".localized }
+        static var cpv: String { "detail_cpv".localized }
+        static var neverWorn: String { "detail_never_worn".localized }
+        static var recordWear: String { "detail_record_wear".localized }
+        static var copyInfo: String { "detail_copy_info".localized }
         
-        static let inspiration = "detail_inspiration".localized
-        static let careGuide = "detail_care_guide".localized
-        static let noPhoto = "detail_no_photo".localized
-        static let clickToAdd = "detail_click_to_add".localized
-        static let scan3D = "detail_scan_3d".localized
-        static let mode2D = "detail_mode_2d".localized
-        static let mode3D = "detail_mode_3d".localized
-        static let daysSinceLastWorn = "detail_days_since_last_worn".localized
-        static let daysOwned = "detail_days_owned".localized
-        static let noRecordsFound = "detail_no_records_found".localized
+        static var inspiration: String { "detail_inspiration".localized }
+        static var careGuide: String { "detail_care_guide".localized }
+        static var noPhoto: String { "detail_no_photo".localized }
+        static var clickToAdd: String { "detail_click_to_add".localized }
+        static var scan3D: String { "detail_scan_3d".localized }
+        static var mode2D: String { "detail_mode_2d".localized }
+        static var mode3D: String { "detail_mode_3d".localized }
+        static var daysSinceLastWorn: String { "detail_days_since_last_worn".localized }
+        static var daysOwned: String { "detail_days_owned".localized }
+        static var noRecordsFound: String { "detail_no_records_found".localized }
     }
     
     // MARK: - 时间轴
     
     enum Timeline {
-        static let title = "sidebar_timeline".localized
-        static let addRecord = "timeline_add_record".localized
-        static let emptyTitle = "timeline_empty_title".localized
-        static let emptyDescription = "timeline_empty_description".localized
+        static var title: String { "sidebar_timeline".localized }
+        static var addRecord: String { "timeline_add_record".localized }
+        static var emptyTitle: String { "timeline_empty_title".localized }
+        static var emptyDescription: String { "timeline_empty_description".localized }
         
         static func itemsCount(_ count: Int) -> String {
             String(format: "timeline_items_count".localized, count)
@@ -234,45 +277,50 @@ enum L10n {
     // MARK: - 设置
     
     enum Settings {
-        static let title = "sidebar_settings".localized
-        static let weatherService = "settings_weather_service".localized
-        static let weatherApiKey = "settings_weather_api_key".localized
-        static let getApiKey = "settings_get_api_key".localized
-        static let aiRecognition = "settings_ai_recognition".localized
-        static let provider = "settings_provider".localized
-        static let dataManagement = "settings_data_management".localized
-        static let backup = "settings_backup".localized
-        static let restore = "settings_restore".localized
-        static let about = "settings_about".localized
-        static let version = "settings_version".localized
-        static let build = "settings_build".localized
-        static let designedWithLoveAndAi = "settings_designed_with_love_and_ai".localized
-        static let openWeatherMapApiKey = "settings_open_weather_map_api_key".localized
-        static let getFreeApiKey = "settings_get_free_api_key".localized
-        static let enterApiKey = "settings_enter_api_key".localized
+        static var title: String { "sidebar_settings".localized }
+        static var weatherService: String { "settings_weather_service".localized }
+        static var weatherApiKey: String { "settings_weather_api_key".localized }
+        static var getApiKey: String { "settings_get_api_key".localized }
+        static var aiRecognition: String { "settings_ai_recognition".localized }
+        static var provider: String { "settings_provider".localized }
+        static var dataManagement: String { "settings_data_management".localized }
+        static var backup: String { "settings_backup".localized }
+        static var restore: String { "settings_restore".localized }
+        static var about: String { "settings_about".localized }
+        static var version: String { "settings_version".localized }
+        static var build: String { "settings_build".localized }
+        static var designedWithLoveAndAi: String { "settings_designed_with_love_and_ai".localized }
+        static var openWeatherMapApiKey: String { "settings_open_weather_map_api_key".localized }
+        static var getFreeApiKey: String { "settings_get_free_api_key".localized }
+        static var enterApiKey: String { "settings_enter_api_key".localized }
         
-        static let restoreConfirmTitle = "settings_restore_confirm_title".localized
-        static let restoreConfirmMessage = "settings_restore_confirm_message".localized
-        static let restoring = "settings_restoring".localized
+        static var restoreConfirmTitle: String { "settings_restore_confirm_title".localized }
+        static var restoreConfirmMessage: String { "settings_restore_confirm_message".localized }
+        static var restoring: String { "settings_restoring".localized }
+        
+        static var languageAndRegion: String { "settings_language_and_region".localized }
+        static var language: String { "settings_language".localized }
+        static var currency: String { "settings_currency".localized }
+        static var auto: String { "settings_auto".localized }
     }
 
     
     // MARK: - 错误
     
     enum Error {
-        static let saveFailed = "error_save_failed".localized
-        static let loadFailed = "error_load_failed".localized
-        static let network = "error_network".localized
-        static let aiService = "error_ai_service".localized
-        static let tryAgain = "error_try_again".localized
+        static var saveFailed: String { "error_save_failed".localized }
+        static var loadFailed: String { "error_load_failed".localized }
+        static var network: String { "error_network".localized }
+        static var aiService: String { "error_ai_service".localized }
+        static var tryAgain: String { "error_try_again".localized }
     }
     
     // MARK: - Toast
     
     enum Toast {
-        static let itemRemoved = "toast_item_removed".localized
-        static let wearRecorded = "toast_wear_recorded".localized
-        static let copied = "toast_copied".localized
+        static var itemRemoved: String { "toast_item_removed".localized }
+        static var wearRecorded: String { "toast_wear_recorded".localized }
+        static var copied: String { "toast_copied".localized }
     }
 }
 
@@ -281,7 +329,7 @@ enum L10n {
 extension String {
     /// 获取本地化字符串
     var localized: String {
-        NSLocalizedString(self, comment: "")
+        LanguageManager.shared.bundle.localizedString(forKey: self, value: nil, table: nil)
     }
     
     /// 带参数的本地化字符串
