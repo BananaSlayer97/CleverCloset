@@ -73,7 +73,8 @@ class OutfitGenerator {
         outers: [ScoringItem],
         weather: WeatherInfo?,
         recentIDs: Set<String>,
-        limit: Int = 3
+        limit: Int = 3,
+        lockedItem: ScoringItem? = nil
     ) async -> [GeneratedOutfit] {
         var results: [GeneratedOutfit] = []
         
@@ -90,22 +91,40 @@ class OutfitGenerator {
             var totalScore: Double = 0
             var reasons: [String] = []
             
-            // 加权随机选择 Top
-            if let top = weightedSelect(from: topCandidates) {
+            // 1. 处理 Top
+            if let locked = lockedItem, locked.category == "top" {
+                currentItems.append(locked)
+                // 锁定物品即使分低也得展示，所以我们假设它有基础分或计算其实际分
+                // 这里简单起见，不重复计算分，但为了 totalScore 有意义，我们应该算一下
+                // 但 lockedItem 可能不在 candidates 里（如果 filter 掉了），所以重新计算一下
+                let score = OutfitScoringEngine.score(item: locked, weather: weather, recentIDs: recentIDs)
+                totalScore += score.score
+                if let r = score.reason { reasons.append(r) }
+            } else if let top = weightedSelect(from: topCandidates) {
                 currentItems.append(top.item)
                 totalScore += top.score
                 if let r = top.reason { reasons.append(r) }
             }
             
-            // 加权随机选择 Bottom
-            if let bottom = weightedSelect(from: bottomCandidates) {
+            // 2. 处理 Bottom
+            if let locked = lockedItem, locked.category == "bottom" {
+                currentItems.append(locked)
+                let score = OutfitScoringEngine.score(item: locked, weather: weather, recentIDs: recentIDs)
+                totalScore += score.score
+                if let r = score.reason { reasons.append(r) }
+            } else if let bottom = weightedSelect(from: bottomCandidates) {
                 currentItems.append(bottom.item)
                 totalScore += bottom.score
                 if let r = bottom.reason { reasons.append(r) }
             }
             
-            // 外套逻辑
-            if let w = weather, w.temperature < 18 {
+            // 3. 处理 Outer
+            if let locked = lockedItem, locked.category == "outer" {
+                currentItems.append(locked)
+                let score = OutfitScoringEngine.score(item: locked, weather: weather, recentIDs: recentIDs)
+                totalScore += score.score
+                if let r = score.reason { reasons.append(r) }
+            } else if let w = weather, w.temperature < 18 {
                 if let outer = weightedSelect(from: outerCandidates) {
                     currentItems.append(outer.item)
                     totalScore += outer.score

@@ -172,4 +172,17 @@ enum ClothingMaterial: String, CaseIterable, Codable, Identifiable {
     var identifier: String {
         return rawValue
     }
+    
+    var careInstructions: String {
+        switch self {
+        case .cotton: return "建议冷水机洗，可低温烘干"
+        case .wool, .cashmere: return "建议冷水手洗或干洗，平铺晾干"
+        case .silk: return "建议干洗或专用洗涤剂手洗，不可暴晒"
+        case .linen: return "建议手洗或轻柔机洗，易皱需熨烫"
+        case .leather: return "不可水洗，需专业皮革护理"
+        case .denim: return "建议反面冷水洗涤，防止褪色"
+        case .polyester, .nylon: return "常规机洗，低温熨烫"
+        case .blend: return "参照洗标，通常可机洗"
+        }
+    }
 }

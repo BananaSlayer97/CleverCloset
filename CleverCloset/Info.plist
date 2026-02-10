@@ -9,5 +9,11 @@
     </dict>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>CleverCloset 需要获取您的位置显示当地天气，以为您推荐合适的穿搭。</string>
+    <key>NSCameraUsageDescription</key>
+    <string>CleverCloset 需要使用您的相机来扫描物体以生成 3D 模型。</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>CleverCloset 需要访问麦克风以在视频录制时使用（如适用）。</string>
+    <key>NSLiDARUsageDescription</key>
+    <string>CleverCloset 使用 LiDAR 来提高 3D 扫描的深度精度。</string>
 </dict>
 </plist>

@@ -70,7 +70,21 @@ struct ObjectCaptureContainer: View {
     }
     
     @available(iOS 17.0, *)
+    @available(iOS 17.0, *)
     private func startSession() {
+        guard ObjectCaptureSession.isSupported else {
+            errorMessage = "此设备不支持 3D 扫描 (需要 iPhone 12 Pro 及以上带有 LiDAR 的机型)"
+            showError = true
+            return
+        }
+        
+        // 检查模拟器
+        #if targetEnvironment(simulator)
+        errorMessage = "模拟器不支持 3D 扫描，请使用真机"
+        showError = true
+        return
+        #endif
+
         let fileURL = ModelManager.shared.modelURL(for: itemID)
         
         // 如果已存在，先删除旧的
@@ -113,14 +127,37 @@ struct ObjectCaptureContainer: View {
     @available(iOS 17.0, *)
     private func finishSession(_ session: ObjectCaptureSession) async {
         let outputURL = ModelManager.shared.modelURL(for: itemID)
+        let imagesDirectory = FileManager.default.temporaryDirectory.appendingPathComponent("Images/\(itemID.uuidString)")
+        
         do {
-            // 这里通常在 UI 流程结束后，系统会调用 finish
-            // 或者我们需要手动调用
-             try await session.finish(outputURL: outputURL)
-             await MainActor.run {
-                 onCaptureComplete()
-                 isPresented = false
-             }
+            // 使用 PhotogrammetrySession 进行重建
+            let configuration = PhotogrammetrySession.Configuration()
+            // 使用 .raw 质量以加快速度，或者 .medium 平衡质量
+            // configuration.featureSensitivity = .high 
+            
+            let photogrammetrySession = try PhotogrammetrySession(input: imagesDirectory, configuration: configuration)
+            
+            try photogrammetrySession.process(requests: [.modelFile(url: outputURL)])
+            
+            for try await output in photogrammetrySession.outputs {
+                switch output {
+                case .processingComplete:
+                    await MainActor.run {
+                        onCaptureComplete()
+                        isPresented = false
+                    }
+                case .requestError(_, let error):
+                    print("Error: \(error)")
+                     await MainActor.run {
+                         errorMessage = "模型重建失败: \(error.localizedDescription)"
+                         showError = true
+                     }
+                case .requestComplete(_, _):
+                    break
+                default:
+                    break
+                }
+            }
         } catch {
              await MainActor.run {
                  errorMessage = "保存模型失败: \(error.localizedDescription)"

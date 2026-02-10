@@ -42,7 +42,13 @@ class OutfitRecommendationService {
     
     // MARK: - 推荐生成 (Coordinator)
     
-    func generateRecommendations(weather: WeatherInfo?, items: [ClothingItem], recentRecords: [OutfitRecord], count: Int = 3) async -> [OutfitRecommendation] {
+    func generateRecommendations(
+        weather: WeatherInfo?,
+        items: [ClothingItem],
+        recentRecords: [OutfitRecord],
+        count: Int = 3,
+        lockedItem: ClothingItem? = nil
+    ) async -> [OutfitRecommendation] {
         // 1. (Main Thread) 快速映射 Core Data -> DTO
         // 并在 map 中建立 id -> object 的索引以便后续还原
         var itemMap: [String: ClothingItem] = [:]
@@ -73,6 +79,13 @@ class OutfitRecommendationService {
         // 2. 收集近期已穿过的单品 ID
         let recentItemIDs = Set(recentRecords.flatMap { ($0.items?.allObjects as? [ClothingItem] ?? []).compactMap { $0.id?.uuidString } })
         
+        // 准备 lockedItem DTO
+        var lockedScoringItem: ScoringItem? = nil
+        if let locked = lockedItem, let id = locked.id?.uuidString {
+            // 从 allScoringItems 中找，或者新建（如果是刚刚添加尚未在列表中的情况，虽然 items 应该包含它）
+            lockedScoringItem = allScoringItems.first { $0.id == id }
+        }
+        
         // 3. (Background) 调用异步生成器
         let generated = await OutfitGenerator.generateRaw(
             tops: tops,
@@ -80,7 +93,8 @@ class OutfitRecommendationService {
             outers: outers,
             weather: weather,
             recentIDs: recentItemIDs,
-            limit: count
+            limit: count,
+            lockedItem: lockedScoringItem
         )
         
         // 4. (Main Thread) 还原为 OutfitRecommendation 对象

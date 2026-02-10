@@ -44,6 +44,14 @@ struct ClothDetailView: View {
                 
                 materialCard
                 
+                if !item.materials.isEmpty {
+                    careGuideCard
+                }
+                
+                if !inspirationOutfits.isEmpty {
+                    inspirationSection
+                }
+                
                 PurchaseInfoCard(
                     purchaseDate: purchaseDateBinding,
                     purchaseLocation: purchaseLocationBinding,
@@ -65,8 +73,13 @@ struct ClothDetailView: View {
             .padding(24)
         }
         .background {
-            VisualColorService.shared.getAtmosphereTint(for: atmosphereColor, isDark: colorScheme == .dark)
-                .ignoresSafeArea()
+            if let palette = colorPalette {
+                LinearGradient(colors: [palette.primary.opacity(0.3), palette.secondary.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .ignoresSafeArea()
+            } else {
+                VisualColorService.shared.getAtmosphereTint(for: atmosphereColor, isDark: colorScheme == .dark)
+                    .ignoresSafeArea()
+            }
         }
         .background(AppColors.surfaceBackground.opacity(0.8))
         .sheet(isPresented: $showImageViewer) {
@@ -75,7 +88,7 @@ struct ClothDetailView: View {
                 ImageViewer(image: image, isPresented: $showImageViewer)
             }
             }
-        }
+        
         // 3D 扫描器 Sheet
         .sheet(isPresented: $showScanner) {
             if let id = item.id {
@@ -88,11 +101,116 @@ struct ClothDetailView: View {
         }
         .onAppear {
             check3DModelStatus()
+            loadInspiration()
         }
         .task(id: item.imagePath) {
             if let path = item.imagePath {
-                atmosphereColor = await VisualColorService.shared.extractDominantColor(from: path)
+               // 旧逻辑：只取主色
+               // atmosphereColor = await VisualColorService.shared.extractDominantColor(from: path)
+               
+               // 新逻辑：智能分析
+               if let image = ImageManager.shared.loadImage(relativePath: path) {
+                   let palette = await ImageAnalysisService.shared.extractColorPalette(from: image)
+                   withAnimation {
+                       self.colorPalette = palette
+                   }
+                   
+                   // 自动填充颜色标签 (如果为空)
+                   if item.colors.isEmpty {
+                       // 这是一个简化的演示，实际可能需要更复杂的颜色映射
+                       // 这里我们暂时不自动写入 CoreData，以免误操作，或者可以作为一个建议
+                   }
+               }
             }
+        }
+    }
+    
+    // MARK: - 新增状态
+    @State private var colorPalette: ImageAnalysisService.ColorPalette?
+    @State private var inspirationOutfits: [OutfitRecommendation] = []
+    
+    // MARK: - 新增版块
+    
+    private var inspirationSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader("穿搭灵感", icon: "sparkles")
+            
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(inspirationOutfits) { outfit in
+                        VStack(alignment: .leading) {
+                            HStack(spacing: -8) {
+                                ForEach(outfit.items.prefix(3)) { item in
+                                    if let path = item.imagePath, let img = ImageManager.shared.loadImage(relativePath: path) {
+                                        Image(platformImage: img)
+                                            .resizable()
+                                            .aspectRatio(contentMode: .fill)
+                                            .frame(width: 40, height: 40)
+                                            .clipShape(Circle())
+                                            .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                                    }
+                                }
+                            }
+                            Text(outfit.reason)
+                                .font(AppFonts.caption())
+                                .foregroundColor(.secondary)
+                                .lineLimit(2)
+                        }
+                        .padding(12)
+                        .background(.ultraThinMaterial)
+                        .cornerRadius(12)
+                        .frame(width: 160)
+                    }
+                }
+            }
+        }
+        .padding(20).background(.ultraThinMaterial).cornerRadius(20)
+    }
+    
+    private var careGuideCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader("洗护指南", icon: "washer")
+            
+            ForEach(item.materials, id: \.self) { materialID in
+                if let material = ClothingMaterial(rawValue: materialID) {
+                    HStack(alignment: .top) {
+                        Text(material.rawValue)
+                            .font(AppFonts.body(bold: true))
+                            .frame(width: 50, alignment: .leading)
+                        Text(material.careInstructions)
+                            .font(AppFonts.body())
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+        }
+        .padding(20).background(.ultraThinMaterial).cornerRadius(20)
+    }
+    
+    private func loadInspiration() {
+        Task {
+            // 获取简单的推荐，强制包含当前单品
+            // 注意：这里需要 fetch 数据库里其他衣服，我们假设 Service 能处理
+            // 为简化演示，我们尝试调用 Service。但 Service 需要 [ClothingItem] 数组
+            // 真实场景下，View 不应该直接 fetch all items。这里我们暂时略过 fetch 逻辑，
+            // 假设 Service 有内部缓存或者我们只做演示
+            
+             // 实际上，我们需要获取上下文中的所有 items 传给 Service
+             // 这里通过 request 获取
+             let request = NSFetchRequest<ClothingItem>(entityName: "ClothingItem")
+             if let allItems = try? viewContext.fetch(request) {
+                 let recs = await OutfitRecommendationService.shared.generateRecommendations(
+                    weather: try? await WeatherService.shared.getCurrentWeather(),
+                    items: allItems,
+                    recentRecords: [], // 暂不考虑历史，只看搭配
+                    count: 3,
+                    lockedItem: item
+                 )
+                 await MainActor.run {
+                     self.inspirationOutfits = recs
+                 }
+             }
         }
     }
     
