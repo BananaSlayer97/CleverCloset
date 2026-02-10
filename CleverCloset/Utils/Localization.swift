@@ -362,6 +362,15 @@ enum L10n {
         static var language: String { "settings_language".localized }
         static var currency: String { "settings_currency".localized }
         static var auto: String { "settings_auto".localized }
+        
+        enum Theme {
+            static var title: String { "settings_theme_title".localized }
+            static var premium: String { "settings_theme_premium".localized }
+            static var classic: String { "settings_theme_classic".localized }
+            static var midnight: String { "settings_theme_midnight".localized }
+            static var sunset: String { "settings_theme_sunset".localized }
+            static var aurora: String { "settings_theme_aurora".localized }
+        }
     }
 
     

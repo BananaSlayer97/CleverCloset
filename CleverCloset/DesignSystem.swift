@@ -29,12 +29,35 @@ extension Image {
     }
 }
 
+// MARK: - 主题类型
+
+enum ThemeType: String, CaseIterable, Identifiable {
+    case premium = "premium"
+    case classic = "classic"
+    case midnight = "midnight"
+    case sunset = "sunset"
+    case aurora = "aurora"
+    
+    var id: String { rawValue }
+    
+    var displayName: String {
+        switch self {
+        case .premium: return L10n.Settings.Theme.premium
+        case .classic: return L10n.Settings.Theme.classic
+        case .midnight: return L10n.Settings.Theme.midnight
+        case .sunset: return L10n.Settings.Theme.sunset
+        case .aurora: return L10n.Settings.Theme.aurora
+        }
+    }
+}
+
 // MARK: - 主题管理器
 
 class ThemeManager: ObservableObject {
     static let shared = ThemeManager()
     
     @Published var colorScheme: ColorScheme? = nil // nil = 跟随系统
+    @AppStorage("app_theme") var currentTheme: ThemeType = .premium
     
     // 视觉保真度控制
     @AppStorage("glassOpacity") var glassOpacity: Double = 0.8
@@ -78,37 +101,75 @@ class ThemeManager: ObservableObject {
 // MARK: - 调色板
 
 enum AppColors {
-    // Premium Palette
-    static let primary = Color(hex: "6C5CE7") // More vibrant purple
-    static let secondary = Color(hex: "00CEC9") // Teal
-    static let accent = Color(hex: "FD79A8") // Soft Pink
+    // Current Theme Accessor
+    private static var theme: ThemeType { ThemeManager.shared.currentTheme }
     
-    // Gradients
-    static let gradientPrimary = LinearGradient(
-        colors: [Color(hex: "A9C9FF"), Color(hex: "FFBBEC")],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
+    // Premium Palette (Computed based on theme)
+    static var primary: Color {
+        switch theme {
+        case .premium: return Color(hex: "6C5CE7")
+        case .classic: return Color(hex: "000000") // Black
+        case .midnight: return Color(hex: "0984E3") // Blue
+        case .sunset: return Color(hex: "D63031") // Red/Orange
+        case .aurora: return Color(hex: "00B894") // Mint
+        }
+    }
     
-    static let gradientSecondary = LinearGradient(
-        colors: [Color(hex: "85FFBD"), Color(hex: "FFFB7D")],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
+    static var secondary: Color {
+        switch theme {
+        case .premium: return Color(hex: "00CEC9")
+        case .classic: return Color(hex: "636E72") // Dark Gray
+        case .midnight: return Color(hex: "00CEC9") // Cyan
+        case .sunset: return Color(hex: "E17055") // Orange
+        case .aurora: return Color(hex: "55EFC4") // Light Mint
+        }
+    }
     
-    static let gradientWarm = LinearGradient(
-        colors: [Color(hex: "FBAB7E"), Color(hex: "F7CE68")],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
+    static var accent: Color {
+        switch theme {
+        case .premium: return Color(hex: "FD79A8")
+        case .classic: return Color(hex: "B2BEC3") // Light Gray
+        case .midnight: return Color(hex: "A29BFE") // Light Purple
+        case .sunset: return Color(hex: "FDCB6E") // Yellow
+        case .aurora: return Color(hex: "81ECEC") // Aqua
+        }
+    }
     
-    static let gradientCool = LinearGradient(
-        colors: [Color(hex: "8BC6EC"), Color(hex: "9599E2")],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
+    // Gradients (Computed)
+    static var gradientPrimary: LinearGradient {
+        switch theme {
+        case .premium:
+            return LinearGradient(colors: [Color(hex: "A9C9FF"), Color(hex: "FFBBEC")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        case .classic:
+            return LinearGradient(colors: [Color(hex: "2D3436"), Color(hex: "636E72")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        case .midnight:
+            return LinearGradient(colors: [Color(hex: "2F3640"), Color(hex: "192A56")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        case .sunset:
+            return LinearGradient(colors: [Color(hex: "FBAB7E"), Color(hex: "F7CE68")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        case .aurora:
+            return LinearGradient(colors: [Color(hex: "00B894"), Color(hex: "00D2D3")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        }
+    }
     
-    // Status Colors (Softer)
+    static var gradientSecondary: LinearGradient {
+        switch theme {
+        case .premium:
+            return LinearGradient(colors: [Color(hex: "85FFBD"), Color(hex: "FFFB7D")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        case .classic:
+            return LinearGradient(colors: [Color(hex: "B2BEC3"), Color(hex: "DFE6E9")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        case .midnight:
+            return LinearGradient(colors: [Color(hex: "40739E"), Color(hex: "487EB0")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        case .sunset:
+            return LinearGradient(colors: [Color(hex: "FF9FF3"), Color(hex: "FEC107")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        case .aurora:
+            return LinearGradient(colors: [Color(hex: "55EFC4"), Color(hex: "81ECEC")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        }
+    }
+    
+    static var gradientWarm: LinearGradient { AppColors.gradientPrimary } // Fallback or themed
+    static var gradientCool: LinearGradient { AppColors.gradientSecondary }
+    
+    // Status Colors
     static let success = Color(hex: "55EFC4")
     static let warning = Color(hex: "FFEAA7")
     static let danger = Color(hex: "FF7675")

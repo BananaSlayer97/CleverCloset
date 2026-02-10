@@ -50,6 +50,24 @@ struct VisualSettingsSection: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text(L10n.Settings.Theme.title)
+                        .font(AppFonts.body())
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Picker("", selection: Binding(
+                        get: { ThemeManager.shared.currentTheme },
+                        set: { ThemeManager.shared.currentTheme = $0 }
+                    )) {
+                        ForEach(ThemeType.allCases) { theme in
+                            Text(theme.displayName).tag(theme)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                }
+                
+                Divider()
+                
                 Toggle("动态网格背景", isOn: Binding(
                     get: { ThemeManager.shared.enableMeshGradient },
                     set: { ThemeManager.shared.enableMeshGradient = $0 }

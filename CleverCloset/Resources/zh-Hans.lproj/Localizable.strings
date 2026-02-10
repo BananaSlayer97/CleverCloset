@@ -335,7 +335,13 @@
 "settings_language_and_region" = "语言与地区";
 "settings_language" = "应用语言";
 "settings_currency" = "货币单位";
-"settings_auto" = "跟随系统";
+"settings_auto" = "自动";
+"settings_theme_title" = "应用主题";
+"settings_theme_premium" = "Premium";
+"settings_theme_classic" = "经典黑白";
+"settings_theme_midnight" = "午夜魅蓝";
+"settings_theme_sunset" = "落日余晖";
+"settings_theme_aurora" = "极光物语";
 
 // MARK: - 错误信息
 

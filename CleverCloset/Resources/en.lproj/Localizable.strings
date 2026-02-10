@@ -329,6 +329,12 @@
 "settings_language" = "App Language";
 "settings_currency" = "Currency Unit";
 "settings_auto" = "Auto";
+"settings_theme_title" = "App Theme";
+"settings_theme_premium" = "Premium";
+"settings_theme_classic" = "Classic";
+"settings_theme_midnight" = "Midnight";
+"settings_theme_sunset" = "Sunset";
+"settings_theme_aurora" = "Aurora";
 
 // MARK: - Error Messages
 
