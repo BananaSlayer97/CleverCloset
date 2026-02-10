@@ -1,53 +1,50 @@
-//
-//  HapticManager.swift
-//  CleverCloset
-//
-//  Created by ya liu on 2026/2/10.
-//
-
+import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 
 class HapticManager {
     static let shared = HapticManager()
     
     private init() {}
     
-    // MARK: - Notification Feedback (Success, Warning, Error)
-    func notification(type: UINotificationFeedbackGenerator.FeedbackType) {
-        let generator = UINotificationFeedbackGenerator()
-        generator.prepare()
-        generator.notificationOccurred(type)
+    enum FeedbackStyle {
+        case light, medium, heavy, rigid, soft
+        case success, warning, error
+        case selection
     }
     
-    func success() { notification(type: .success) }
-    func warning() { notification(type: .warning) }
-    func error() { notification(type: .error) }
-    
-    // MARK: - Impact Feedback (Physical Collisions)
-    func impact(style: UIImpactFeedbackGenerator.FeedbackStyle) {
-        let generator = UIImpactFeedbackGenerator(style: style)
-        generator.prepare()
-        generator.impactOccurred()
+    func trigger(_ style: FeedbackStyle) {
+        #if os(iOS)
+        switch style {
+        case .light: UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        case .medium: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        case .heavy: UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        case .rigid: UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+        case .soft: UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        case .success: UINotificationFeedbackGenerator().notificationOccurred(.success)
+        case .warning: UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        case .error: UINotificationFeedbackGenerator().notificationOccurred(.error)
+        case .selection: UISelectionFeedbackGenerator().selectionChanged()
+        }
+        #elseif os(macOS)
+        // macOS logic if needed (e.g. NSHapticFeedbackManager) or empty
+        #endif
     }
     
-    func heavy() { impact(style: .heavy) }     // "Thud" - Stamp press
-    func medium() { impact(style: .medium) }   // "Click" - Standard button
-    func light() { impact(style: .light) }     // "Tick" - Switch toggle
-    func rigid() { impact(style: .rigid) }     // "Clack" - Hard surface
-    func soft() { impact(style: .soft) }       // "Bump" - Soft surface
+    // Convenience methods
+    func light() { trigger(.light) }
+    func medium() { trigger(.medium) }
+    func heavy() { trigger(.heavy) }
+    func rigid() { trigger(.rigid) }
+    func soft() { trigger(.soft) }
+    func success() { trigger(.success) }
+    func warning() { trigger(.warning) }
+    func error() { trigger(.error) }
+    func selection() { trigger(.selection) }
     
-    // MARK: - Selection Feedback (Scroll Wheels, Pickers)
-    func selection() {
-        let generator = UISelectionFeedbackGenerator()
-        generator.prepare()
-        generator.selectionChanged()
-    }
-    
-    // MARK: - Custom "Texture" Effect
-    // Simulates a rough surface texture when dragging
-    func texture(intensity: Float = 0.5) {
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.prepare()
-        generator.impactOccurred(intensity: CGFloat(intensity))
+    // Legacy support wrapper
+    func impact(style: FeedbackStyle) {
+        trigger(style)
     }
 }

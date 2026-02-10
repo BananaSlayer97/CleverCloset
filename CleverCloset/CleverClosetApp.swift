@@ -12,25 +12,11 @@ import CoreSpotlight
 @main
 struct CleverClosetApp: App {
     let persistenceController = PersistenceController.shared
-    @State private var isShowingLaunch = true
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     var body: some Scene {
         WindowGroup {
-            if isShowingLaunch {
-                LaunchView()
-                    #if os(macOS)
-                    .frame(minWidth: 1000, minHeight: 700)
-                    #endif
-                    .transition(.opacity)
-                    .onAppear {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-                            withAnimation(.easeInOut(duration: 0.5)) {
-                                isShowingLaunch = false
-                            }
-                        }
-                    }
-            } else if !hasCompletedOnboarding {
+            if !hasCompletedOnboarding {
                 OnboardingView(isCompleted: $hasCompletedOnboarding)
                     .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .leading)))
             } else {

@@ -29,6 +29,8 @@ struct AddOutfitRecordView: View {
     @State private var date = Date()
     @State private var note = ""
     @State private var selectedCategory: ClothingCategory = .top // 当前聚焦的分类
+    @StateObject private var particleVM = ParticleViewModel()
+    @State private var isCelebrating = false
     
     // Existing Record (Edit Mode)
     var existingRecord: OutfitRecord?
@@ -73,6 +75,9 @@ struct AddOutfitRecordView: View {
                 saveButton
                     .padding()
             }
+            
+            // Celebration Overlay
+            ParticleEffectOverlay(viewModel: particleVM)
         }
     }
     
@@ -247,15 +252,27 @@ struct AddOutfitRecordView: View {
     }
     
     private func saveRecord() {
-        do {
-            if let record = existingRecord {
-                try OutfitService.shared.updateRecord(record, date: date, note: note, items: Array(selectedItems), in: viewContext)
-            } else {
-                try OutfitService.shared.createRecord(date: date, note: note, items: Array(selectedItems), in: viewContext)
+        // Trigger Celebration
+        HapticManager.shared.success()
+        
+        let center = CGPoint(x: 200, y: 600) // Rough location of the save button
+        particleVM.emit(at: center, count: 50)
+        
+        isCelebrating = true
+        
+        // Wait for celebration animation to peak before closing
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            do {
+                if let record = existingRecord {
+                    try OutfitService.shared.updateRecord(record, date: date, note: note, items: Array(selectedItems), in: viewContext)
+                } else {
+                    try OutfitService.shared.createRecord(date: date, note: note, items: Array(selectedItems), in: viewContext)
+                }
+                dismiss()
+            } catch {
+                print("Error saving: \(error)")
+                isCelebrating = false
             }
-            dismiss()
-        } catch {
-            print("Error saving: \(error)")
         }
     }
 }

@@ -15,8 +15,13 @@ struct SidebarView: View {
     var body: some View {
         ZStack {
             // Glass Background
+            #if os(macOS)
             VisualEffectView(material: .sidebar, blendingMode: .withinWindow)
                 .ignoresSafeArea()
+            #else
+            VisualEffectView(style: .systemUltraThinMaterial)
+                .ignoresSafeArea()
+            #endif
             
             VStack(alignment: .leading, spacing: 0) {
                 // Header

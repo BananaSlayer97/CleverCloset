@@ -84,7 +84,7 @@ struct SemanticSearchSheet: View {
                         ProgressView()
                             .scaleEffect(0.8)
                             .padding(.trailing, 16)
-                            .hapticFeedback(.alignment)
+                            .hapticFeedback(.selection)
                     } else {
                         Button {
                             handleSearch()
@@ -96,7 +96,7 @@ struct SemanticSearchSheet: View {
                         .disabled(query.isEmpty)
                         .padding(.trailing, 12)
                         .buttonStyle(.plain)
-                        .hapticFeedback(.generic)
+                        .hapticFeedback(.light)
                     }
                 }
                 

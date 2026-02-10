@@ -40,45 +40,50 @@ struct AddClothingView: View {
     @State private var isSaving = false
     @State private var showError = false
     @State private var errorMessage = ""
+    @StateObject private var particleVM = ParticleViewModel()
     
     init(initialImage: PlatformImage? = nil) {
         self.initialImage = initialImage
     }
     
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Divider()
-            ScrollView {
-                VStack(spacing: 20) {
-                    AIRecognitionStatusView(isRecognizing: isRecognizing, error: recognitionError, onRetry: {
-                        if let img = selectedImage { performAIRecognition(image: img) }
-                    })
-                    
-                    ImagePickerSection(
-                        selectedImage: $selectedImage,
-                        originalImage: $originalImage,
-                        isRemovingBackground: $isRemovingBackground,
-                        isRecognizing: isRecognizing,
-                        onPickImage: openImagePicker,
-                        onRetryRecognition: { if let img = selectedImage { performAIRecognition(image: img) } },
-                        onRemoveBackground: performBackgroundRemoval
-                    )
-                    .overlay {
-                        #if !os(macOS)
-                        PhotosPicker(selection: $photosPickerItem, matching: .images) {
-                            Color.clear
+        ZStack {
+            VStack(spacing: 0) {
+                header
+                Divider()
+                ScrollView {
+                    VStack(spacing: 20) {
+                        AIRecognitionStatusView(isRecognizing: isRecognizing, error: recognitionError, onRetry: {
+                            if let img = selectedImage { performAIRecognition(image: img) }
+                        })
+                        
+                        ImagePickerSection(
+                            selectedImage: $selectedImage,
+                            originalImage: $originalImage,
+                            isRemovingBackground: $isRemovingBackground,
+                            isRecognizing: isRecognizing,
+                            onPickImage: openImagePicker,
+                            onRetryRecognition: { if let img = selectedImage { performAIRecognition(image: img) } },
+                            onRemoveBackground: performBackgroundRemoval
+                        )
+                        .overlay {
+                            #if !os(macOS)
+                            PhotosPicker(selection: $photosPickerItem, matching: .images) {
+                                Color.clear
+                            }
+                            #endif
                         }
-                        #endif
+                        
+                        Divider()
+                        basicInfoSection
+                        Divider()
+                        tagSections
                     }
-                    
-                    Divider()
-                    basicInfoSection
-                    Divider()
-                    tagSections
+                    .padding()
                 }
-                .padding()
             }
+            
+            ParticleEffectOverlay(viewModel: particleVM)
         }
         #if os(macOS)
         .frame(minWidth: 500, minHeight: 600)
@@ -235,13 +240,21 @@ struct AddClothingView: View {
     private func saveClothing() {
         guard let img = selectedImage, let path = ImageManager.shared.saveImage(img) else { return }
         isSaving = true
-        let item = ClothingItem.create(in: viewContext)
-        item.imagePath = path; item.category = category.identifier
-        item.subCategory = subCategory.isEmpty ? nil : subCategory
-        item.brand = brand.isEmpty ? nil : brand
-        item.season = Array(selectedSeasons); item.colors = Array(selectedColors); item.materials = Array(selectedMaterials)
-        if let p = Double(price) { item.price = p }
-        try? viewContext.save()
-        dismiss()
+        
+        // Celebration!
+        HapticManager.shared.success()
+        let center = CGPoint(x: 250, y: 50) // Proximately where the save button is
+        particleVM.emit(at: center, count: 40)
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            let item = ClothingItem.create(in: viewContext)
+            item.imagePath = path; item.category = category.identifier
+            item.subCategory = subCategory.isEmpty ? nil : subCategory
+            item.brand = brand.isEmpty ? nil : brand
+            item.season = Array(selectedSeasons); item.colors = Array(selectedColors); item.materials = Array(selectedMaterials)
+            if let p = Double(price) { item.price = p }
+            try? viewContext.save()
+            dismiss()
+        }
     }
 }

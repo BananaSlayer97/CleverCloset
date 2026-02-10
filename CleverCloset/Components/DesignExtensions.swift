@@ -32,9 +32,9 @@ extension View {
     }
     
     /// 触发系统级触感反馈 (Phase 12)
-    func hapticFeedback(_ pattern: HapticManager.HapticPattern = .generic) -> some View {
+    func hapticFeedback(_ style: HapticManager.FeedbackStyle = .light) -> some View {
         self.simultaneousGesture(TapGesture().onEnded {
-            HapticManager.shared.play(pattern)
+            HapticManager.shared.trigger(style)
         })
     }
     

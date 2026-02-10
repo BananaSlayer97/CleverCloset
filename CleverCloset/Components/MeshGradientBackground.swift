@@ -78,14 +78,7 @@ struct MeshGradientBackground: View {
                         }
                     }
             )
-            .onChanges {
-                // Continuous time loop
-                withAnimation(.linear(duration: 20).repeatForever(autoreverses: false)) {
-                    t += 2 * .pi
-                }
-            }
             .onAppear {
-                // Kickstart animation
                 withAnimation(.linear(duration: 20).repeatForever(autoreverses: false)) {
                     t = 2 * .pi
                 }

@@ -150,6 +150,3 @@ struct LaunchView: View {
 #Preview {
     LaunchView(isLaunchComplete: .constant(false))
 }
-#Preview {
-    LaunchView()
-}
