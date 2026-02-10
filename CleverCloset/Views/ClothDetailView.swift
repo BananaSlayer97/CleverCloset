@@ -83,9 +83,8 @@ struct ClothDetailView: View {
             if let imagePath = item.imagePath,
                let image = ImageManager.shared.loadImage(relativePath: imagePath) {
                 ZStack(alignment: .bottomTrailing) {
-                    Image(platformImage: image)
-                        .resizable().aspectRatio(contentMode: .fit)
-                        .frame(maxWidth: .infinity, maxHeight: 400)
+                    ParallaxImageView(image: image)
+                        .frame(height: 400)
                         .liquidGlassBackground(radius: 24)
                         .onTapGesture { showImageViewer = true }
                     
