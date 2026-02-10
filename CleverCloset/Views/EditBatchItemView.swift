@@ -134,14 +134,20 @@ struct EditBatchItemView: View {
         
         // 更新 Result (Hack 方式，实际上应该更新 manual 字段)
         // 这里我们简单地构造一个新的 Result 覆盖回去，或者扩展 BatchImportItem
-        if service.items[index].result != nil {
+        if let originalResult = service.items[index].result {
             let newResult = AIRecognitionResult(
                 category: category,
                 subCategory: subCategory,
                 season: season,
                 colors: colors,
                 materials: materials,
-                brand: brand.isEmpty ? nil : brand
+                brand: brand.isEmpty ? nil : brand,
+                style: originalResult.style,
+                fit: originalResult.fit,
+                occasion: originalResult.occasion,
+                pattern: originalResult.pattern,
+                description: originalResult.description,
+                cutoutImageBase64: originalResult.cutoutImageBase64
             )
             service.items[index].result = newResult
         }

@@ -151,7 +151,7 @@ struct AddClothingView: View {
             }
             
             VStack(alignment: .leading, spacing: 8) {
-                Text("AI 风格建议").font(.subheadline).foregroundColor(.secondary)
+                Text(L10n.AddClothing.aiSuggestions).font(.subheadline).foregroundColor(.secondary)
                 FlowLayout(spacing: 8) {
                     if !style.isEmpty { tagView(style, icon: "sparkles") }
                     if !fit.isEmpty { tagView(fit, icon: "person.fill") }
@@ -175,10 +175,6 @@ struct AddClothingView: View {
         .foregroundColor(AppColors.primary)
         .cornerRadius(15)
     }
-    
-    private var tagSections: some View {
-        VStack(spacing: 20) {
-            
     private var tagSections: some View {
         VStack(spacing: 20) {
             

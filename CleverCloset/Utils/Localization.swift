@@ -282,11 +282,14 @@ enum L10n {
         static let errorNoAIConfig = "add_clothing_error_no_ai_config".localized
         static var errorAIRecognitionFailed: String { "add_clothing_error_ai_recognition_failed".localized }
         static var aiDescription: String { "add_clothing_ai_description".localized }
+        static var aiSuggestions: String { "add_clothing_ai_suggestions".localized }
     }
     
     // MARK: - 详情
     
     enum Detail {
+        static var basicInfo: String { "detail_basic_info".localized }
+        static var purchaseInfo: String { "detail_purchase_info".localized }
         static var usageStats: String { "detail_usage_stats".localized }
         static var serviceRecord: String { "detail_service_record".localized }
         static var wearCount: String { "detail_wear_count".localized }

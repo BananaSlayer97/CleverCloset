@@ -60,6 +60,16 @@ struct AppFormatters {
         
         return formatter.string(from: NSNumber(value: value)) ?? "\(selectedCurrency.symbol)\(Int(value))"
     }
+
+    /// Formats a double value as a currency string based on selected settings.
+    static func currency(_ value: Double) -> String {
+        formatCurrency(value)
+    }
+
+    /// Formats a double value as a simple currency string without decimals if possible.
+    static func compactCurrency(_ value: Double) -> String {
+        formatCompactCurrency(value)
+    }
 }
 
 extension Double {

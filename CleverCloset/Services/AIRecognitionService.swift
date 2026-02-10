@@ -169,7 +169,7 @@ class AIRecognitionService {
     
     private func callGemini(base64Image: String, config: AIProviderConfig) async -> AIRecognitionResult? {
         let model = config.effectiveModel
-        let urlString = "\(config.effectiveAPIURL)/\(model):generateContent?key=\(config.apiKey)"
+        let urlString = "\(config.effectiveAPIURL)/\(model):generateContent"
         
         guard let url = URL(string: urlString) else {
             print("❌ [Gemini] 无效的 API URL")
@@ -208,6 +208,7 @@ class AIRecognitionService {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(config.apiKey, forHTTPHeaderField: "x-goog-api-key")
         request.httpBody = httpBody
         
         do {

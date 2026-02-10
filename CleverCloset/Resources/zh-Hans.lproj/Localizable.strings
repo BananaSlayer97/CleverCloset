@@ -194,6 +194,7 @@
 "add_clothing_error_no_ai_config" = "未配置 AI API Key";
 "add_clothing_error_ai_recognition_failed" = "识别失败";
 "add_clothing_ai_description" = "AI 生成的详细描述";
+"add_clothing_ai_suggestions" = "AI 风格建议";
 
 // MARK: - 衣物详情
 

@@ -349,7 +349,8 @@ detail_fit = "Fit";
 detail_pattern = "Pattern";
 detail_occasion = "Occasions";
 detail_ai_description = "AI Description";
-add_clothing_ai_description = "AI Generated Description";
+add_clothing_ai_description = "AI generated detailed description";
+add_clothing_ai_suggestions = "AI Style Suggestions";
 
 // MARK: - New Audit Keys
 
