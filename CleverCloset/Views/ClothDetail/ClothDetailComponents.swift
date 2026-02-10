@@ -14,20 +14,20 @@ struct UsageStatisticsCard: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionHeader("使用统计", icon: "chart.bar")
+            SectionHeader(L10n.Detail.usageStats, icon: "chart.bar")
             
             VStack(spacing: 12) {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("穿着次数").foregroundColor(.secondary)
+                        Text(L10n.Detail.wearCount).foregroundColor(.secondary)
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text("\(item.wearCount)").font(AppFonts.title(32)).foregroundStyle(AppColors.gradientPrimary)
-                            Text("次").foregroundColor(.secondary)
+                            Text(L10n.General.times).foregroundColor(.secondary)
                         }
                     }
                     Spacer()
                     Button(action: onRecordWear) {
-                        Label("记录穿着", systemImage: "plus.circle.fill")
+                        Label(L10n.Detail.recordWear, systemImage: "plus.circle.fill")
                             .font(AppFonts.headline()).foregroundColor(.white)
                             .padding(.horizontal, 16).padding(.vertical, 10)
                             .background(AppColors.gradientSecondary).cornerRadius(10)
@@ -39,16 +39,16 @@ struct UsageStatisticsCard: View {
                 
                 VStack(spacing: 8) {
                     if let lastWornAt = item.lastWornAt {
-                        InfoRow("最后穿着", value: lastWornAt.formatted(date: .abbreviated, time: .omitted))
+                        InfoRow(L10n.Detail.lastWorn, value: lastWornAt.formatted(date: .abbreviated, time: .omitted))
                     }
                     if let days = item.daysSinceLastWorn {
-                        InfoRow("距今天数", value: "\(days) 天", valueColor: days > 90 ? AppColors.danger : .secondary)
+                        InfoRow(L10n.Detail.daysSinceLastWorn, value: L10n.General.daysCount(days), valueColor: days > 90 ? AppColors.danger : .secondary)
                     }
                     if let cpw = item.costPerWear {
-                        InfoRow("单次成本", value: String(format: "¥%.2f", cpw), valueColor: item.isGoodValue ? AppColors.success : .secondary)
+                        InfoRow(L10n.Detail.cpv, value: cpw.formattedCurrency, valueColor: item.isGoodValue ? AppColors.success : .secondary)
                     }
                     if item.daysOwned > 0 {
-                        InfoRow("拥有时长", value: item.daysOwnedText)
+                        InfoRow(L10n.Detail.daysOwned, value: item.daysOwnedText)
                     }
                 }
             }
@@ -65,7 +65,7 @@ struct ServiceRecordSection: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionHeader("服役记录", icon: "clock.arrow.circlepath")
+            SectionHeader(L10n.Detail.serviceRecord, icon: "clock.arrow.circlepath")
             
             if records.isEmpty {
                 emptyRecordsView
@@ -85,7 +85,7 @@ struct ServiceRecordSection: View {
             Spacer()
             VStack(spacing: 8) {
                 Image(systemName: "calendar.badge.plus").font(.system(size: 32)).foregroundColor(.secondary.opacity(0.5))
-                Text("尚无穿着记录").font(AppFonts.caption()).foregroundColor(.secondary)
+                Text(L10n.Detail.noRecordsFound).font(AppFonts.caption()).foregroundColor(.secondary)
             }
             .padding(.vertical, 20)
             Spacer()
@@ -100,7 +100,7 @@ struct ServiceRecordSection: View {
             }
             
             VStack(alignment: .leading, spacing: 4) {
-                Text(record.date?.formatted(date: .abbreviated, time: .omitted) ?? "未知日期").font(AppFonts.headline(14))
+                Text(record.date?.formatted(date: .abbreviated, time: .omitted) ?? L10n.General.unknownDate).font(AppFonts.headline(14))
                 if let note = record.note, !note.isEmpty { Text(note).font(AppFonts.caption()).foregroundColor(.secondary) }
                 
                 let others = (record.items?.allObjects as? [ClothingItem] ?? []).filter { $0.id != currentItemId }
@@ -129,15 +129,15 @@ struct BasicInfoCard: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionHeader("基本信息", icon: "info.circle")
+            SectionHeader(L10n.Detail.basicInfo, icon: "info.circle")
             
             VStack(spacing: 12) {
                 HStack {
-                    Text("类别").foregroundColor(.secondary)
+                    Text(L10n.AddClothing.category).foregroundColor(.secondary)
                     Spacer()
                     Picker("", selection: $category) {
                         ForEach(ClothingCategory.allCases, id: \.identifier) { cat in
-                            Text(cat.rawValue).tag(cat.identifier)
+                            Text(cat.displayName).tag(cat.identifier)
                         }
                     }
                     .labelsHidden().frame(width: 150)
@@ -146,9 +146,9 @@ struct BasicInfoCard: View {
                 Divider()
                 
                 HStack {
-                    Text("子类别").foregroundColor(.secondary)
+                    Text(L10n.AddClothing.subcategory).foregroundColor(.secondary)
                     Spacer()
-                    TextField("如:T恤、衬衫", text: $subCategory)
+                    TextField(L10n.AddClothing.subcategoryPlaceholder, text: $subCategory)
                         .textFieldStyle(.roundedBorder).frame(width: 150)
                         .multilineTextAlignment(.trailing).onSubmit { onSave() }
                 }
@@ -156,9 +156,9 @@ struct BasicInfoCard: View {
                 Divider()
                 
                 HStack {
-                    Text("品牌").foregroundColor(.secondary)
+                    Text(L10n.AddClothing.brand).foregroundColor(.secondary)
                     Spacer()
-                    TextField("可选", text: $brand)
+                    TextField(L10n.AddClothing.optional, text: $brand)
                         .textFieldStyle(.roundedBorder).frame(width: 150)
                         .multilineTextAlignment(.trailing).onSubmit { onSave() }
                 }
@@ -178,11 +178,11 @@ struct PurchaseInfoCard: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionHeader("购买信息", icon: "cart")
+            SectionHeader(L10n.Detail.purchaseInfo, icon: "cart")
             
             VStack(spacing: 12) {
                 HStack {
-                    Text("购买日期").foregroundColor(.secondary)
+                    Text(L10n.AddClothing.purchaseDate).foregroundColor(.secondary)
                     Spacer()
                     if let date = purchaseDate {
                         DatePicker("", selection: Binding(get: { date }, set: { purchaseDate = $0; onSave() }), displayedComponents: .date)
@@ -191,16 +191,16 @@ struct PurchaseInfoCard: View {
                             Image(systemName: "xmark.circle.fill").foregroundColor(.secondary)
                         }.buttonStyle(.plain)
                     } else {
-                        Button("设置日期") { purchaseDate = Date(); onSave() }.buttonStyle(.bordered)
+                        Button(L10n.AddClothing.setDate) { purchaseDate = Date(); onSave() }.buttonStyle(.bordered)
                     }
                 }
                 
                 Divider()
                 
                 HStack {
-                    Text("购买地点").foregroundColor(.secondary)
+                    Text(L10n.AddClothing.purchaseLocation).foregroundColor(.secondary)
                     Spacer()
-                    TextField("可选", text: $purchaseLocation)
+                    TextField(L10n.AddClothing.optional, text: $purchaseLocation)
                         .textFieldStyle(.roundedBorder).frame(width: 150)
                         .multilineTextAlignment(.trailing).onSubmit { onSave() }
                 }
@@ -208,12 +208,11 @@ struct PurchaseInfoCard: View {
                 Divider()
                 
                 HStack {
-                    Text("价格").foregroundColor(.secondary)
+                    Text(L10n.AddClothing.price).foregroundColor(.secondary)
                     Spacer()
                     HStack(spacing: 4) {
-                        Text("¥").foregroundColor(.secondary)
                         TextField("0.00", text: $price)
-                            .textFieldStyle(.roundedBorder).frame(width: 100)
+                            .textFieldStyle(.roundedBorder).frame(width: 120)
                             .multilineTextAlignment(.trailing).onSubmit { onSave() }
                     }
                 }

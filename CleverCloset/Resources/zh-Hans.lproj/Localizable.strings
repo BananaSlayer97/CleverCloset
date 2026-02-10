@@ -21,6 +21,9 @@
 "error" = "错误";
 "success" = "成功";
 "warning" = "警告";
+"general_times" = "次";
+"general_unknown_date" = "未知日期";
+"general_days_count" = "%d 天";
 
 // MARK: - 侧边栏导航
 
@@ -176,6 +179,11 @@
 "detail_no_photo" = "暂无图片";
 "detail_click_to_add" = "点击上方添加图片";
 "detail_scan_3d" = "扫描 3D";
+"detail_mode_2d" = "2D 模式";
+"detail_mode_3d" = "3D 模式";
+"detail_days_since_last_worn" = "距今天数";
+"detail_days_owned" = "拥有时长";
+"detail_no_records_found" = "尚无穿着记录";
 
 // MARK: - 穿搭日记
 
@@ -200,7 +208,10 @@
 "settings_about" = "关于应用";
 "settings_version" = "版本";
 "settings_build" = "构建版本";
-"settings_design_by" = "由 ❤️ 结合 AI 精心设计";
+"settings_designed_with_love_and_ai" = "用 ❤️ 与 AI 精心设计";
+"settings_open_weather_map_api_key" = "OpenWeatherMap API 密钥";
+"settings_get_free_api_key" = "获取免费密钥";
+"settings_enter_api_key" = "请输入 API 密钥";
 
 "settings_restore_confirm_title" = "确认恢复？";
 "settings_restore_confirm_message" = "还原备份将覆盖当前数据。此操作不可撤销。";

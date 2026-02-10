@@ -171,14 +171,14 @@ struct DashboardView: View {
             HStack(spacing: 16) {
                 GradientStatCard(
                     title: L10n.Dashboard.closetValue,
-                    value: String(format: "¥%.0f", viewModel.calculateTotalClosetValue(items: Array(allItems))),
+                    value: viewModel.calculateTotalClosetValue(items: Array(allItems)).formattedCompactCurrency,
                     icon: "banknote.fill",
                     gradient: AppColors.gradientWarm
                 )
                 
                 GradientStatCard(
                     title: L10n.Dashboard.avgCpv,
-                    value: String(format: "¥%.1f", viewModel.calculateAverageCPW(items: Array(allItems))),
+                    value: viewModel.calculateAverageCPW(items: Array(allItems)).formattedCurrency,
                     icon: "chart.pie.fill",
                     gradient: AppColors.gradientCool
                 )

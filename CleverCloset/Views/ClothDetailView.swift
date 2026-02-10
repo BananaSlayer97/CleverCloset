@@ -231,7 +231,7 @@ struct ClothDetailView: View {
                     
                     // 切换回 2D
                     Button(action: { is3DMode = false }) {
-                        Label("2D", systemImage: "photo")
+                        Label(L10n.Detail.mode2D, systemImage: "photo")
                             .font(AppFonts.caption()).foregroundColor(.white).padding(8)
                             .background(.ultraThinMaterial).background(Color.black.opacity(0.3)).cornerRadius(20)
                     }
@@ -251,7 +251,7 @@ struct ClothDetailView: View {
                         // 3D 开关 / 扫描按钮
                         if has3DModel {
                             Button(action: { is3DMode = true }) {
-                                Label("3D", systemImage: "cube.transparent")
+                                Label(L10n.Detail.mode3D, systemImage: "cube.transparent")
                                     .font(AppFonts.caption()).foregroundColor(.white).padding(8)
                                     .background(.ultraThinMaterial).background(Color.blue.opacity(0.5)).cornerRadius(20)
                             }
@@ -273,7 +273,7 @@ struct ClothDetailView: View {
                 }
                 .floatingEffect()
             } else {
-                EmptyStateView(icon: "photo", title: "暂无图片", description: "点击上方添加图片")
+                EmptyStateView(icon: "photo", title: L10n.Detail.noPhoto, description: L10n.Detail.clickToAdd)
                     .frame(height: 280).liquidGlassBackground(radius: 24)
             }
         }
@@ -288,7 +288,7 @@ struct ClothDetailView: View {
     private var seasonColorCard: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeader("适用季节", icon: "leaf")
+                SectionHeader(L10n.AddClothing.seasons, icon: "leaf")
                 HStack(spacing: 10) {
                     ForEach(Season.allCases, id: \.identifier) { season in
                         SeasonTagButton(season: season, isSelected: item.season.contains(season.identifier), action: { toggleSeason(season) })
@@ -297,7 +297,7 @@ struct ClothDetailView: View {
             }
             Divider()
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeader("颜色", icon: "paintpalette")
+                SectionHeader(L10n.AddClothing.colors, icon: "paintpalette")
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 90))], spacing: 8) {
                     ForEach(ClothingColor.allCases, id: \.identifier) { color in
                         ColorTagButton(color: color, isSelected: item.colors.contains(color.identifier), action: { toggleColor(color) })
@@ -310,7 +310,7 @@ struct ClothDetailView: View {
     
     private var materialCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader("材质", icon: "scissors")
+            SectionHeader(L10n.AddClothing.materials, icon: "scissors")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 8) {
                 ForEach(ClothingMaterial.allCases, id: \.identifier) { material in
                     MaterialTagButton(material: material, isSelected: item.materials.contains(material.identifier), action: { toggleMaterial(material) })

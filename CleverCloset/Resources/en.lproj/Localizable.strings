@@ -21,6 +21,9 @@
 "error" = "Error";
 "success" = "Success";
 "warning" = "Warning";
+"general_times" = "times";
+"general_unknown_date" = "Unknown Date";
+"general_days_count" = "%d days";
 
 // MARK: - Sidebar Navigation
 
@@ -176,6 +179,11 @@
 "detail_no_photo" = "No Photo";
 "detail_click_to_add" = "Click to add photo";
 "detail_scan_3d" = "Scan 3D";
+"detail_mode_2d" = "2D Mode";
+"detail_mode_3d" = "3D Mode";
+"detail_days_since_last_worn" = "Days Since Last Worn";
+"detail_days_owned" = "Days Owned";
+"detail_no_records_found" = "No records found";
 
 // MARK: - Outfit Diary
 
@@ -200,7 +208,10 @@
 "settings_about" = "About";
 "settings_version" = "Version";
 "settings_build" = "Build";
-"settings_design_by" = "Designed with ❤️ & AI";
+"settings_designed_with_love_and_ai" = "Designed with ❤️ & AI";
+"settings_open_weather_map_api_key" = "OpenWeatherMap API Key";
+"settings_get_free_api_key" = "Get Free API Key";
+"settings_enter_api_key" = "Enter API Key";
 
 "settings_restore_confirm_title" = "Confirm Restore?";
 "settings_restore_confirm_message" = "Restoring will overwrite current data. This cannot be undone.";

@@ -30,6 +30,12 @@ enum L10n {
         static let error = "error".localized
         static let success = "success".localized
         static let warning = "warning".localized
+        static let times = "general_times".localized
+        static let unknownDate = "general_unknown_date".localized
+        
+        static func daysCount(_ count: Int) -> String {
+            String(format: "general_days_count".localized, count)
+        }
     }
     
     // MARK: - 侧边栏
@@ -142,6 +148,11 @@ enum L10n {
         static let noPhoto = "detail_no_photo".localized
         static let clickToAdd = "detail_click_to_add".localized
         static let scan3D = "detail_scan_3d".localized
+        static let mode2D = "detail_mode_2d".localized
+        static let mode3D = "detail_mode_3d".localized
+        static let daysSinceLastWorn = "detail_days_since_last_worn".localized
+        static let daysOwned = "detail_days_owned".localized
+        static let noRecordsFound = "detail_no_records_found".localized
     }
     
     // MARK: - 时间轴
@@ -176,7 +187,10 @@ enum L10n {
         static let about = "settings_about".localized
         static let version = "settings_version".localized
         static let build = "settings_build".localized
-        static let designBy = "settings_design_by".localized
+        static let designedWithLoveAndAi = "settings_designed_with_love_and_ai".localized
+        static let openWeatherMapApiKey = "settings_open_weather_map_api_key".localized
+        static let getFreeApiKey = "settings_get_free_api_key".localized
+        static let enterApiKey = "settings_enter_api_key".localized
         
         static let restoreConfirmTitle = "settings_restore_confirm_title".localized
         static let restoreConfirmMessage = "settings_restore_confirm_message".localized
