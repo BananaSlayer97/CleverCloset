@@ -297,35 +297,33 @@ class AIRecognitionService {
     
     private var recognitionPrompt: String {
         """
-        你是服装识别 AI。请分析图片中的衣物，直接输出纯 JSON 格式的结果。不要输出解释文字或其他内容。
+        You are a clothing recognition AI. Analyze the image and output the results in PURE JSON format. Do not include any explanation or other text.
 
-        JSON 字段定义与取值要求：
-        1. "category": 必须是以下五个英文词之一：
-           - "top" (上衣)
-           - "bottom" (裤子)
-           - "outer" (外套/大衣)
-           - "shoes" (鞋子)
-           - "accessory" (配饰/包袋/围巾)
+        JSON Field Definitions and Requirements:
+        1. "category": Must be one of the following identifiers:
+           - "top", "bottom", "dress", "outer", "shoes", "accessory"
 
-        2. "subCategory": 具体类别名称（中文），如“连帽卫衣”、“直筒牛仔裤”、“切尔西靴”。
+        2. "subCategory": A specific subcategory identifier. Must be one from this list:
+           - tShirt, shirt, sweater, hoodie, vest, tank, jeans, trousers, shorts, slacks, leggings, dress, skirt, pleatedSkirt, aLineSkirt, jacket, coat, downJacket, trenchCoat, sneakers, boots, sandals, heels, loafers
 
-        3. "season": 适用季节，必须是以下单词的数组：
+        3. "season": Applicable seasons, array of identifiers:
            - ["spring", "summer", "autumn", "winter"]
 
-        4. "colors": 衣物主颜色，必须使用以下预定义英文标识符的数组：
+        4. "colors": Primary colors, array of identifiers:
            - white, black, gray, red, blue, green, yellow, brown, pink, purple, orange, navy, beige
 
-        5. "materials": 材质（中文列表），如 ["棉", "羊毛", "牛仔布", "尼龙"]。
+        5. "materials": Material identifiers, array of:
+           - cotton, polyester, wool, silk, linen, denim, leather, nylon, cashmere, blend
 
-        6. "brand": 品牌名称 (中文或英文)，若识别不出则返回 null。
+        6. "brand": Brand name (string), or null if not recognizable.
 
-        输出示例：
+        Output Example:
         {
           "category": "outer",
-          "subCategory": "大衣",
+          "subCategory": "coat",
           "season": ["autumn", "winter"],
           "colors": ["navy"],
-          "materials": ["羊毛", "混纺"],
+          "materials": ["wool", "blend"],
           "brand": "Uniqlo"
         }
         """

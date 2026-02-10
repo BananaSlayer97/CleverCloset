@@ -188,6 +188,11 @@
 "add_clothing_set_date" = "Set Date";
 "add_clothing_purchase_date" = "Purchase Date";
 "add_clothing_purchase_location" = "Purchase Location";
+"add_clothing_applicable_seasons" = "Applicable Seasons";
+"add_clothing_save_failed" = "Save Failed";
+"add_clothing_ok" = "OK";
+"add_clothing_error_no_ai_config" = "AI API Key not configured";
+"add_clothing_error_ai_recognition_failed" = "Recognition Failed";
 
 // MARK: - Item Details
 
@@ -213,6 +218,80 @@
 "detail_days_since_last_worn" = "Days Since Last Worn";
 "detail_days_owned" = "Days Owned";
 "detail_no_records_found" = "No records found";
+
+// MARK: - Clothing Attributes
+"category_top" = "Top";
+"category_bottom" = "Bottom";
+"category_dress" = "Dress";
+"category_outerwear" = "Outerwear";
+"category_shoes" = "Shoes";
+"category_accessory" = "Accessory";
+
+"subcategory_tShirt" = "T-Shirt";
+"subcategory_shirt" = "Shirt";
+"subcategory_sweater" = "Sweater";
+"subcategory_hoodie" = "Hoodie";
+"subcategory_vest" = "Vest";
+"subcategory_tank" = "Tank Top";
+"subcategory_jeans" = "Jeans";
+"subcategory_trousers" = "Trousers";
+"subcategory_shorts" = "Shorts";
+"subcategory_slacks" = "Slacks";
+"subcategory_leggings" = "Leggings";
+"subcategory_dress" = "Dress";
+"subcategory_skirt" = "Skirt";
+"subcategory_pleatedSkirt" = "Pleated Skirt";
+"subcategory_aLineSkirt" = "A-Line Skirt";
+"subcategory_jacket" = "Jacket";
+"subcategory_coat" = "Coat";
+"subcategory_downJacket" = "Down Jacket";
+"subcategory_trenchCoat" = "Trench Coat";
+"subcategory_sneakers" = "Sneakers";
+"subcategory_boots" = "Boots";
+"subcategory_sandals" = "Sandals";
+"subcategory_heels" = "Heels";
+"subcategory_loafers" = "Loafers";
+
+"season_spring" = "Spring";
+"season_summer" = "Summer";
+"season_autumn" = "Autumn";
+"season_winter" = "Winter";
+
+"color_white" = "White";
+"color_black" = "Black";
+"color_gray" = "Gray";
+"color_red" = "Red";
+"color_blue" = "Blue";
+"color_green" = "Green";
+"color_yellow" = "Yellow";
+"color_brown" = "Brown";
+"color_pink" = "Pink";
+"color_purple" = "Purple";
+"color_orange" = "Orange";
+"color_navy" = "Navy";
+"color_beige" = "Beige";
+
+"material_cotton" = "Cotton";
+"material_polyester" = "Polyester";
+"material_wool" = "Wool";
+"material_silk" = "Silk";
+"material_linen" = "Linen";
+"material_denim" = "Denim";
+"material_leather" = "Leather";
+"material_nylon" = "Nylon";
+"material_cashmere" = "Cashmere";
+"material_blend" = "Blend";
+
+"care_instruction_cotton" = "Machine wash cold, tumble dry low recommended.";
+"care_instruction_wool" = "Hand wash cold or dry clean, lay flat to dry recommended.";
+"care_instruction_cashmere" = "Hand wash cold or dry clean, lay flat to dry recommended.";
+"care_instruction_silk" = "Dry clean or hand wash with silk detergent, avoid direct sunlight.";
+"care_instruction_linen" = "Hand wash or gentle machine wash, iron while damp.";
+"care_instruction_leather" = "Do not wash, professional leather clean only.";
+"care_instruction_denim" = "Wash inside out in cold water to prevent fading.";
+"care_instruction_polyester" = "Machine wash cold, iron on low heat.";
+"care_instruction_nylon" = "Machine wash cold, iron on low heat.";
+"care_instruction_blend" = "Refer to care label, usually machine washable.";
 
 // MARK: - Outfit Diary
 

@@ -62,11 +62,11 @@ enum ClothingSubCategory: String, CaseIterable, Codable {
     var identifier: String { rawValue }
     
     var displayName: String {
-        // Here we could add specialized localization if needed, 
-        // but for now we'll use rawValue as a fallback or actual content
-        // To be thorough, we should ideally localize these too.
-        // For this task, I will keep them as is but you could easily add keys.
-        return rawValue
+        "subcategory_\(rawValue)".localized
+    }
+    
+    static func from(identifier: String) -> ClothingSubCategory? {
+        return allCases.first { $0.identifier == identifier }
     }
 }
 
@@ -78,12 +78,7 @@ enum Season: String, CaseIterable, Codable, Identifiable {
     var identifier: String { rawValue }
     
     var displayName: String {
-        switch self {
-        case .spring: return "season_spring".localized
-        case .summer: return "season_summer".localized
-        case .autumn: return "season_autumn".localized
-        case .winter: return "season_winter".localized
-        }
+        "season_\(rawValue)".localized
     }
     
     static func from(identifier: String) -> Season? {
@@ -99,21 +94,7 @@ enum ClothingColor: String, CaseIterable, Codable, Identifiable {
     var identifier: String { rawValue }
     
     var displayName: String {
-        switch self {
-        case .white: return "白色".localized // We should ideally use keys like "color_white"
-        case .black: return "黑色".localized
-        case .gray: return "灰色".localized
-        case .red: return "红色".localized
-        case .blue: return "蓝色".localized
-        case .green: return "绿色".localized
-        case .yellow: return "黄色".localized
-        case .brown: return "棕色".localized
-        case .pink: return "粉色".localized
-        case .purple: return "紫色".localized
-        case .orange: return "橙色".localized
-        case .navy: return "藏青色".localized
-        case .beige: return "米色".localized
-        }
+        "color_\(rawValue)".localized
     }
     
     static func from(identifier: String) -> ClothingColor? {
@@ -129,31 +110,15 @@ enum ClothingMaterial: String, CaseIterable, Codable, Identifiable {
     var identifier: String { rawValue }
     
     var displayName: String {
-        switch self {
-        case .cotton: return "棉".localized
-        case .polyester: return "涤纶".localized
-        case .wool: return "羊毛".localized
-        case .silk: return "真丝".localized
-        case .linen: return "亚麻".localized
-        case .denim: return "牛仔布".localized
-        case .leather: return "皮革".localized
-        case .nylon: return "尼龙".localized
-        case .cashmere: return "羊绒".localized
-        case .blend: return "混纺".localized
-        }
+        "material_\(rawValue)".localized
     }
     
     var careInstructions: String {
-        switch self {
-        case .cotton: return "建议冷水机洗，可低温烘干".localized
-        case .wool, .cashmere: return "建议冷水手洗或干洗，平铺晾干".localized
-        case .silk: return "建议干洗或专用洗涤剂手洗，不可暴晒".localized
-        case .linen: return "建议手洗或轻柔机洗，易皱需熨烫".localized
-        case .leather: return "不可水洗，需专业皮革护理".localized
-        case .denim: return "建议反面冷水洗涤，防止褪色".localized
-        case .polyester, .nylon: return "常规机洗，低温熨烫".localized
-        case .blend: return "参照洗标，通常可机洗".localized
-        }
+        "care_instruction_\(rawValue)".localized
+    }
+    
+    static func from(identifier: String) -> ClothingMaterial? {
+        return allCases.first { $0.identifier == identifier }
     }
 }
 

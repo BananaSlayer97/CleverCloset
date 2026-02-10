@@ -1,15 +1,22 @@
 import SwiftUI
+import Combine
 
 // MARK: - 语言管理器
 
 /// 语言管理器，支持应用内动态切换语言
 class LanguageManager: ObservableObject {
-    @AppStorage("app_language") var selectedLanguage: String = "auto" // "auto", "en", "zh-Hans"
+    @Published var selectedLanguage: String {
+        didSet {
+            UserDefaults.standard.set(selectedLanguage, forKey: "app_language")
+        }
+    }
     
     static let shared = LanguageManager()
     
     // 私有化初始化，确保单例
-    private init() {}
+    private init() {
+        self.selectedLanguage = UserDefaults.standard.string(forKey: "app_language") ?? "auto"
+    }
     
     /// 当前使用的 Bundle
     var bundle: Bundle {
@@ -41,7 +48,7 @@ class LanguageManager: ObservableObject {
         
         var displayName: String {
             switch self {
-            case .auto: return L10n.Settings.auto.localized
+            case .auto: return L10n.Settings.auto
             case .en: return "English"
             case .zhHans: return "简体中文"
             }
@@ -228,6 +235,11 @@ enum L10n {
         static var setDate: String { "add_clothing_set_date".localized }
         static var purchaseDate: String { "add_clothing_purchase_date".localized }
         static var purchaseLocation: String { "add_clothing_purchase_location".localized }
+        static var applicableSeasons: String { "add_clothing_applicable_seasons".localized }
+        static var saveFailed: String { "add_clothing_save_failed".localized }
+        static var ok: String { "add_clothing_ok".localized }
+        static var errorNoAIConfig: String { "add_clothing_error_no_ai_config".localized }
+        static var errorAIRecognitionFailed: String { "add_clothing_error_ai_recognition_failed".localized }
     }
     
     // MARK: - 详情

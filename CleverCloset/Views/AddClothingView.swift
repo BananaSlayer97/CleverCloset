@@ -92,16 +92,16 @@ struct AddClothingView: View {
         .onChange(of: photosPickerItem) { newItem in
             handlePhotosPickerChange(newItem)
         }
-        .alert("保存失败", isPresented: $showError) { Button("确定") {} } message: { Text(errorMessage) }
+        .alert(L10n.AddClothing.saveFailed, isPresented: $showError) { Button(L10n.AddClothing.ok) {} } message: { Text(errorMessage) }
     }
     
     private var header: some View {
         HStack {
-            Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
+            Button(L10n.General.cancel) { dismiss() }.keyboardShortcut(.cancelAction)
             Spacer()
-            Text("添加衣服").font(.headline)
+            Text(L10n.AddClothing.title).font(.headline)
             Spacer()
-            Button("保存") { saveClothing() }
+            Button(L10n.General.save) { saveClothing() }
                 .keyboardShortcut(.defaultAction)
                 .disabled(selectedImage == nil || isSaving)
         }
@@ -110,24 +110,24 @@ struct AddClothingView: View {
     
     private var basicInfoSection: some View {
         VStack(spacing: 12) {
-            Text("基本信息").font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+            Text(L10n.Detail.basicInfo).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
             HStack {
-                Text("类别").frame(width: 60, alignment: .leading)
+                Text(L10n.AddClothing.category).frame(width: 60, alignment: .leading)
                 Picker("", selection: $category) {
-                    ForEach(ClothingCategory.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(ClothingCategory.allCases, id: \.self) { Text($0.displayName).tag($0) }
                 }.labelsHidden()
             }
             HStack {
-                Text("子类别").frame(width: 60, alignment: .leading)
-                TextField("如:T恤、衬衫", text: $subCategory).textFieldStyle(.roundedBorder)
+                Text(L10n.AddClothing.subcategory).frame(width: 60, alignment: .leading)
+                TextField(L10n.AddClothing.subcategoryPlaceholder, text: $subCategory).textFieldStyle(.roundedBorder)
             }
             HStack {
-                Text("品牌").frame(width: 60, alignment: .leading)
-                TextField("可选", text: $brand).textFieldStyle(.roundedBorder)
+                Text(L10n.AddClothing.brand).frame(width: 60, alignment: .leading)
+                TextField(L10n.AddClothing.optional, text: $brand).textFieldStyle(.roundedBorder)
             }
             HStack {
-                Text("价格").frame(width: 60, alignment: .leading)
-                TextField("可选", text: $price).textFieldStyle(.roundedBorder)
+                Text(L10n.AddClothing.price).frame(width: 60, alignment: .leading)
+                TextField(L10n.AddClothing.optional, text: $price).textFieldStyle(.roundedBorder)
             }
         }
     }
@@ -135,21 +135,24 @@ struct AddClothingView: View {
     private var tagSections: some View {
         VStack(spacing: 20) {
             
-            tagModule(title: "适用季节", items: Season.allCases) { (season: Season) in
+    private var tagSections: some View {
+        VStack(spacing: 20) {
+            
+            tagModule(title: L10n.AddClothing.applicableSeasons, items: Season.allCases) { (season: Season) in
                 SeasonTagButton(season: season, isSelected: selectedSeasons.contains(season.identifier), action: {
                     if selectedSeasons.contains(season.identifier) { selectedSeasons.remove(season.identifier) }
                     else { selectedSeasons.insert(season.identifier) }
                 })
             }
             Divider()
-            tagModule(title: "颜色", items: ClothingColor.allCases) { (color: ClothingColor) in
+            tagModule(title: L10n.AddClothing.colors, items: ClothingColor.allCases) { (color: ClothingColor) in
                 ColorTagButton(color: color, isSelected: selectedColors.contains(color.identifier), action: {
                     if selectedColors.contains(color.identifier) { selectedColors.remove(color.identifier) }
                     else { selectedColors.insert(color.identifier) }
                 })
             }
             Divider()
-            tagModule(title: "材质", items: ClothingMaterial.allCases) { (material: ClothingMaterial) in
+            tagModule(title: L10n.AddClothing.materials, items: ClothingMaterial.allCases) { (material: ClothingMaterial) in
                 MaterialTagButton(material: material, isSelected: selectedMaterials.contains(material.identifier), action: {
                     if selectedMaterials.contains(material.identifier) { selectedMaterials.remove(material.identifier) }
                     else { selectedMaterials.insert(material.identifier) }
@@ -191,14 +194,14 @@ struct AddClothingView: View {
     
     private func performAIRecognition(image: PlatformImage) {
         guard AIConfigManager.shared.isCurrentProviderConfigured else {
-            recognitionError = "未配置 AI API Key"; return
+            recognitionError = L10n.AddClothing.errorNoAIConfig; return
         }
         isRecognizing = true; recognitionError = nil
         Task {
             if let result = await AIRecognitionService.shared.recognizeClothing(image: image) {
                 await MainActor.run { applyRecognitionResult(result); isRecognizing = false }
             } else {
-                await MainActor.run { recognitionError = "识别失败"; isRecognizing = false }
+                await MainActor.run { recognitionError = L10n.AddClothing.errorAIRecognitionFailed; isRecognizing = false }
             }
         }
     }
@@ -219,9 +222,19 @@ struct AddClothingView: View {
     }
     
     private func applyRecognitionResult(_ result: AIRecognitionResult) {
-        if let cat = ClothingCategory.allCases.first(where: { $0.identifier == result.category }) { category = cat }
-        subCategory = result.subCategory; brand = result.brand ?? ""
-        selectedSeasons = Set(result.season); selectedColors = Set(result.colors); selectedMaterials = Set(result.materials)
+        if let cat = ClothingCategory.from(identifier: result.category) { category = cat }
+        
+        // Try to match subCategory identifier to our enum for localization
+        if let subCat = ClothingSubCategory.from(identifier: result.subCategory) {
+            subCategory = subCat.displayName
+        } else {
+            subCategory = result.subCategory
+        }
+        
+        brand = result.brand ?? ""
+        selectedSeasons = Set(result.season)
+        selectedColors = Set(result.colors)
+        selectedMaterials = Set(result.materials)
     }
     
     private func performBackgroundRemoval() {

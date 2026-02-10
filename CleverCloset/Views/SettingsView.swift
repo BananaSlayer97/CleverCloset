@@ -13,6 +13,8 @@ struct SettingsView: View {
     @State private var showSaveAlert = false
     @State private var alertMessage = ""
     
+    @ObservedObject private var languageManager = LanguageManager.shared
+    
     @State private var selectedProvider = AIConfigManager.shared.currentProvider
     @State private var aiConfigs: [AIProvider: EditableAIConfig] = [:]
     
@@ -131,7 +133,7 @@ struct SettingsView: View {
                                     .font(AppFonts.body())
                                     .foregroundColor(.secondary)
                                 Spacer()
-                                Picker("", selection: LanguageManager.shared.$selectedLanguage) {
+                                Picker("", selection: $languageManager.selectedLanguage) {
                                     ForEach(LanguageManager.Language.allCases) { lang in
                                         Text(lang.displayName).tag(lang.rawValue)
                                     }

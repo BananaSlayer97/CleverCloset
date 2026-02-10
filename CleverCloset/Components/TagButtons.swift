@@ -26,7 +26,7 @@ struct ColorTagButton: View {
                             .stroke(Color.primary.opacity(0.2), lineWidth: 1)
                     )
                 
-                Text(color.rawValue)
+                Text(color.displayName)
                     .font(AppFonts.caption())
             }
             .padding(.horizontal, 12)
@@ -83,7 +83,7 @@ struct SeasonTagButton: View {
                     .font(.system(size: 11))
                     .foregroundColor(isSelected ? seasonColor : .secondary)
                 
-                Text(season.rawValue)
+                Text(season.displayName)
                     .font(AppFonts.caption())
             }
             .padding(.horizontal, 12)
@@ -118,7 +118,7 @@ struct MaterialTagButton: View {
     
     var body: some View {
         Button(action: action) {
-            Text(material.rawValue)
+            Text(material.displayName)
                 .font(AppFonts.caption())
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)

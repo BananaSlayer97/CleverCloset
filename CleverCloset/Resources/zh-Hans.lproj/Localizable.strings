@@ -188,6 +188,11 @@
 "add_clothing_set_date" = "设置日期";
 "add_clothing_purchase_date" = "购买日期";
 "add_clothing_purchase_location" = "购买地点";
+"add_clothing_applicable_seasons" = "适用季节";
+"add_clothing_save_failed" = "保存失败";
+"add_clothing_ok" = "确定";
+"add_clothing_error_no_ai_config" = "未配置 AI API Key";
+"add_clothing_error_ai_recognition_failed" = "识别失败";
 
 // MARK: - 衣物详情
 
@@ -213,6 +218,80 @@
 "detail_days_since_last_worn" = "距今天数";
 "detail_days_owned" = "拥有时长";
 "detail_no_records_found" = "尚无穿着记录";
+
+// MARK: - 衣物属性
+"category_top" = "上装";
+"category_bottom" = "下装";
+"category_dress" = "裙装";
+"category_outerwear" = "外套";
+"category_shoes" = "鞋子";
+"category_accessory" = "配饰";
+
+"subcategory_tShirt" = "T恤";
+"subcategory_shirt" = "衬衫";
+"subcategory_sweater" = "毛衣";
+"subcategory_hoodie" = "卫衣";
+"subcategory_vest" = "背心";
+"subcategory_tank" = "吊带";
+"subcategory_jeans" = "牛仔裤";
+"subcategory_trousers" = "西裤";
+"subcategory_shorts" = "短裤";
+"subcategory_slacks" = "休闲裤";
+"subcategory_leggings" = "紧身裤";
+"subcategory_dress" = "连衣裙";
+"subcategory_skirt" = "半身裙";
+"subcategory_pleatedSkirt" = "百褶裙";
+"subcategory_aLineSkirt" = "A字裙";
+"subcategory_jacket" = "夹克";
+"subcategory_coat" = "大衣";
+"subcategory_downJacket" = "羽绒服";
+"subcategory_trenchCoat" = "风衣";
+"subcategory_sneakers" = "运动鞋";
+"subcategory_boots" = "靴子";
+"subcategory_sandals" = "凉鞋";
+"subcategory_heels" = "高跟鞋";
+"subcategory_loafers" = "乐福鞋";
+
+"season_spring" = "春";
+"season_summer" = "夏";
+"season_autumn" = "秋";
+"season_winter" = "冬";
+
+"color_white" = "白色";
+"color_black" = "黑色";
+"color_gray" = "灰色";
+"color_red" = "红色";
+"color_blue" = "蓝色";
+"color_green" = "绿色";
+"color_yellow" = "黄色";
+"color_brown" = "棕色";
+"color_pink" = "粉色";
+"color_purple" = "紫色";
+"color_orange" = "橙色";
+"color_navy" = "藏青色";
+"color_beige" = "米色";
+
+"material_cotton" = "棉";
+"material_polyester" = "涤纶";
+"material_wool" = "羊毛";
+"material_silk" = "真丝";
+"material_linen" = "亚麻";
+"material_denim" = "牛仔布";
+"material_leather" = "皮革";
+"material_nylon" = "尼龙";
+"material_cashmere" = "羊绒";
+"material_blend" = "混纺";
+
+"care_instruction_cotton" = "建议冷水机洗，可低温烘干";
+"care_instruction_wool" = "建议冷水手洗或干洗，平铺晾干";
+"care_instruction_cashmere" = "建议冷水手洗或干洗，平铺晾干";
+"care_instruction_silk" = "建议干洗或专用洗涤剂手洗，不可暴晒";
+"care_instruction_linen" = "建议手洗或轻柔机洗，易皱需熨烫";
+"care_instruction_leather" = "不可水洗，需专业皮革护理";
+"care_instruction_denim" = "建议反面冷水洗涤，防止褪色";
+"care_instruction_polyester" = "常规机洗，低温熨烫";
+"care_instruction_nylon" = "常规机洗，低温熨烫";
+"care_instruction_blend" = "参照洗标，通常可机洗";
 
 // MARK: - 穿搭日记
 
