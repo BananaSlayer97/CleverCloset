@@ -26,6 +26,11 @@ struct AddClothingView: View {
     @State private var isShowingImagePicker = false
     @State private var isRecognizing = false
     @State private var recognitionError: String?
+    @State private var recognitionType: RecognitionType = .ai
+    
+    enum RecognitionType {
+        case ai, local
+    }
     
     @State private var category: ClothingCategory = .top
     @State private var subCategory: String = ""
@@ -60,16 +65,27 @@ struct AddClothingView: View {
                 Divider()
                 ScrollView {
                     VStack(spacing: 16) {
-                        AIRecognitionStatusView(isRecognizing: isRecognizing, error: recognitionError, onRetry: {
-                            if let img = selectedImage { performAIRecognition(image: img) }
-                        })
+                        RecognitionStatusView(
+                            isRecognizing: isRecognizing,
+                            statusMessage: recognitionType == .local ? "正在进行本地 Vision 识别..." : "AI 正在识别中...",
+                            error: recognitionError,
+                            onRetry: {
+                                if let img = selectedImage { 
+                                    if recognitionType == .local {
+                                        performLocalRecognition(image: img)
+                                    } else {
+                                        performAIRecognition(image: img)
+                                    }
+                                }
+                            })
                         
                         ImagePickerSection(
                             selectedImage: $selectedImage,
                             originalImage: $originalImage,
                             isRecognizing: isRecognizing,
                             onPickImage: openImagePicker,
-                            onRetryRecognition: { if let img = selectedImage { performAIRecognition(image: img) } }
+                            onRetryRecognition: { if let img = selectedImage { performAIRecognition(image: img) } },
+                            onLocalRecognition: { if let img = selectedImage { performLocalRecognition(image: img) } }
                         )
                         .overlay {
                             #if !os(macOS)
@@ -233,6 +249,7 @@ struct AddClothingView: View {
         guard AIConfigManager.shared.isCurrentProviderConfigured else {
             recognitionError = L10n.AddClothing.errorNoAIConfig; return
         }
+        recognitionType = .ai
         isRecognizing = true; recognitionError = nil
         Task {
             if let result = await AIRecognitionService.shared.recognizeClothing(image: image) {
@@ -241,6 +258,26 @@ struct AddClothingView: View {
                 await MainActor.run { recognitionError = L10n.AddClothing.errorAIRecognitionFailed; isRecognizing = false }
             }
         }
+    }
+    
+    private func performLocalRecognition(image: PlatformImage) {
+        recognitionType = .local
+        isRecognizing = true; recognitionError = nil
+        Task {
+            if let result = await LocalVisionService.shared.recognize(image: image) {
+                await MainActor.run { applyLocalResult(result); isRecognizing = false }
+            } else {
+                await MainActor.run { recognitionError = "本地识别未发现匹配项"; isRecognizing = false }
+            }
+        }
+    }
+    
+    private func applyLocalResult(_ result: LocalVisionResult) {
+        if let cat = ClothingCategory.from(identifier: result.category) { category = cat }
+        if let subCat = ClothingSubCategory.from(identifier: result.subCategory) {
+            subCategory = subCat.displayName
+        }
+        selectedColors = Set(result.colors)
     }
     
     private func handlePhotosPickerChange(_ item: PhotosPickerItem?) {

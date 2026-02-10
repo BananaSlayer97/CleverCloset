@@ -12,9 +12,10 @@ import AppKit
 import UIKit
 #endif
 
-// MARK: - AI 识别状态视图
-struct AIRecognitionStatusView: View {
+// MARK: - 识别状态视图
+struct RecognitionStatusView: View {
     let isRecognizing: Bool
+    let statusMessage: String
     let error: String?
     let onRetry: () -> Void
     
@@ -23,14 +24,14 @@ struct AIRecognitionStatusView: View {
             if isRecognizing {
                 HStack(spacing: 12) {
                     ProgressView().scaleEffect(0.8)
-                    Text("AI 正在识别中...").font(AppFonts.body()).foregroundColor(.secondary)
+                    Text(statusMessage).font(AppFonts.body()).foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity).padding().background(AppColors.primary.opacity(0.1)).cornerRadius(12)
             } else if let error = error {
                 HStack(spacing: 12) {
                     Image(systemName: "exclamationmark.triangle").foregroundColor(.orange)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("AI 识别失败").font(AppFonts.headline())
+                        Text("识别失败").font(AppFonts.headline())
                         Text(error).font(AppFonts.caption()).foregroundColor(.secondary)
                     }
                     Spacer()
@@ -49,6 +50,7 @@ struct ImagePickerSection: View {
     var isRecognizing: Bool
     var onPickImage: () -> Void
     var onRetryRecognition: () -> Void
+    var onLocalRecognition: () -> Void
     
     var body: some View {
         VStack(spacing: 12) {
@@ -73,7 +75,8 @@ struct ImagePickerSection: View {
         HStack {
             Button("重新选择", action: onPickImage).buttonStyle(.bordered)
             if !isRecognizing {
-                Button("重新识别", action: onRetryRecognition).buttonStyle(.bordered)
+                Button("AI 识别", action: onRetryRecognition).buttonStyle(.bordered)
+                Button("本地识别", action: onLocalRecognition).buttonStyle(.bordered)
             }
         }
     }
