@@ -25,7 +25,7 @@ struct GradientStatCard: View {
                     .foregroundColor(.white.opacity(0.9))
                 Spacer()
                 Image(systemName: "arrow.up.right")
-                    .font(.caption)
+                    .font(AppFonts.caption())
                     .foregroundColor(.white.opacity(0.6))
             }
             

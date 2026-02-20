@@ -55,11 +55,11 @@ struct SmallWidgetView: View {
             }
             
             Text("今日穿搭")
-                .font(.caption)
+                .font(AppFonts.caption())
                 .foregroundStyle(.secondary)
             
             Text(recommendation.reason)
-                .font(.system(size: 12, weight: .bold))
+                .font(AppFonts.caption(12).bold())
                 .lineLimit(2)
         }
     }
@@ -73,10 +73,10 @@ struct MediumWidgetView: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("今日推荐")
-                    .font(.headline)
+                    .font(AppFonts.headline())
                     .foregroundStyle(.primary)
                 Text(recommendation.reason)
-                    .font(.caption)
+                    .font(AppFonts.caption())
                     .foregroundStyle(.secondary)
                     .lineLimit(3)
                 Spacer()
@@ -109,10 +109,10 @@ struct EmptyWidgetView: View {
                 .font(.largeTitle)
                 .foregroundStyle(.orange)
             Text("暂无推荐")
-                .font(.caption)
+                .font(AppFonts.caption())
                 .foregroundStyle(.secondary)
             Text("打开 App 获取灵感")
-                .font(.system(size: 10))
+                .font(AppFonts.caption(10))
                 .foregroundStyle(.secondary.opacity(0.8))
         }
     }

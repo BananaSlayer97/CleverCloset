@@ -122,16 +122,24 @@ struct ContentView: View {
             // 切换到衣橱 Tab
             selectedSidebar = .closet
             
-            // 查找并选中衣物
-            // 注意：这里需要从 viewContext 中 fetch，简单起见我们尝试遍历或 fetch
-            let request: NSFetchRequest<ClothingItem> = ClothingItem.fetchRequest()
-            request.predicate = NSPredicate(format: "id == %@", uuid as CVarArg)
-            request.fetchLimit = 1
-            
-            if let item = try? viewContext.fetch(request).first {
-                // 延迟一点以等待 Tab 切换动画
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    selectedItem = item
+            Task {
+                var fetchedItem: ClothingItem?
+                // 切换到后台进行耗时的 Fetch，避免阻塞主线程响应
+                await viewContext.perform {
+                    let request: NSFetchRequest<ClothingItem> = ClothingItem.fetchRequest()
+                    request.predicate = NSPredicate(format: "id == %@", uuid as CVarArg)
+                    request.fetchLimit = 1
+                    fetchedItem = try? viewContext.fetch(request).first
+                }
+                
+                if let item = fetchedItem {
+                    // 切回主线程更新 UI
+                    await MainActor.run {
+                        // 延迟一点以等待 Tab 切换动画
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            selectedItem = item
+                        }
+                    }
                 }
             }
         }

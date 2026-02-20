@@ -165,11 +165,13 @@ struct SemanticSearchSheet: View {
         }
         .onChange(of: isAnalyzing) { _, newValue in
             if newValue {
-                withAnimation(.linear(duration: 4).repeatForever(autoreverses: false)) {
-                    backgroundHue = 360
+                withAnimation(.easeInOut(duration: 1.5)) {
+                    backgroundHue = 90 // Just a gentle shift, not infinite spin
                 }
             } else {
-                backgroundHue = 0
+                withAnimation(.easeInOut(duration: 1.0)) {
+                    backgroundHue = 0
+                }
             }
         }
     }

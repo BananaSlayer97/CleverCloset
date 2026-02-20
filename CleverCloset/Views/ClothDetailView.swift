@@ -214,7 +214,7 @@ struct ClothDetailView: View {
     
     private func attributeTag(_ text: String, icon: String) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: icon).font(.system(size: 11))
+            Image(systemName: icon).font(AppFonts.caption(11))
             Text(text).font(AppFonts.caption())
         }
         .padding(.horizontal, 12)

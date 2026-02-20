@@ -66,19 +66,19 @@ struct ClothesListView: View {
             HStack(spacing: 16) {
                 Button(action: { withAnimation(.easeInOut) { viewMode = viewMode == .list ? .grid : .list } }) {
                     Image(systemName: viewMode == .list ? "square.grid.2x2" : "list.bullet")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(AppFonts.body().weight(.medium))
                 }
                 .foregroundColor(AppColors.primary)
                 
                 Button(action: { showFilterSheet = true }) {
                     Image(systemName: filter.isFiltering ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(AppFonts.body().weight(.medium))
                 }
                 .foregroundColor(filter.isFiltering ? AppColors.primary : .secondary)
                 
                 Button(action: { showSemanticSearch = true }) {
                     Image(systemName: "sparkles")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(AppFonts.body().weight(.medium))
                         .symbolEffect(.pulse)
                 }
                 .foregroundColor(AppColors.primary)
@@ -88,7 +88,7 @@ struct ClothesListView: View {
                     Button(action: { showBatchImportSheet = true }) { Label(L10n.Closet.batchImport, systemImage: "square.grid.3x3") }
                 } label: {
                     Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 22))
+                        .font(AppFonts.title(22))
                         .foregroundColor(AppColors.primary)
                         .symbolEffect(.bounce, value: showAddSheet)
                 }
@@ -105,7 +105,7 @@ struct ClothesListView: View {
                 
                 VStack(spacing: 20) {
                     Image(systemName: "arrow.down.circle.fill")
-                        .font(.system(size: 80))
+                        .font(AppFonts.title(80))
                         .foregroundStyle(AppColors.gradientPrimary)
                         .symbolEffect(.bounce.up.byLayer, options: .repeating)
                     

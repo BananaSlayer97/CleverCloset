@@ -186,7 +186,7 @@ extension View {
                 Text(error.errorDescription ?? "未知错误")
                 if let suggestion = error.recoverySuggestion {
                     Text(suggestion)
-                        .font(.caption)
+                        .font(AppFonts.caption())
                         .foregroundColor(.secondary)
                 }
             }

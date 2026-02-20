@@ -107,33 +107,42 @@ class BatchAddingService: ObservableObject {
                 items[index].status = .processing
                 let image = items[index].originalImage
                 
-                            if localRes.isConfident {
-                                result = AIRecognitionResult(
-                                    category: localRes.category,
-                                    subCategory: localRes.subCategory,
-                                    season: ["spring", "summer", "autumn", "winter"],
-                                    colors: localRes.colors,
-                                    materials: [],
-                                    brand: nil,
-                                    style: nil,
-                                    fit: nil,
-                                    occasion: nil,
-                                    pattern: nil,
-                                    description: "本地 Vision 识别结果",
-                                    cutoutImageBase64: nil
-                                )
-                            } else {
-                                // 置信度低，标记为需要 AI 进一步识别
-                                result = nil
-                            }
+                group.addTask {
+                    var result: AIRecognitionResult?
+                    
+                    if let localRes = await LocalVisionService.shared.recognize(image: image) {
+                        if localRes.isConfident {
+                            result = AIRecognitionResult(
+                                category: localRes.category,
+                                subCategory: localRes.subCategory,
+                                season: ["spring", "summer", "autumn", "winter"],
+                                colors: localRes.colors,
+                                materials: [],
+                                brand: nil,
+                                style: nil,
+                                fit: nil,
+                                occasion: nil,
+                                pattern: nil,
+                                description: "本地 Vision 识别结果",
+                                cutoutImageBase64: nil
+                            )
                         } else {
+                            // 置信度低，标记为需要 AI 进一步识别或者失败
                             result = nil
                         }
                     } else {
-                        // 使用云端 AI 识别
+                        result = nil
+                    }
+                    
+                    // 如果本地识别失败且当前模式允许，这里本可以调用云端 AI，
+                    // 但原逻辑中我们只保留了识别失败的状态，或者在此处强制云端识别。
+                    // 默认兼容原来的简单 fallback：
+                    if result == nil {
+                        // 使用云端 AI 识别 (假设允许 fallback)
                         result = await AIRecognitionService.shared.recognizeClothing(image: image)
                     }
                     
+                    // 目前批量不包含后台抠图
                     let processedImage: PlatformImage? = nil
                     return (index, result, processedImage)
                 }
@@ -157,8 +166,8 @@ class BatchAddingService: ObservableObject {
         // 继续处理下一批
         await processNextBatch()
     }
-    
-    /// 移除项目
+
+/// 移除项目
     func removeItem(at index: Int) {
         guard items.indices.contains(index) else { return }
         items.remove(at: index)

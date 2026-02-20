@@ -79,8 +79,10 @@ struct MeshGradientBackground: View {
                     }
             )
             .onAppear {
-                withAnimation(.linear(duration: 20).repeatForever(autoreverses: false)) {
-                    t = 2 * .pi
+                // Instead of a constant repeatForever CPU drain, we use a single smooth transition to a rest state.
+                // It reacts primarily to user interaction (dragOffset).
+                withAnimation(.easeOut(duration: 5.0)) {
+                    t = 2.0
                 }
             }
             

@@ -64,7 +64,7 @@ struct ImagePickerSection: View {
     
     var body: some View {
         VStack(spacing: 12) {
-            Text("选择图片").font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+            Text("选择图片").font(AppFonts.headline()).frame(maxWidth: .infinity, alignment: .leading)
             
             if let image = selectedImage {
                 imagePreview(image)
@@ -95,8 +95,8 @@ struct ImagePickerSection: View {
         Button(action: onPickImage) {
             VStack(spacing: 12) {
                 Image(systemName: "photo.badge.plus").font(.system(size: 48)).foregroundColor(.secondary)
-                Text("点击选择图片").font(.headline).foregroundColor(.secondary)
-                Text("支持 JPG、PNG 格式").font(.caption).foregroundColor(.secondary)
+                Text("点击选择图片").font(AppFonts.headline()).foregroundColor(.secondary)
+                Text("支持 JPG、PNG 格式").font(AppFonts.caption()).foregroundColor(.secondary)
             }
             .frame(maxWidth: .infinity).frame(height: 200).background(Color.secondary.opacity(0.1)).cornerRadius(12)
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(style: StrokeStyle(lineWidth: 2, dash: [8])).foregroundColor(.secondary.opacity(0.3)))
