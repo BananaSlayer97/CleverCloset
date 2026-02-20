@@ -16,6 +16,7 @@ import UIKit
 // MARK: - 单个图片卡片
 struct BatchItemCard: View {
     let item: BatchImportItem
+    var onEdit: () -> Void
     
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -40,25 +41,46 @@ struct BatchItemCard: View {
                         let msg = error
                         Text(msg.count > 20 ? String(msg.prefix(20)) + "..." : msg)
                             .font(.caption).multilineTextAlignment(.center).foregroundColor(.white).padding(4)
+                        
+                        Button(action: onEdit) {
+                            HStack {
+                                Image(systemName: "pencil.circle")
+                                Text("手动修正")
+                            }
+                            .font(.caption).padding(4).background(.white).foregroundColor(.red).cornerRadius(4)
+                        }
                     }
                 case .success:
-                    if item.processedImage != nil {
-                        VStack {
-                            HStack {
-                                Spacer()
+                    VStack {
+                        HStack {
+                            Spacer()
+                            Button(action: onEdit) {
+                                Image(systemName: "pencil").foregroundColor(.white).padding(6)
+                                    .background(Circle().fill(Color.blue))
+                            }
+                            
+                            if item.processedImage != nil {
                                 Image(systemName: "wand.and.stars").foregroundColor(.white).padding(6)
                                     .background(Circle().fill(Color.purple))
                             }
-                            Spacer()
-                        }.padding(4)
-                    }
+                        }
+                        Spacer()
+                    }.padding(4)
                 }
             }
             
             // 信息区域
             VStack(alignment: .leading, spacing: 2) {
                 if let result = item.result {
-                    Text(result.subCategory).font(.headline)
+                    HStack {
+                        Text(result.subCategory).font(.headline)
+                        Spacer()
+                        // 来源图标
+                        Image(systemName: result.description == "本地 Vision 识别结果" ? "eye.fill" : "sparkles")
+                            .font(.system(size: 10))
+                            .foregroundColor(.secondary)
+                    }
+                    
                     HStack {
                         Text(result.category).font(.caption).padding(.horizontal, 6).padding(.vertical, 2).background(Color.blue.opacity(0.1)).cornerRadius(4)
                         if let brand = result.brand {

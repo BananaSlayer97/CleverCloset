@@ -43,6 +43,11 @@ class BatchAddingService: ObservableObject {
     
     @Published var items: [BatchImportItem] = []
     @Published var isProcessing = false
+    @Published var recognitionMode: RecognitionMode = AIConfigManager.shared.defaultRecognitionMode == .ai ? .ai : .local
+    
+    enum RecognitionMode {
+        case ai, local
+    }
     
     // 配置
     private let maxConcurrentTasks = 2
@@ -102,13 +107,34 @@ class BatchAddingService: ObservableObject {
                 items[index].status = .processing
                 let image = items[index].originalImage
                 
-                group.addTask {
-                    // 1. 并发执行 AI 识别
-                    let result = await AIRecognitionService.shared.recognizeClothing(image: image)
+                            if localRes.isConfident {
+                                result = AIRecognitionResult(
+                                    category: localRes.category,
+                                    subCategory: localRes.subCategory,
+                                    season: ["spring", "summer", "autumn", "winter"],
+                                    colors: localRes.colors,
+                                    materials: [],
+                                    brand: nil,
+                                    style: nil,
+                                    fit: nil,
+                                    occasion: nil,
+                                    pattern: nil,
+                                    description: "本地 Vision 识别结果",
+                                    cutoutImageBase64: nil
+                                )
+                            } else {
+                                // 置信度低，标记为需要 AI 进一步识别
+                                result = nil
+                            }
+                        } else {
+                            result = nil
+                        }
+                    } else {
+                        // 使用云端 AI 识别
+                        result = await AIRecognitionService.shared.recognizeClothing(image: image)
+                    }
                     
-                    // 2. 并发执行去背 - 已移除，移动到详情页
                     let processedImage: PlatformImage? = nil
-                    
                     return (index, result, processedImage)
                 }
             }
@@ -116,11 +142,14 @@ class BatchAddingService: ObservableObject {
             for await (index, result, processedImage) in group {
                 if let result = result {
                     items[index].result = result
-                    // 如果去背成功，更新图片；否则保留原图
                     items[index].processedImage = processedImage
                     items[index].status = .success
                 } else {
-                    items[index].status = .failed("识别失败")
+                    if self.recognitionMode == .local {
+                        items[index].status = .failed("本地识别信心不足，建议手动 AI 识别")
+                    } else {
+                        items[index].status = .failed("识别失败")
+                    }
                 }
             }
         }

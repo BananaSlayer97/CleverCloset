@@ -16,6 +16,7 @@ struct SettingsView: View {
     @ObservedObject private var languageManager = LanguageManager.shared
     
     @State private var selectedProvider = AIConfigManager.shared.currentProvider
+    @State private var defaultRecognitionMode = AIConfigManager.shared.defaultRecognitionMode
     @State private var aiConfigs: [AIProvider: EditableAIConfig] = [:]
     
     @State private var showBackupExporter = false
@@ -80,6 +81,20 @@ struct SettingsView: View {
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
+                        }
+                        
+                        Divider().opacity(0.1)
+                        
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("默认识别模式")
+                                .font(AppFonts.body())
+                                .foregroundColor(.secondary)
+                            
+                            Picker("", selection: $defaultRecognitionMode) {
+                                Text("本地 Vision").tag(AIConfigManager.RecognitionMode.local)
+                                Text("云端 AI").tag(AIConfigManager.RecognitionMode.ai)
+                            }
+                            .pickerStyle(.segmented)
                         }
                         
                         if aiConfigs[selectedProvider] != nil {
@@ -262,6 +277,7 @@ struct SettingsView: View {
     private func saveSettings() {
         KeychainManager.shared.weatherAPIKey = weatherAPIKey.isEmpty ? nil : weatherAPIKey
         AIConfigManager.shared.currentProvider = selectedProvider
+        AIConfigManager.shared.defaultRecognitionMode = defaultRecognitionMode
         for (provider, config) in aiConfigs {
             AIConfigManager.shared.setAPIKey(config.apiKey, for: provider)
             AIConfigManager.shared.setModel(config.model.isEmpty ? nil : config.model, for: provider)

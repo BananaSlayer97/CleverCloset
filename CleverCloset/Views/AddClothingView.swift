@@ -20,13 +20,16 @@ struct AddClothingView: View {
     @Environment(\.dismiss) private var dismiss
     
     let initialImage: PlatformImage?
+    let prefilledResult: AIRecognitionResult?
+    var onSaveSuccess: (() -> Void)?
     
     @State private var selectedImage: PlatformImage?
     @State private var originalImage: PlatformImage?
     @State private var isShowingImagePicker = false
     @State private var isRecognizing = false
     @State private var recognitionError: String?
-    @State private var recognitionType: RecognitionType = .ai
+    @State private var recognitionType: RecognitionType = AIConfigManager.shared.defaultRecognitionMode == .ai ? .ai : .local
+    @State private var lowConfidenceWarning = false
     
     enum RecognitionType {
         case ai, local
@@ -54,8 +57,10 @@ struct AddClothingView: View {
     @State private var errorMessage = ""
     @StateObject private var particleVM = ParticleViewModel()
     
-    init(initialImage: PlatformImage? = nil) {
+    init(initialImage: PlatformImage? = nil, prefilledResult: AIRecognitionResult? = nil, onSaveSuccess: (() -> Void)? = nil) {
         self.initialImage = initialImage
+        self.prefilledResult = prefilledResult
+        self.onSaveSuccess = onSaveSuccess
     }
     
     var body: some View {
@@ -69,6 +74,7 @@ struct AddClothingView: View {
                             isRecognizing: isRecognizing,
                             statusMessage: recognitionType == .local ? "正在进行本地 Vision 识别..." : "AI 正在识别中...",
                             error: recognitionError,
+                            suggestion: lowConfidenceWarning ? "识别置信度较低，建议尝试 AI 深度识别" : nil,
                             onRetry: {
                                 if let img = selectedImage { 
                                     if recognitionType == .local {
@@ -77,7 +83,8 @@ struct AddClothingView: View {
                                         performAIRecognition(image: img)
                                     }
                                 }
-                            })
+                            },
+                            onTryAI: { if let img = selectedImage { performAIRecognition(image: img) } })
                         
                         ImagePickerSection(
                             selectedImage: $selectedImage,
@@ -131,7 +138,22 @@ struct AddClothingView: View {
     
     private var basicInfoSection: some View {
         VStack(spacing: 16) {
-            Text(L10n.Detail.basicInfo).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+            HStack {
+                Text(L10n.Detail.basicInfo).font(.headline)
+                Spacer()
+                // 来源标签
+                HStack(spacing: 4) {
+                    Image(systemName: recognitionType == .local ? "eye.fill" : "sparkles")
+                    Text(recognitionType == .local ? "本地 Vision" : "云端 AI")
+                }
+                .font(.system(size: 10, weight: .bold))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(recognitionType == .local ? Color.green.opacity(0.1) : Color.blue.opacity(0.1))
+                .foregroundColor(recognitionType == .local ? .green : .blue)
+                .cornerRadius(8)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             HStack {
                 Text(L10n.AddClothing.category).frame(width: 60, alignment: .leading)
                 Picker("", selection: $category) {
@@ -228,7 +250,15 @@ struct AddClothingView: View {
     private func handleInitialImage() {
         if let img = initialImage {
             selectedImage = img; originalImage = img
-            performAIRecognition(image: img)
+            if let prefilled = prefilledResult {
+                applyRecognitionResult(prefilled)
+            } else {
+                if AIConfigManager.shared.defaultRecognitionMode == .local {
+                    performLocalRecognition(image: img)
+                } else {
+                    performAIRecognition(image: img)
+                }
+            }
         }
     }
     
@@ -237,7 +267,12 @@ struct AddClothingView: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.jpeg, .png, .heic]
         panel.begin { if $0 == .OK, let url = panel.url, let img = NSImage(contentsOf: url) {
-            selectedImage = img; originalImage = img; performAIRecognition(image: img)
+            selectedImage = img; originalImage = img
+            if AIConfigManager.shared.defaultRecognitionMode == .local {
+                performLocalRecognition(image: img)
+            } else {
+                performAIRecognition(image: img)
+            }
         }}
         #else
         // 在 iOS 上通常使用 PhotosPicker
@@ -250,6 +285,7 @@ struct AddClothingView: View {
             recognitionError = L10n.AddClothing.errorNoAIConfig; return
         }
         recognitionType = .ai
+        lowConfidenceWarning = false
         isRecognizing = true; recognitionError = nil
         Task {
             if let result = await AIRecognitionService.shared.recognizeClothing(image: image) {
@@ -262,10 +298,15 @@ struct AddClothingView: View {
     
     private func performLocalRecognition(image: PlatformImage) {
         recognitionType = .local
+        lowConfidenceWarning = false
         isRecognizing = true; recognitionError = nil
         Task {
             if let result = await LocalVisionService.shared.recognize(image: image) {
-                await MainActor.run { applyLocalResult(result); isRecognizing = false }
+                await MainActor.run { 
+                    applyLocalResult(result)
+                    lowConfidenceWarning = !result.isConfident
+                    isRecognizing = false 
+                }
             } else {
                 await MainActor.run { recognitionError = "本地识别未发现匹配项"; isRecognizing = false }
             }
@@ -288,7 +329,11 @@ struct AddClothingView: View {
                 await MainActor.run {
                     selectedImage = image
                     originalImage = image
-                    performAIRecognition(image: image)
+                    if AIConfigManager.shared.defaultRecognitionMode == .local {
+                        performLocalRecognition(image: image)
+                    } else {
+                        performAIRecognition(image: image)
+                    }
                     photosPickerItem = nil
                 }
             }
@@ -354,6 +399,7 @@ struct AddClothingView: View {
             }
             
             try? viewContext.save()
+            onSaveSuccess?()
             dismiss()
         }
     }

@@ -17,6 +17,7 @@ struct BatchImportView: View {
     @State private var isTargeted = false
     @State private var selectedItemID: IdentifiableUUID?
     @State private var photosPickerItems: [PhotosPickerItem] = []
+    @State private var editingItem: BatchImportItem?
     
     var body: some View {
         VStack(spacing: 0) {
@@ -49,19 +50,28 @@ struct BatchImportView: View {
             if service.isProcessing { ProgressView().controlSize(.small).padding(.trailing, 8) }
             
             #if os(macOS)
+            Picker("", selection: $service.recognitionMode) {
+                Text("AI 识别").tag(BatchAddingService.RecognitionMode.ai)
+                Text("本地 Vision").tag(BatchAddingService.RecognitionMode.local)
+            }
+            .pickerStyle(.segmented).frame(width: 200)
+            
             Button(action: openFilePanel) { Label("选择图片...", systemImage: "plus") }
                 .disabled(service.isProcessing)
             #else
-            } label: {
-                Image(systemName: "ellipsis.circle")
-            }
-            .padding(.trailing, 8)
-            
-            PhotosPicker(selection: $photosPickerItems, matching: .images) {
-                Label("选择图片...", systemImage: "plus")
-            }
-            .onChange(of: photosPickerItems) { _, newItems in
-                handlePhotosPickerChange(newItems)
+            HStack {
+                Picker("", selection: $service.recognitionMode) {
+                    Text("AI").tag(BatchAddingService.RecognitionMode.ai)
+                    Text("本地").tag(BatchAddingService.RecognitionMode.local)
+                }
+                .pickerStyle(.segmented).frame(width: 100)
+                
+                PhotosPicker(selection: $photosPickerItems, matching: .images) {
+                    Label("选择图片...", systemImage: "plus")
+                }
+                .onChange(of: photosPickerItems) { _, newItems in
+                    handlePhotosPickerChange(newItems)
+                }
             }
             .disabled(service.isProcessing)
             #endif
@@ -86,14 +96,20 @@ struct BatchImportView: View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 160, maximum: 200), spacing: 16)], spacing: 16) {
                 ForEach(service.items) { item in
-                    BatchItemCard(item: item)
-                        .onTapGesture { selectedItemID = IdentifiableUUID(uuid: item.id) }
+                    BatchItemCard(item: item, onEdit: {
+                        editingItem = item
+                    })
                 }
             }
             .padding()
         }
-        .sheet(item: $selectedItemID) { item in
-            EditBatchItemView(itemID: item.uuid)
+        .sheet(item: $editingItem) { item in
+            AddClothingView(initialImage: item.originalImage, prefilledResult: item.result) {
+                // onSaveSuccess 回调
+                if let index = service.items.firstIndex(where: { $0.id == item.id }) {
+                    service.removeItem(at: index)
+                }
+            }
         }
     }
     

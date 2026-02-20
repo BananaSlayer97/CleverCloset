@@ -102,6 +102,11 @@ class AIConfigManager {
     private let defaults = UserDefaults.standard
     private let providerKey = "com.clevercloset.ai.provider"
     private let configsKey = "com.clevercloset.ai.configs"
+    private let recognitionModeKey = "com.clevercloset.ai.defaultMode"
+    
+    enum RecognitionMode: String, Codable {
+        case ai, local
+    }
     
     private init() {}
     
@@ -201,5 +206,20 @@ class AIConfigManager {
     
     var isCurrentProviderConfigured: Bool {
         isConfigured(for: currentProvider)
+    }
+    
+    // MARK: - 模式管理
+    
+    var defaultRecognitionMode: RecognitionMode {
+        get {
+            guard let raw = defaults.string(forKey: recognitionModeKey),
+                  let mode = RecognitionMode(rawValue: raw) else {
+                return .local // 默认使用本地模式以获得更快的体验
+            }
+            return mode
+        }
+        set {
+            defaults.set(newValue.rawValue, forKey: recognitionModeKey)
+        }
     }
 }

@@ -17,10 +17,12 @@ struct RecognitionStatusView: View {
     let isRecognizing: Bool
     let statusMessage: String
     let error: String?
+    var suggestion: String? = nil
     let onRetry: () -> Void
+    var onTryAI: (() -> Void)? = nil
     
     var body: some View {
-        Group {
+        VStack(spacing: 8) {
             if isRecognizing {
                 HStack(spacing: 12) {
                     ProgressView().scaleEffect(0.8)
@@ -38,6 +40,14 @@ struct RecognitionStatusView: View {
                     Button("重试", action: onRetry).buttonStyle(.bordered)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding().background(Color.orange.opacity(0.1)).cornerRadius(12)
+            } else if let suggestion = suggestion {
+                HStack(spacing: 12) {
+                    Image(systemName: "lightbulb.fill").foregroundColor(.yellow)
+                    Text(suggestion).font(AppFonts.caption()).foregroundColor(.secondary)
+                    Spacer()
+                    Button("试试 AI", action: { onTryAI?() }).buttonStyle(.bordered).controlSize(.small)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(10).background(Color.yellow.opacity(0.1)).cornerRadius(12)
             }
         }
     }
