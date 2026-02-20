@@ -172,39 +172,53 @@ class BatchAddingService: ObservableObject {
     /// 保存所有成功的项目到 Core Data
     func saveAll(in context: NSManagedObjectContext) {
         let successfulItems = items.filter { $0.status == .success }
+        if successfulItems.isEmpty { return }
         
-        for item in successfulItems {
-            guard let result = item.result else { continue }
-            
-            let newItem = ClothingItem.create(in: context)
-            
-            // 保存图片
-            // 优先使用去背后的图，如果没有则用原图
-            let imageToSave = item.processedImage ?? item.originalImage
-            if let relativePath = ImageManager.shared.saveImage(imageToSave) {
-                newItem.imagePath = relativePath
+        isProcessing = true
+        
+        Task {
+            // 1. 在后台并发处理图片保存（最耗时的 I/O 操作）
+            var processedData: [(BatchImportItem, String?)] = []
+            for item in successfulItems {
+                let imageToSave = item.processedImage ?? item.originalImage
+                // 使用异步版本的 saveImage 避免阻塞
+                let path = await ImageManager.shared.saveImage(imageToSave)
+                processedData.append((item, path))
             }
             
-            // 应用 AI 结果
-            newItem.category = item.manualCategory ?? result.category
-            newItem.subCategory = item.manualSubCategory ?? result.subCategory
-            newItem.season = result.season // 数组直接赋值
-            newItem.colors = result.colors
-            newItem.materials = result.materials
-            newItem.brand = result.brand
+            // 2. 手动创建 Core Data 对象
+            await context.perform {
+                for (item, path) in processedData {
+                    guard let result = item.result else { continue }
+                    
+                    // 使用标准的 init 避免扩展方法不存在的风险
+                    let entity = NSEntityDescription.entity(forEntityName: "ClothingItem", in: context)!
+                    let newItem = ClothingItem(entity: entity, insertInto: context)
+                    
+                    newItem.id = UUID()
+                    newItem.imagePath = path
+                    
+                    newItem.category = item.manualCategory ?? result.category
+                    newItem.subCategory = item.manualSubCategory ?? result.subCategory
+                    newItem.season = result.season
+                    newItem.colors = result.colors
+                    newItem.materials = result.materials
+                    newItem.brand = result.brand
+                    
+                    newItem.createdAt = Date()
+                    newItem.wearCount = 0
+                    
+                    SpotlightDelegate.shared.indexItem(newItem)
+                }
+                
+                try? context.save()
+            }
             
-            // 其他默认值
-            newItem.createdAt = Date()
-            newItem.wearCount = 0
-            
-            // 建立 Spotlight 索引
-            SpotlightDelegate.shared.indexItem(newItem)
+            // 3. 更新 UI 状态
+            await MainActor.run {
+                self.items.removeAll { $0.status == .success }
+                self.isProcessing = false
+            }
         }
-        
-        try? context.save()
-        
-        // 移除已保存的项目 (仅移除成功的)
-        items.removeAll { $0.status == .success }
-        isProcessing = false
     }
 }

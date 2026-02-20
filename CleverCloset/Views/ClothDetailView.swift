@@ -78,14 +78,15 @@ struct ClothDetailView: View {
         }
         .background {
             if let palette = colorPalette {
-                LinearGradient(colors: [palette.primary.opacity(0.3), palette.secondary.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(colors: [palette.primary.opacity(0.15), palette.secondary.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
                     .ignoresSafeArea()
             } else {
                 VisualColorService.shared.getAtmosphereTint(for: atmosphereColor, isDark: colorScheme == .dark)
+                    .opacity(0.5)
                     .ignoresSafeArea()
             }
         }
-        .background(AppColors.surfaceBackground.opacity(0.8))
+        .background(AppColors.surfaceBackground.opacity(0.95))
         .sheet(isPresented: $showImageViewer) {
             if let imagePath = item.imagePath,
                let image = ImageManager.shared.loadImage(relativePath: imagePath) {

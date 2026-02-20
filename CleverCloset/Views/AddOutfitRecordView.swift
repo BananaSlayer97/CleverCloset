@@ -13,6 +13,14 @@ import AppKit
 import UIKit
 #endif
 
+// MARK: - Canvas Transform State
+struct ItemTransform: Equatable {
+    var offset: CGSize = .zero
+    var scale: CGFloat = 1.0
+    var rotation: Angle = .zero
+    var zIndex: Double = 0
+}
+
 // MARK: - Redesigned Add Outfit View
 struct AddOutfitRecordView: View {
     @Environment(\.managedObjectContext) private var viewContext
@@ -26,9 +34,14 @@ struct AddOutfitRecordView: View {
     
     // State
     @State private var selectedItems: Set<ClothingItem> = []
+    @State private var itemTransforms: [String: ItemTransform] = [:]
     @State private var date = Date()
     @State private var note = ""
     @State private var selectedCategory: ClothingCategory = .top // 当前聚焦的分类
+    
+    // Poster State
+    @State private var generatedPoster: Image?
+    @State private var showPosterSheet = false
     @StateObject private var particleVM = ParticleViewModel()
     @State private var isCelebrating = false
     
@@ -110,7 +123,7 @@ struct AddOutfitRecordView: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 24)
                     .fill(Color.white.opacity(0.5))
-                    .frame(height: 300)
+                    .frame(height: 360)
                     .overlay(
                         RoundedRectangle(cornerRadius: 24)
                             .stroke(Color.white.opacity(0.3), lineWidth: 1)
@@ -118,51 +131,42 @@ struct AddOutfitRecordView: View {
                 
                 if selectedItems.isEmpty {
                     VStack(spacing: 12) {
-                        Image(systemName: "tshirt")
+                        Image(systemName: "hand.draw")
                             .font(.system(size: 48))
                             .foregroundColor(.secondary.opacity(0.5))
-                        Text("点击下方衣物添加")
-                            .font(AppFonts.caption())
+                        Text("点击下方衣物添加到画布")
+                            .font(AppFonts.headline())
                             .foregroundColor(.secondary)
+                        Text("支持自由拖拽、缩放、组合搭配")
+                            .font(AppFonts.caption())
+                            .foregroundColor(.secondary.opacity(0.7))
                     }
                 } else {
-                    // Smart Layout: 简单的垂直堆叠 + 微调
-                    // 这里可以用 GeometryReader 做更复杂的拼贴，暂用 ZStack + Offset 模拟
-                    // 上衣在上，裤子在下，外套覆盖
-                    ZStack {
-                        // Bottoms
-                        ForEach(Array(selectedItems.filter { $0.category == "bottom" })) { item in
-                            previewImage(for: item)
-                                .offset(y: 80)
+                    // 自由交互画布 (Freeform Canvas)
+                    GeometryReader { geometry in
+                        ZStack {
+                            ForEach(Array(selectedItems).sorted(by: { 
+                                (itemTransforms[$0.id?.uuidString ?? ""]?.zIndex ?? 0) < (itemTransforms[$1.id?.uuidString ?? ""]?.zIndex ?? 0) 
+                            })) { item in
+                                let id = item.id?.uuidString ?? ""
+                                
+                                CanvasItemView(item: item, transform: Binding(
+                                    get: { itemTransforms[id] ?? ItemTransform() },
+                                    set: { itemTransforms[id] = $0 }
+                                )) {
+                                    // 点击置于顶层
+                                    if let maxZ = itemTransforms.values.map({ $0.zIndex }).max() {
+                                        itemTransforms[id]?.zIndex = maxZ + 1
+                                    }
+                                }
+                                .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+                            }
                         }
-                        
-                        // Tops
-                        ForEach(Array(selectedItems.filter { $0.category == "top" })) { item in
-                            previewImage(for: item)
-                                .offset(y: -50)
-                        }
-                         // Dresses
-                        ForEach(Array(selectedItems.filter { $0.category == "dress" })) { item in
-                            previewImage(for: item)
-                                .offset(y: 0)
-                        }
-                        
-                        // Outers
-                        ForEach(Array(selectedItems.filter { $0.category == "outer" })) { item in
-                            previewImage(for: item)
-                                .offset(x: 60, y: -40) // 挂在旁边
-                                .scaleEffect(0.9)
-                        }
-                        
-                        // Shoes
-                         ForEach(Array(selectedItems.filter { $0.category == "shoes" })) { item in
-                            previewImage(for: item)
-                                .offset(y: 180)
-                                .scaleEffect(0.8)
-                        }
+                        .clipped()
                     }
                 }
             }
+            .frame(height: 360)
             .padding(.horizontal)
             .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 5)
             
@@ -173,21 +177,95 @@ struct AddOutfitRecordView: View {
                 .background(Color.white.opacity(0.5))
                 .cornerRadius(12)
                 .padding(.horizontal)
+                
+            // Premium Export Feature
+            if !selectedItems.isEmpty {
+                Button(action: {
+                    generatedPoster = renderPoster()
+                    showPosterSheet = true
+                }) {
+                    Label("生成 OOTD 海报", systemImage: "paintbrush.pointed")
+                        .font(AppFonts.headline(16))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(AppColors.primary)
+                        .cornerRadius(12)
+                }
+                .padding(.horizontal)
+            }
         }
     }
     
-    private func previewImage(for item: ClothingItem) -> some View {
-        Group {
-            if let path = item.imagePath, let img = ImageManager.shared.loadImage(relativePath: path) {
-                Image(platformImage: img)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 150, height: 150)
-            } else {
-                Color.gray.opacity(0.3)
-                    .frame(width: 100, height: 100)
+    @MainActor
+    private func renderPoster() -> Image? {
+        let posterView = ZStack {
+            Color(AppColors.surfaceBackground)
+            
+            // Branding Watermark
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    Text("CleverCloset")
+                        .font(AppFonts.headline(20))
+                        .foregroundColor(AppColors.primary.opacity(0.3))
+                        .padding(32)
+                }
             }
+            
+            // Items
+            ZStack {
+                ForEach(Array(selectedItems).sorted(by: { 
+                    (itemTransforms[$0.id?.uuidString ?? ""]?.zIndex ?? 0) < (itemTransforms[$1.id?.uuidString ?? ""]?.zIndex ?? 0) 
+                })) { item in
+                    let id = item.id?.uuidString ?? ""
+                    let transform = itemTransforms[id] ?? ItemTransform()
+                    
+                    if let path = item.cutoutImagePath ?? item.imagePath, let img = ImageManager.shared.loadImage(relativePath: path) {
+                        Image(platformImage: img)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: 180, height: 180)
+                            .shadow(color: .black.opacity(0.15), radius: 10, y: 5)
+                            .scaleEffect(transform.scale)
+                            .rotationEffect(transform.rotation)
+                            .offset(x: transform.offset.width, y: transform.offset.height)
+                    }
+                }
+            }
+            .frame(width: 400, height: 400) // Match approx canvas interaction zone
+            
+            // Header
+            VStack(alignment: .leading, spacing: 8) {
+                Text(date, style: .date)
+                    .font(AppFonts.title(28))
+                    .foregroundColor(AppColors.textPrimary)
+                if !note.isEmpty {
+                    Text(note)
+                        .font(AppFonts.body(16))
+                        .foregroundColor(AppColors.textSecondary)
+                }
+                Spacer()
+            }
+            .padding(32)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(width: 600, height: 800)
+        
+        let renderer = ImageRenderer(content: posterView)
+        renderer.scale = 2.0 // High Resolution export
+        
+        #if os(macOS)
+        if let nsImage = renderer.nsImage {
+            return Image(nsImage: nsImage)
+        }
+        #else
+        if let uiImage = renderer.uiImage {
+            return Image(uiImage: uiImage)
+        }
+        #endif
+        return nil
     }
     
     private var selectionSection: some View {
@@ -241,12 +319,18 @@ struct AddOutfitRecordView: View {
             if selectedItems.contains(item) {
                 selectedItems.remove(item)
             } else {
-                // 相同类别单选逻辑 (可选)
-                // if let category = item.category {
-                //    let sameCategory = selectedItems.filter { $0.category == category }
-                //    selectedItems.subtract(sameCategory)
-                // }
                 selectedItems.insert(item)
+                if let id = item.id?.uuidString, itemTransforms[id] == nil {
+                    // 默认分布逻辑，避免衣服全叠在一起
+                    let maxZ = itemTransforms.values.map({ $0.zIndex }).max() ?? 0
+                    var initialOffset = CGSize.zero
+                    if item.category == "bottom" { initialOffset = CGSize(width: 0, height: 100) }
+                    else if item.category == "shoes" { initialOffset = CGSize(width: 0, height: 160) }
+                    else if item.category == "top" { initialOffset = CGSize(width: 0, height: -60) }
+                    else if item.category == "outer" { initialOffset = CGSize(width: 40, height: -40) }
+                    
+                    itemTransforms[id] = ItemTransform(offset: initialOffset, zIndex: maxZ + 1)
+                }
             }
         }
     }
@@ -314,5 +398,68 @@ struct SelectionCard: View {
             }
         }
         .scaleEffect(isSelected ? 1.05 : 1.0)
+    }
+}
+
+// MARK: - Canvas Item View (Draggable, Scalable, Rotatable)
+struct CanvasItemView: View {
+    let item: ClothingItem
+    @Binding var transform: ItemTransform
+    var onBringToFront: () -> Void
+    
+    @State private var dragOffset: CGSize = .zero
+    @State private var currentScale: CGFloat = 1.0
+    @State private var currentRotation: Angle = .zero
+    
+    var body: some View {
+        Group {
+            // 优先使用抠除背景的图片 (Premium UX)
+            if let path = item.cutoutImagePath ?? item.imagePath, let img = ImageManager.shared.loadImage(relativePath: path) {
+                Image(platformImage: img)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 180, height: 180)
+                    .shadow(color: .black.opacity(0.15), radius: 10, y: 5)
+            } else {
+                Color.gray.opacity(0.3)
+                    .frame(width: 100, height: 100)
+                    .cornerRadius(12)
+            }
+        }
+        .scaleEffect(transform.scale * currentScale)
+        .rotationEffect(transform.rotation + currentRotation)
+        .offset(x: transform.offset.width + dragOffset.width,
+                y: transform.offset.height + dragOffset.height)
+        .gesture(
+            DragGesture()
+                .onChanged { value in
+                    dragOffset = value.translation
+                }
+                .onEnded { value in
+                    transform.offset.width += dragOffset.width
+                    transform.offset.height += dragOffset.height
+                    dragOffset = .zero
+                }
+        )
+        // SwiftUI limitation note: Simultaneous gestures can be tricky on some platforms,
+        // but sequential chained gestures work well for dragging + scaling.
+        .gesture(
+            MagnificationGesture()
+                .onChanged { value in
+                    currentScale = value
+                }
+                .onEnded { value in
+                    transform.scale *= currentScale
+                    currentScale = 1.0
+                }
+        )
+        .onTapGesture {
+            withAnimation(.spring()) {
+                onBringToFront()
+            }
+        }
+        // 给图片加上一点交互响应
+        .animation(.interactiveSpring(), value: dragOffset)
+        .animation(.interactiveSpring(), value: currentScale)
     }
 }

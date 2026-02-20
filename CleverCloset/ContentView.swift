@@ -80,10 +80,10 @@ struct ContentView: View {
             MeshGradientBackground()
                 .ignoresSafeArea()
             
-            // Subtle overlay for depth
+            // Heavier overlay to reduce visual noise and improve legibility for lists
             Rectangle()
-                .fill(.ultraThinMaterial)
-                .opacity(0.3)
+                .fill(.regularMaterial)
+                .opacity(0.8)
                 .ignoresSafeArea()
             
             TabView(selection: $selectedSidebar) {
@@ -150,6 +150,12 @@ struct ContentView: View {
             MeshGradientBackground()
                 .ignoresSafeArea()
                 .animation(.easeInOut(duration: 1.5), value: selectedSidebar)
+            
+            // Heavier overlay to reduce visual noise and improve legibility
+            Rectangle()
+                .fill(.regularMaterial)
+                .opacity(0.7)
+                .ignoresSafeArea()
             
             NavigationSplitView(columnVisibility: $columnVisibility) {
                 // 侧边栏 (Phase 12 Custom)

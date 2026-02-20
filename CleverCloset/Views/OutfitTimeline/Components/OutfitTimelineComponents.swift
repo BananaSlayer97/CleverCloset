@@ -87,7 +87,7 @@ struct EnhancedSmallThumbnail: View {
     
     var body: some View {
         Group {
-            if let imagePath = item.imagePath, let image = ImageManager.shared.loadImage(relativePath: imagePath) {
+            if let imagePath = item.imagePath, let image = ImageManager.shared.loadThumbnail(relativePath: imagePath, pointSize: CGSize(width: 60, height: 60)) {
                 Image(platformImage: image).resizable().aspectRatio(contentMode: .fill)
             } else {
                 Image(systemName: "tshirt").foregroundColor(.secondary)

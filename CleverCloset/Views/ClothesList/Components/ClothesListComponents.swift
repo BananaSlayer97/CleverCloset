@@ -21,7 +21,7 @@ struct ClothingThumbnailView: View {
     var body: some View {
         Group {
             if let imagePath = item.imagePath,
-               let image = ImageManager.shared.loadImage(relativePath: imagePath) {
+               let image = ImageManager.shared.loadThumbnail(relativePath: imagePath, pointSize: CGSize(width: 100, height: 100)) {
                 if let animation = animation {
                     Image(platformImage: image)
                         .resizable()
@@ -161,7 +161,7 @@ struct GridClothingCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topTrailing) {
-                if let imagePath = item.imagePath, let image = ImageManager.shared.loadImage(relativePath: imagePath) {
+                if let imagePath = item.imagePath, let image = ImageManager.shared.loadThumbnail(relativePath: imagePath, pointSize: CGSize(width: 250, height: 350)) {
                     Image(platformImage: image)
                         .resizable()
                         .aspectRatio(contentMode: .fill)

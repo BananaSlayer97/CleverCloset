@@ -14,6 +14,7 @@ import CoreLocation
 class DashboardViewModel: ObservableObject {
     @Published var isLoading = true
     @Published var currentTips: [PredictiveTip] = []
+    @Published var dailyRecommendation: OutfitRecommendation? = nil
     @Published var weatherError: String? = nil
     @Published var showMilestoneCelebration = false
     
@@ -47,12 +48,14 @@ class DashboardViewModel: ObservableObject {
         }
     }
     
-    func updatePredictiveTips(allItems: [ClothingItem]) async {
+    func updatePredictiveTips(allItems: [ClothingItem], allRecords: [OutfitRecord]) async {
         let forecast: [WeatherInfo]
+        var currentWeather: WeatherInfo? = nil
         do {
             let lat = LocationManager.shared.location?.coordinate.latitude
             let lon = LocationManager.shared.location?.coordinate.longitude
-            forecast = try await [WeatherService.shared.getCurrentWeather(latitude: lat, longitude: lon)]
+            currentWeather = try await WeatherService.shared.getCurrentWeather(latitude: lat, longitude: lon)
+            forecast = currentWeather != nil ? [currentWeather!] : []
             weatherError = nil
         } catch {
             forecast = []
@@ -61,8 +64,13 @@ class DashboardViewModel: ObservableObject {
         }
         
         let tips = OutfitRecommendationService.shared.generatePredictiveTips(items: allItems, forecast: forecast)
+        
+        // Premium Feature: Daily AI Recommendation
+        let recommendations = await OutfitRecommendationService.shared.generateRecommendations(weather: currentWeather, items: allItems, recentRecords: allRecords, count: 1)
+        
         withAnimation {
             self.currentTips = tips
+            self.dailyRecommendation = recommendations.first
         }
     }
     

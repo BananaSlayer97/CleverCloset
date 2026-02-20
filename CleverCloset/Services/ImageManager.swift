@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import ImageIO
 #if os(macOS)
 import AppKit
 #else
@@ -22,13 +23,23 @@ actor ImageManager {
     /// 图片存储目录名称
     private let imageDirectoryName = "ClothingImages"
     
-    /// 内存缓存
-    private let imageCache = NSCache<NSString, PlatformImage>()
+    /// 内存缓存 (线程安全，支持同步访问)
+    nonisolated static let imageCache: NSCache<NSString, PlatformImage> = {
+        let cache = NSCache<NSString, PlatformImage>()
+        cache.countLimit = 100
+        cache.totalCostLimit = 100 * 1024 * 1024
+        return cache
+    }()
+    
+    /// 缩略图缓存
+    nonisolated static let thumbnailCache: NSCache<NSString, PlatformImage> = {
+        let cache = NSCache<NSString, PlatformImage>()
+        cache.countLimit = 500
+        cache.totalCostLimit = 50 * 1024 * 1024
+        return cache
+    }()
     
     private init() {
-        // 设置缓存限制: 最多 100 张图片或 50MB
-        imageCache.countLimit = 100
-        imageCache.totalCostLimit = 50 * 1024 * 1024
         
         // 确保图片目录存在
         createImageDirectoryIfNeeded()
@@ -99,7 +110,7 @@ actor ImageManager {
             try jpegData.write(to: fileURL)
             
             // 缓存图片
-            imageCache.setObject(image, forKey: fileName as NSString, cost: jpegData.count)
+            Self.imageCache.setObject(image, forKey: fileName as NSString, cost: jpegData.count)
             
             #if DEBUG
             print("图片已保存: \(fileURL.path)")
@@ -133,6 +144,7 @@ actor ImageManager {
         // 保存到文件
         do {
             try jpegData.write(to: fileURL)
+            Self.imageCache.setObject(image, forKey: fileName as NSString, cost: jpegData.count)
             return fileName
         } catch {
             return nil
@@ -164,38 +176,63 @@ actor ImageManager {
     /// - Parameter relativePath: 相对路径（文件名）
     /// - Returns: 加载的 NSImage，失败返回 nil
     func loadImageAsync(relativePath: String) async -> PlatformImage? {
-        // 1. 检查缓存
-        if let cached = imageCache.object(forKey: relativePath as NSString) {
+        return loadImage(relativePath: relativePath)
+    }
+    
+    /// 同步加载图片 (带缓存)
+    nonisolated func loadImage(relativePath: String) -> PlatformImage? {
+        if let cached = Self.imageCache.object(forKey: relativePath as NSString) {
             return cached
         }
         
-        // 2. 从磁盘加载
         let url = imageURL(for: relativePath)
         #if os(macOS)
         guard let image = NSImage(contentsOf: url) else { return nil }
-        // 3. 存入缓存
-        if let tiffData = image.tiffRepresentation {
-            imageCache.setObject(image, forKey: relativePath as NSString, cost: tiffData.count)
-        }
+        Self.imageCache.setObject(image, forKey: relativePath as NSString)
+        return image
         #else
         guard let image = UIImage(contentsOfFile: url.path) else { return nil }
-        // 3. 存入缓存
-        if let jpegData = image.jpegData(compressionQuality: 1.0) {
-            imageCache.setObject(image, forKey: relativePath as NSString, cost: jpegData.count)
-        }
-        #endif
-        
+        Self.imageCache.setObject(image, forKey: relativePath as NSString)
         return image
+        #endif
     }
     
-    /// 同步加载图片（兼容旧代码，无缓存）
-    nonisolated func loadImage(relativePath: String) -> PlatformImage? {
+    /// 获取优化的缩略图（极大节省内存）
+    nonisolated func loadThumbnail(relativePath: String, pointSize: CGSize) -> PlatformImage? {
+        let cacheKey = "\(relativePath)_thumb_\(pointSize.width)x\(pointSize.height)"
+        if let cached = Self.thumbnailCache.object(forKey: cacheKey as NSString) {
+            return cached
+        }
+        
         let url = imageURL(for: relativePath)
+        
         #if os(macOS)
-        return NSImage(contentsOf: url)
+        let scale = NSScreen.main?.backingScaleFactor ?? 2.0
         #else
-        return UIImage(contentsOfFile: url.path)
+        let scale = UIScreen.main.scale
         #endif
+        
+        let maxDimensionInPixels = max(pointSize.width, pointSize.height) * scale
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxDimensionInPixels
+        ]
+        
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            return nil
+        }
+        
+        #if os(macOS)
+        let image = NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
+        #else
+        let image = UIImage(cgImage: cgImage)
+        #endif
+        
+        Self.thumbnailCache.setObject(image, forKey: cacheKey as NSString)
+        return image
     }
     
     // MARK: - 图片删除
@@ -204,7 +241,7 @@ actor ImageManager {
     /// - Parameter relativePath: 相对路径（文件名）
     func deleteImage(relativePath: String) async {
         // 从缓存移除
-        imageCache.removeObject(forKey: relativePath as NSString)
+        Self.imageCache.removeObject(forKey: relativePath as NSString)
         
         // 从磁盘删除
         let url = imageURL(for: relativePath)
@@ -232,7 +269,8 @@ actor ImageManager {
     
     /// 清空图片缓存
     func clearCache() {
-        imageCache.removeAllObjects()
+        Self.imageCache.removeAllObjects()
+        Self.thumbnailCache.removeAllObjects()
     }
     
     /// 预加载图片到缓存

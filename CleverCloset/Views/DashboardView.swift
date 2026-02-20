@@ -32,6 +32,8 @@ struct DashboardView: View {
             VStack(spacing: 12) {
                 welcomeSection
                 
+                premiumAISection
+                
                 predictiveTipsSection
                 
                 statisticsCards
@@ -60,7 +62,7 @@ struct DashboardView: View {
         .background(Color.clear) // Clear background to show mesh
         .navigationTitle(L10n.Dashboard.title)
         .task {
-            await viewModel.updatePredictiveTips(allItems: Array(allItems))
+            await viewModel.updatePredictiveTips(allItems: Array(allItems), allRecords: Array(allRecords))
         }
         .onAppear {
             viewModel.onAppear(allItemsCount: allItems.count)
@@ -140,6 +142,57 @@ struct DashboardView: View {
                     }
                 }
                 .padding(.vertical, 8)
+            }
+        }
+    }
+    
+    private var premiumAISection: some View {
+        Group {
+            if let rec = viewModel.dailyRecommendation {
+                GlassEffectContainer(spacing: 16) {
+                    HStack {
+                        SectionHeader("AI 场景穿搭预测", icon: "sparkles")
+                        Spacer()
+                        Text("PREMIUM")
+                            .font(AppFonts.caption(10).bold())
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(LinearGradient(colors: [.purple, .blue], startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .clipShape(Capsule())
+                    }
+                    
+                    Text(rec.reason)
+                        .font(AppFonts.body(14))
+                        .foregroundColor(AppColors.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 12) {
+                            ForEach(rec.items) { item in
+                                ZStack {
+                                    Color.white.opacity(0.3)
+                                    if let path = item.cutoutImagePath ?? item.imagePath, let img = ImageManager.shared.loadThumbnail(relativePath: path, pointSize: CGSize(width: 80, height: 80)) {
+                                        Image(platformImage: img)
+                                            .resizable()
+                                            .aspectRatio(contentMode: .fit)
+                                            .padding(4)
+                                    }
+                                }
+                                .frame(width: 80, height: 80)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .shadow(color: .black.opacity(0.05), radius: 5, y: 2)
+                            }
+                        }
+                    }
+                }
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24)
+                        .stroke(LinearGradient(colors: [.purple.opacity(0.4), .blue.opacity(0.4)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
+                )
+                .offset(y: viewModel.isLoading ? 30 : 0)
+                .opacity(viewModel.isLoading ? 0 : 1)
+                .animation(AppAnimations.liquid.delay(0.2), value: viewModel.isLoading)
             }
         }
     }
