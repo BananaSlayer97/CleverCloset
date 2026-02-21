@@ -87,9 +87,15 @@ struct MeshGradientBackground: View {
             }
             
             // Texture Overlay
+            #if os(macOS)
+            VisualEffectView(material: .hudWindow, blendingMode: .withinWindow)
+                .opacity(0.2)
+                .ignoresSafeArea()
+            #else
             VisualEffectView(style: .systemUltraThinMaterial)
                 .opacity(0.2)
                 .ignoresSafeArea()
+            #endif
             
             // Noise Grain (Simulated with high-contrast overlay)
             // In a real Metal shader this would be noise() function

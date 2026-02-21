@@ -6,11 +6,11 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 import UniformTypeIdentifiers
 
 struct ClothesListView: View {
-    @Environment(\.managedObjectContext) private var viewContext
+    @Environment(\.modelContext) private var modelContext
     @StateObject private var filter = ClothingFilter()
     @Binding var selection: ClothingItem?
     var animation: Namespace.ID
@@ -42,7 +42,7 @@ struct ClothesListView: View {
             FilteredList(filter: filter, selection: $selection, animation: animation, viewMode: $viewMode, onAdd: { showAddSheet = true })
                 .navigationTitle("") // Hide default title to use custom header if needed, or keep standard
                 .toolbar { toolbarContent }
-                .searchable(text: $filter.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: L10n.Closet.searchPlaceholder)
+                .searchable(text: $filter.searchText, prompt: L10n.Closet.searchPlaceholder)
         }
         .sheet(isPresented: $showAddSheet) { AddClothingView() }
         .sheet(isPresented: $showBatchImportSheet) { BatchImportView() }
@@ -56,11 +56,19 @@ struct ClothesListView: View {
     
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .navigationBarLeading) {
+        #if os(macOS)
+        ToolbarItem(placement: .navigation) {
             Text(L10n.Closet.title)
                 .font(AppFonts.title(28))
                 .foregroundColor(.primary)
         }
+        #else
+        ToolbarItem(placement: .topBarLeading) {
+            Text(L10n.Closet.title)
+                .font(AppFonts.title(28))
+                .foregroundColor(.primary)
+        }
+        #endif
         
         ToolbarItem(placement: .primaryAction) {
             HStack(spacing: 16) {

@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 #if os(macOS)
 import AppKit
 #else
@@ -16,7 +16,7 @@ import UIKit
 // MARK: - 增强版穿搭记录行
 struct EnhancedOutfitRecordRow: View {
     let record: OutfitRecord
-    let context: NSManagedObjectContext
+    var index: Int = 0
     
     @State private var isHovered = false
     @State private var appeared = false
@@ -68,7 +68,7 @@ struct EnhancedOutfitRecordRow: View {
         }
         .padding(.horizontal, 24).padding(.vertical, 8)
         .opacity(appeared ? 1 : 0).offset(x: appeared ? 0 : -20)
-        .onAppear { withAnimation(AppAnimations.smooth.delay(0.05)) { appeared = true } }
+        .onAppear { withAnimation(AppAnimations.smooth.delay(Double(index) * 0.05)) { appeared = true } }
         .onHover { isHovered = $0 }
     }
     

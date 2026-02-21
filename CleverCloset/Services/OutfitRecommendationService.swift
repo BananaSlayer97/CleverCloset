@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import CoreData
+import SwiftData
 
 // MARK: - 模型定义
 
@@ -54,7 +54,7 @@ class OutfitRecommendationService {
         var itemMap: [String: ClothingItem] = [:]
         
         let allScoringItems = items.compactMap { item -> ScoringItem? in
-            guard let id = item.id?.uuidString else { return nil }
+            let id = item.id.uuidString
             itemMap[id] = item
             
             // 提取材质列表
@@ -77,11 +77,12 @@ class OutfitRecommendationService {
         let outers = allScoringItems.filter { $0.category == "outer" }
         
         // 2. 收集近期已穿过的单品 ID
-        let recentItemIDs = Set(recentRecords.flatMap { ($0.items?.allObjects as? [ClothingItem] ?? []).compactMap { $0.id?.uuidString } })
+        let recentItemIDs = Set(recentRecords.flatMap { ($0.items ?? []).map { $0.id.uuidString } })
         
         // 准备 lockedItem DTO
         var lockedScoringItem: ScoringItem? = nil
-        if let locked = lockedItem, let id = locked.id?.uuidString {
+        if let locked = lockedItem {
+            let id = locked.id.uuidString
             // 从 allScoringItems 中找，或者新建（如果是刚刚添加尚未在列表中的情况，虽然 items 应该包含它）
             lockedScoringItem = allScoringItems.first { $0.id == id }
         }

@@ -7,7 +7,7 @@
 
 import CoreSpotlight
 import UniformTypeIdentifiers
-import CoreData
+import SwiftData
 #if os(iOS)
 import UIKit
 #elseif os(macOS)
@@ -43,7 +43,7 @@ class SpotlightDelegate {
         attributeSet.keywords = keywords
         
         let searchableItem = CSSearchableItem(
-            uniqueIdentifier: item.id?.uuidString,
+            uniqueIdentifier: item.id.uuidString,
             domainIdentifier: domainIdentifier,
             attributeSet: attributeSet
         )
@@ -61,12 +61,17 @@ class SpotlightDelegate {
     }
     
     /// 重建所有索引 (适合全量同步或迁移)
-    func reindexAll(context: NSManagedObjectContext) {
-        CSSearchableIndex.default().deleteAllSearchableItems { _ in
-            let fetchRequest: NSFetchRequest<ClothingItem> = ClothingItem.fetchRequest()
+    @MainActor
+    func reindexAll(context: ModelContext) {
+        Task {
+            let fetchRequest = FetchDescriptor<ClothingItem>()
             do {
                 let items = try context.fetch(fetchRequest)
-                items.forEach { self.indexItem($0) }
+                try await CSSearchableIndex.default().deleteAllSearchableItems()
+                
+                for item in items {
+                    SpotlightDelegate.shared.indexItem(item)
+                }
                 print("Spotlight: Re-indexed \(items.count) items.")
             } catch {
                 print("Spotlight Re-index failed: \(error)")

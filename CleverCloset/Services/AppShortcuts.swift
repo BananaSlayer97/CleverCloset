@@ -43,5 +43,16 @@ struct CleverClosetShortcuts: AppShortcutsProvider {
             shortTitle: "今日推荐",
             systemImageName: "tshirt"
         )
+        
+        AppShortcut(
+            intent: AddClothingIntent(),
+            phrases: [
+                "用 \(.applicationName) 录入新衣服",
+                "在 \(.applicationName) 中添加单品",
+                "拍照添加到 \(.applicationName)"
+            ],
+            shortTitle: "添加衣物",
+            systemImageName: "tshirt.badge.plus"
+        )
     }
 }

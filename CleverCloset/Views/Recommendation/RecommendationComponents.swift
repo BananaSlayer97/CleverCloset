@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 #if os(macOS)
 import AppKit
 #else
@@ -379,7 +379,7 @@ struct RecommendationItemThumbnail: View {
 // MARK: - 穿搭确认弹窗
 struct WearRecommendationSheet: View {
     let recommendation: OutfitRecommendation
-    let context: NSManagedObjectContext
+    let context: ModelContext
     @Environment(\.dismiss) private var dismiss
     @State private var note = ""
     @State private var date = Date()

@@ -6,7 +6,8 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
+import CoreSpotlight
 
 enum SidebarItem: String, CaseIterable, Identifiable {
     case dashboard, closet, recommendation, timeline, settings
@@ -35,7 +36,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 }
 
 struct ContentView: View {
-    @Environment(\.managedObjectContext) private var viewContext
+    @Environment(\.modelContext) private var modelContext
     @Namespace private var animation
     @State private var selectedSidebar: SidebarItem? = .closet
     @State private var selectedItem: ClothingItem?
@@ -45,6 +46,10 @@ struct ContentView: View {
     
     // Cinematic Launch State
     @State private var isLaunchComplete = false
+    
+    // Clipboard State
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var clipboardMonitor = ClipboardMonitor.shared
     
     var body: some View {
         ZStack {
@@ -69,6 +74,74 @@ struct ContentView: View {
             }
         }
         .animation(.easeIn(duration: 0.5), value: isLaunchComplete)
+        .overlay(alignment: .top) {
+            if clipboardMonitor.showImportPrompt, let image = clipboardMonitor.detectedImage {
+                clipboardPromptView(image: image)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .zIndex(2000)
+            }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                clipboardMonitor.checkClipboard()
+            }
+        }
+        .onContinueUserActivity(CSSearchableItemActionType) { userActivity in
+            if let uniqueIdentifier = userActivity.userInfo?[CSSearchableItemActivityIdentifier] as? String {
+                if uniqueIdentifier.hasPrefix("item_") {
+                    let idString = String(uniqueIdentifier.dropFirst(5))
+                    NotificationCenter.default.post(name: NSNotification.Name("OpenClothingItem"), object: idString)
+                }
+            }
+        }
+    }
+    
+    // MARK: - Clipboard Prompt View
+    
+    @ViewBuilder
+    private func clipboardPromptView(image: PlatformImage) -> some View {
+        HStack(spacing: 16) {
+            Image(platformImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 48, height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .shadow(radius: 4)
+            
+            VStack(alignment: .leading, spacing: 4) {
+                Text("检测到新图片")
+                    .font(AppFonts.headline(16))
+                    .foregroundColor(.primary)
+                Text("是否一键录入衣橱？")
+                    .font(AppFonts.caption())
+                    .foregroundColor(.secondary)
+            }
+            
+            Spacer()
+            
+            Button("录入") {
+                withAnimation { clipboardMonitor.importCurrent() }
+                // Optional: navigate to BatchImport or AddClothing directly
+                ThemeManager.shared.showToast("图片已加入录入队列", type: .success)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(AppColors.primary)
+            
+            Button {
+                withAnimation { clipboardMonitor.ignoreCurrent() }
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .foregroundColor(.secondary)
+                    .font(.title3)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(16)
+        .background(VisualEffectView(material: .sidebar, blendingMode: .withinWindow))
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .shadow(color: .black.opacity(0.15), radius: 20, y: 10)
+        .padding(.horizontal)
+        .padding(.top, 60)
     }
     
     // MARK: - iOS Layout (TabView)
@@ -123,19 +196,11 @@ struct ContentView: View {
             selectedSidebar = .closet
             
             Task {
-                var fetchedItem: ClothingItem?
-                // 切换到后台进行耗时的 Fetch，避免阻塞主线程响应
-                await viewContext.perform {
-                    let request: NSFetchRequest<ClothingItem> = ClothingItem.fetchRequest()
-                    request.predicate = NSPredicate(format: "id == %@", uuid as CVarArg)
-                    request.fetchLimit = 1
-                    fetchedItem = try? viewContext.fetch(request).first
-                }
-                
-                if let item = fetchedItem {
-                    // 切回主线程更新 UI
+                // Fetch the item using SwiftData
+                let descriptor = FetchDescriptor<ClothingItem>(predicate: #Predicate { $0.id == uuid })
+                if let item = try? modelContext.fetch(descriptor).first {
                     await MainActor.run {
-                        // 延迟一点以等待 Tab 切换动画
+                        // Delay slightly to wait for Tab switch animation
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                             selectedItem = item
                         }
@@ -220,7 +285,7 @@ struct ContentView: View {
     private func contentView(for item: SidebarItem) -> some View {
         switch item {
         case .dashboard:
-            DashboardView(context: viewContext)
+            DashboardView()
                 .navigationTitle(item.displayName)
         case .closet:
             ClothesListView(selection: $selectedItem, animation: animation)
@@ -265,5 +330,4 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
 }

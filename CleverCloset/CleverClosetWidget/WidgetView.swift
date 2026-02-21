@@ -84,7 +84,7 @@ struct MediumWidgetView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             
             HStack(spacing: -10) {
-                ForEach(recommendation.items.prefix(3), id: \.id) { item in
+                ForEach(Array(recommendation.items.prefix(3)), id: \.id) { item in
                     if let imagePath = item.imagePath,
                        let image = ImageManager.shared.loadImage(relativePath: imagePath) {
                         Image(platformImage: image)

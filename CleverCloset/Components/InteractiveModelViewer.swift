@@ -37,6 +37,7 @@ struct InteractiveModelViewer: View {
 
 // MARK: - SceneKit Container
 
+#if os(iOS)
 struct SceneViewContainer: UIViewRepresentable {
     let url: URL
     
@@ -58,6 +59,7 @@ struct SceneViewContainer: UIViewRepresentable {
     
     func updateUIView(_ uiView: SCNView, context: Context) {}
 }
+#endif
 
 #if os(macOS)
 struct SceneViewContainer: NSViewRepresentable {

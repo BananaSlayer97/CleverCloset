@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 #if os(macOS)
 import AppKit
 #else
@@ -14,8 +14,8 @@ import UIKit
 #endif
 
 struct ClothDetailView: View {
-    @Environment(\.managedObjectContext) private var viewContext
-    @ObservedObject var item: ClothingItem
+    @Environment(\.modelContext) private var modelContext
+    @Bindable var item: ClothingItem
     var animation: Namespace.ID
     
     @State private var showImageViewer = false
@@ -28,6 +28,7 @@ struct ClothDetailView: View {
     @State private var show3DViewer = false
     @State private var has3DModel = false
     @State private var is3DMode = false
+    @State private var showOutfitCanvas = false
     
     var body: some View {
         ZStack {
@@ -77,31 +78,59 @@ struct ClothDetailView: View {
             .padding(16)
         }
         .background {
-            if let palette = colorPalette {
-                LinearGradient(colors: [palette.primary.opacity(0.15), palette.secondary.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            ZStack {
+                AppColors.surfaceBackground.opacity(0.95)
+                
+                // 动态沉浸式配色 (基于提取的主色调)
+                if let hexString = item.colors.first(where: { $0.hasPrefix("#") }) {
+                    let baseColor = Color(hex: hexString)
+                    RadialGradient(
+                        colors: [baseColor.opacity(0.5), baseColor.opacity(0.15), .clear],
+                        center: .top,
+                        startRadius: 0,
+                        endRadius: 600
+                    )
                     .ignoresSafeArea()
-            } else {
-                VisualColorService.shared.getAtmosphereTint(for: atmosphereColor, isDark: colorScheme == .dark)
-                    .opacity(0.5)
-                    .ignoresSafeArea()
+                    
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
+                        .ignoresSafeArea()
+                } else if let palette = colorPalette {
+                    LinearGradient(colors: [palette.primary.opacity(0.15), palette.secondary.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                        .ignoresSafeArea()
+                } else {
+                    VisualColorService.shared.getAtmosphereTint(for: atmosphereColor, isDark: colorScheme == .dark)
+                        .opacity(0.5)
+                        .ignoresSafeArea()
+                }
             }
+            .ignoresSafeArea()
         }
-        .background(AppColors.surfaceBackground.opacity(0.95))
         .sheet(isPresented: $showImageViewer) {
             if let imagePath = item.imagePath,
                let image = ImageManager.shared.loadImage(relativePath: imagePath) {
                 ImageViewer(image: image, isPresented: $showImageViewer)
             }
+        }
+        .overlay {
+            if showOutfitCanvas {
+                AddOutfitRecordView(preSelectedItems: [item], animation: animation) {
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                        showOutfitCanvas = false
+                    }
+                }
+                .transition(.opacity)
+                .zIndex(100)
             }
+        }
         
         // 3D 扫描器 Sheet
         .sheet(isPresented: $showScanner) {
-            if let id = item.id {
-                ObjectCaptureContainer(isPresented: $showScanner, itemID: id) {
-                    // 扫描完成回调
-                    check3DModelStatus()
-                    is3DMode = true
-                }
+            let id = item.id
+            ObjectCaptureContainer(isPresented: $showScanner, itemID: id) {
+                // 扫描完成回调
+                check3DModelStatus()
+                is3DMode = true
             }
         }
         .onAppear {
@@ -109,11 +138,10 @@ struct ClothDetailView: View {
             loadInspiration()
         }
             .task(id: item.imagePath) {
+                // 如果已经有直接绑定的 Hex 颜色，跳过二次图像分析
+                if item.colors.contains(where: { $0.hasPrefix("#") }) { return }
+                
                 if let path = item.imagePath {
-                   // 旧逻辑：只取主色
-                   // atmosphereColor = await VisualColorService.shared.extractDominantColor(from: path)
-                   
-                   // 新逻辑：智能分析
                    if let image = ImageManager.shared.loadImage(relativePath: path) {
                        let palette = await ImageAnalysisService.shared.extractColorPalette(from: image)
                        await MainActor.run {
@@ -255,8 +283,8 @@ struct ClothDetailView: View {
             
              // 实际上，我们需要获取上下文中的所有 items 传给 Service
              // 这里通过 request 获取
-             let request = NSFetchRequest<ClothingItem>(entityName: "ClothingItem")
-             if let allItems = try? viewContext.fetch(request) {
+             let request = FetchDescriptor<ClothingItem>()
+             if let allItems = try? modelContext.fetch(request) {
                  let recs = await OutfitRecommendationService.shared.generateRecommendations(
                     weather: try? await WeatherService.shared.getCurrentWeather(),
                     items: allItems,
@@ -275,7 +303,8 @@ struct ClothDetailView: View {
     
     private var imageSection: some View {
         Group {
-            if is3DMode, let id = item.id, ModelManager.shared.modelExists(for: id) {
+            let id = item.id
+            if is3DMode, ModelManager.shared.modelExists(for: id) {
                 // 3D 模式
                 ZStack(alignment: .bottomTrailing) {
                     InteractiveModelViewer(modelURL: ModelManager.shared.modelURL(for: id))
@@ -300,6 +329,7 @@ struct ClothDetailView: View {
                 // 2.5D 模式
                 ZStack(alignment: .bottomTrailing) {
                     ParallaxImageView(image: image)
+                        .matchedGeometryEffect(id: "thumb-\(item.id)", in: animation)
                         .frame(height: 320)
                         .liquidGlassBackground(radius: 16)
                         .onTapGesture { showImageViewer = true }
@@ -324,6 +354,12 @@ struct ClothDetailView: View {
                             Image(systemName: "arrow.up.left.and.arrow.down.right")
                                 .font(AppFonts.caption()).foregroundColor(.white).padding(8)
                                 .background(.ultraThinMaterial).background(Color.black.opacity(0.3)).clipShape(Circle())
+                        }
+                        
+                        Button(action: { withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { showOutfitCanvas = true } }) {
+                            Label("搭配", systemImage: "plus.rectangle.on.rectangle")
+                                .font(AppFonts.caption()).foregroundColor(.white).padding(8)
+                                .background(.ultraThinMaterial).background(Color.orange.opacity(0.8)).cornerRadius(20)
                         }
                         
                         // Background Removal Button
@@ -351,9 +387,8 @@ struct ClothDetailView: View {
     }
     
     private func check3DModelStatus() {
-        if let id = item.id {
-            has3DModel = ModelManager.shared.modelExists(for: id)
-        }
+        let id = item.id
+        has3DModel = ModelManager.shared.modelExists(for: id)
     }
     
     private var seasonColorCard: some View {
@@ -413,7 +448,8 @@ struct ClothDetailView: View {
     }
     
     private func save() {
-        try? viewContext.save()
+        try? modelContext.save()
+        Task { await SpotlightService.shared.indexItem(item) }
     }
     
     private func toggleSeason(_ season: Season) {

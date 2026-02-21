@@ -6,7 +6,9 @@
 //
 
 import Foundation
+#if !os(macOS)
 import CoreMotion
+#endif
 import SwiftUI
 import Combine
 
@@ -14,7 +16,9 @@ import Combine
 class MotionManager: ObservableObject {
     static let shared = MotionManager()
     
+    #if !os(macOS)
     private let motionManager = CMMotionManager()
+    #endif
     
     // 发布 Pitch (X轴倾斜) 和 Roll (Y轴倾斜)
     // 范围通常在 -1.0 到 1.0 之间
@@ -26,9 +30,13 @@ class MotionManager: ObservableObject {
     }
     
     func startUpdates() {
+        #if os(macOS)
+        print("⚠️ MotionManager: Device motion not available on macOS")
+        return
+        #else
         // 检查设备是否支持
         guard motionManager.isDeviceMotionAvailable else {
-            print("⚠️ MotionManager: Device motion not available (Simulator or macOS)")
+            print("⚠️ MotionManager: Device motion not available (Simulator)")
             return
         }
         
@@ -45,10 +53,13 @@ class MotionManager: ObservableObject {
                 self.pitch = motion.attitude.pitch
             }
         }
+        #endif
     }
     
     func stopUpdates() {
+        #if !os(macOS)
         motionManager.stopDeviceMotionUpdates()
+        #endif
     }
     
     deinit {

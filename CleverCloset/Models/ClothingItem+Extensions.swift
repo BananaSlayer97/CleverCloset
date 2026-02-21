@@ -6,46 +6,34 @@
 //
 
 import Foundation
-import CoreData
+
 
 extension ClothingItem {
     
     // MARK: - 便捷初始化
-    
-    /// 创建新的衣物项目
-    static func create(in context: NSManagedObjectContext) -> ClothingItem {
-        let item = ClothingItem(context: context)
-        item.id = UUID()
-        item.createdAt = Date()
-        item.wearCount = 0
-        return item
-    }
+    // (create method moved to just using default init and modelContext.insert())
     
     
     // MARK: - 数组字段访问
     
-    /// 季节列表
     var season: [String] {
-        get { (seasonData as? [String]) ?? [] }
-        set { seasonData = newValue.isEmpty ? nil : newValue as NSArray }
+        get { seasonData ?? [] }
+        set { seasonData = newValue.isEmpty ? nil : newValue }
     }
     
-    /// 颜色列表
     var colors: [String] {
-        get { (colorsData as? [String]) ?? [] }
-        set { colorsData = newValue.isEmpty ? nil : newValue as NSArray }
+        get { colorsData ?? [] }
+        set { colorsData = newValue.isEmpty ? nil : newValue }
     }
     
-    /// 材质列表
     var materials: [String] {
-        get { (materialsData as? [String]) ?? [] }
-        set { materialsData = newValue.isEmpty ? nil : newValue as NSArray }
+        get { materialsData ?? [] }
+        set { materialsData = newValue.isEmpty ? nil : newValue }
     }
     
-    /// 适用场合
     var occasion: [String] {
-        get { (occasionData as? [String]) ?? [] }
-        set { occasionData = newValue.isEmpty ? nil : newValue as NSArray }
+        get { occasionData ?? [] }
+        set { occasionData = newValue.isEmpty ? nil : newValue }
     }
     
     // MARK: - Enriched AI Metadata
@@ -234,31 +222,7 @@ extension ClothingItem {
 // MARK: - 查询辅助
 
 extension ClothingItem {
-    
-    /// 按类别查询
-    static func fetchRequest(category: ClothingCategory) -> NSFetchRequest<ClothingItem> {
-        let request = NSFetchRequest<ClothingItem>(entityName: "ClothingItem")
-        request.predicate = NSPredicate(format: "category == %@", category.identifier)
-        request.sortDescriptors = [NSSortDescriptor(keyPath: \ClothingItem.createdAt, ascending: false)]
-        return request
-    }
-    
-    /// 查询闲置衣物
-    static func fetchIdleItems() -> NSFetchRequest<ClothingItem> {
-        let request = NSFetchRequest<ClothingItem>(entityName: "ClothingItem")
-        let ninetyDaysAgo = Calendar.current.date(byAdding: .day, value: -90, to: Date())!
-        request.predicate = NSPredicate(format: "lastWornAt < %@ OR lastWornAt == nil", ninetyDaysAgo as NSDate)
-        request.sortDescriptors = [NSSortDescriptor(keyPath: \ClothingItem.lastWornAt, ascending: true)]
-        return request
-    }
-    
-    /// 查询高频穿着衣物
-    static func fetchFrequentlyWornItems(minCount: Int = 10) -> NSFetchRequest<ClothingItem> {
-        let request = NSFetchRequest<ClothingItem>(entityName: "ClothingItem")
-        request.predicate = NSPredicate(format: "wearCount >= %d", minCount)
-        request.sortDescriptors = [NSSortDescriptor(keyPath: \ClothingItem.wearCount, ascending: false)]
-        return request
-    }
+    // Moved to inline SwiftData @Query and FetchDescriptor usage.
 }
 
 // MARK: - 穿搭记录反向关系
@@ -267,12 +231,12 @@ extension ClothingItem {
     
     /// 获取包含此衣物的所有穿搭记录
     var outfitRecords: [OutfitRecord] {
-        let set = outfits as? Set<OutfitRecord> ?? []
-        return set.sorted { $0.date ?? Date() > ($1.date ?? Date()) }
+        let list = outfits ?? []
+        return list.sorted { $0.date ?? Date() > ($1.date ?? Date()) }
     }
     
-    /// 最近一次穿搭记录
+    /// 最近一次穿搭记录 (O(N) 时间复杂度)
     var lastOutfitRecord: OutfitRecord? {
-        outfitRecords.first
+        outfits?.max { ($0.date ?? Date.distantPast) < ($1.date ?? Date.distantPast) }
     }
 }

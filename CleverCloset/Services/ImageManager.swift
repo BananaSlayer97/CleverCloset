@@ -23,21 +23,30 @@ actor ImageManager {
     /// 图片存储目录名称
     private let imageDirectoryName = "ClothingImages"
     
+    /// 包装 NSCache 避免 Swift 6 并发警告
+    struct SendableImageCache: @unchecked Sendable {
+        let cache: NSCache<NSString, PlatformImage>
+    }
+    
     /// 内存缓存 (线程安全，支持同步访问)
-    nonisolated static let imageCache: NSCache<NSString, PlatformImage> = {
-        let cache = NSCache<NSString, PlatformImage>()
-        cache.countLimit = 100
-        cache.totalCostLimit = 100 * 1024 * 1024
-        return cache
+    private static let imageCacheWrapper: SendableImageCache = {
+        let c = NSCache<NSString, PlatformImage>()
+        c.countLimit = 100
+        c.totalCostLimit = 100 * 1024 * 1024
+        return SendableImageCache(cache: c)
     }()
     
     /// 缩略图缓存
-    nonisolated static let thumbnailCache: NSCache<NSString, PlatformImage> = {
-        let cache = NSCache<NSString, PlatformImage>()
-        cache.countLimit = 500
-        cache.totalCostLimit = 50 * 1024 * 1024
-        return cache
+    private static let thumbnailCacheWrapper: SendableImageCache = {
+        let c = NSCache<NSString, PlatformImage>()
+        c.countLimit = 500
+        c.totalCostLimit = 50 * 1024 * 1024
+        return SendableImageCache(cache: c)
     }()
+    
+    // 提供对外的便捷属性
+    nonisolated static var imageCache: NSCache<NSString, PlatformImage> { imageCacheWrapper.cache }
+    nonisolated static var thumbnailCache: NSCache<NSString, PlatformImage> { thumbnailCacheWrapper.cache }
     
     private init() {
         

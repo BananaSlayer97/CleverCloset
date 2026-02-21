@@ -106,7 +106,7 @@ class LocalVisionService {
     }
     
     nonisolated private func mapToInternalColors(labels: [String]) -> [String] {
-        let validColors = ClothingColor.allCases.map { $0.identifier }
+        let validColors = ClothingColor.allCases.map { $0.rawValue }
         return labels.compactMap { label in
             validColors.first { label.contains($0) || $0.contains(label) }
         }

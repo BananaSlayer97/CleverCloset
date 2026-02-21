@@ -6,10 +6,11 @@
 //
 
 import SwiftUI
+import SwiftData
 
 // MARK: - 使用统计卡片
 struct UsageStatisticsCard: View {
-    @ObservedObject var item: ClothingItem
+    @Bindable var item: ClothingItem
     var onRecordWear: () -> Void
     
     var body: some View {
@@ -103,7 +104,7 @@ struct ServiceRecordSection: View {
                 Text(record.date?.formatted(date: .abbreviated, time: .omitted) ?? L10n.General.unknownDate).font(AppFonts.headline(14))
                 if let note = record.note, !note.isEmpty { Text(note).font(AppFonts.caption()).foregroundColor(.secondary) }
                 
-                let others = (record.items?.allObjects as? [ClothingItem] ?? []).filter { $0.id != currentItemId }
+                let others = (record.items ?? []).filter { $0.id != currentItemId }
                 if !others.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {

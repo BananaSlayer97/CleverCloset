@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 #if os(macOS)
 import AppKit
 #else
@@ -23,14 +23,12 @@ struct ItemTransform: Equatable {
 
 // MARK: - Redesigned Add Outfit View
 struct AddOutfitRecordView: View {
-    @Environment(\.managedObjectContext) private var viewContext
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     
-    // Core Data Fetch
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \ClothingItem.category, ascending: true)],
-        animation: .default)
-    private var allItems: FetchedResults<ClothingItem>
+    // SwiftData Query
+    @Query(sort: \ClothingItem.category, order: .forward)
+    private var allItems: [ClothingItem]
     
     // State
     @State private var selectedItems: Set<ClothingItem> = []
@@ -47,15 +45,23 @@ struct AddOutfitRecordView: View {
     
     // Existing Record (Edit Mode)
     var existingRecord: OutfitRecord?
+    var preSelectedItems: [ClothingItem]
+    var animation: Namespace.ID?
+    var onDismiss: (() -> Void)?
     
-    init(existingRecord: OutfitRecord? = nil) {
+    init(existingRecord: OutfitRecord? = nil, preSelectedItems: [ClothingItem] = [], animation: Namespace.ID? = nil, onDismiss: (() -> Void)? = nil) {
         self.existingRecord = existingRecord
+        self.preSelectedItems = preSelectedItems
+        self.animation = animation
+        self.onDismiss = onDismiss
         if let record = existingRecord {
             _date = State(initialValue: record.date ?? Date())
             _note = State(initialValue: record.note ?? "")
-            if let items = record.items as? Set<ClothingItem> {
-                _selectedItems = State(initialValue: items)
+            if let items = record.items {
+                _selectedItems = State(initialValue: Set(items))
             }
+        } else if !preSelectedItems.isEmpty {
+            _selectedItems = State(initialValue: Set(preSelectedItems))
         }
     }
     
@@ -98,7 +104,9 @@ struct AddOutfitRecordView: View {
     
     private var headerView: some View {
         HStack {
-            Button("取消") { dismiss() }
+            Button("取消") {
+                if let onDismiss = onDismiss { onDismiss() } else { dismiss() }
+            }
                 .foregroundColor(.secondary)
             
             Spacer()
@@ -145,15 +153,13 @@ struct AddOutfitRecordView: View {
                     // 自由交互画布 (Freeform Canvas)
                     GeometryReader { geometry in
                         ZStack {
-                            ForEach(Array(selectedItems).sorted(by: { 
-                                (itemTransforms[$0.id?.uuidString ?? ""]?.zIndex ?? 0) < (itemTransforms[$1.id?.uuidString ?? ""]?.zIndex ?? 0) 
-                            })) { item in
-                                let id = item.id?.uuidString ?? ""
+                            ForEach(sortedSelectedItems) { item in
+                                let id = item.id.uuidString
                                 
                                 CanvasItemView(item: item, transform: Binding(
                                     get: { itemTransforms[id] ?? ItemTransform() },
                                     set: { itemTransforms[id] = $0 }
-                                )) {
+                                ), animation: animation, isHero: preSelectedItems.contains(item)) {
                                     // 点击置于顶层
                                     if let maxZ = itemTransforms.values.map({ $0.zIndex }).max() {
                                         itemTransforms[id]?.zIndex = maxZ + 1
@@ -216,10 +222,8 @@ struct AddOutfitRecordView: View {
             
             // Items
             ZStack {
-                ForEach(Array(selectedItems).sorted(by: { 
-                    (itemTransforms[$0.id?.uuidString ?? ""]?.zIndex ?? 0) < (itemTransforms[$1.id?.uuidString ?? ""]?.zIndex ?? 0) 
-                })) { item in
-                    let id = item.id?.uuidString ?? ""
+                ForEach(sortedSelectedItems) { item in
+                    let id = item.id.uuidString
                     let transform = itemTransforms[id] ?? ItemTransform()
                     
                     if let path = item.cutoutImagePath ?? item.imagePath, let img = ImageManager.shared.loadImage(relativePath: path) {
@@ -312,6 +316,16 @@ struct AddOutfitRecordView: View {
         .disabled(selectedItems.isEmpty)
     }
     
+    // MARK: - Helper Properties
+    
+    private var sortedSelectedItems: [ClothingItem] {
+        Array(selectedItems).sorted { item1, item2 in
+            let z1 = itemTransforms[item1.id.uuidString]?.zIndex ?? 0
+            let z2 = itemTransforms[item2.id.uuidString]?.zIndex ?? 0
+            return z1 < z2
+        }
+    }
+    
     // MARK: - Logic
     
     private func toggleSelection(_ item: ClothingItem) {
@@ -320,7 +334,8 @@ struct AddOutfitRecordView: View {
                 selectedItems.remove(item)
             } else {
                 selectedItems.insert(item)
-                if let id = item.id?.uuidString, itemTransforms[id] == nil {
+                if itemTransforms[item.id.uuidString] == nil {
+                    let id = item.id.uuidString
                     // 默认分布逻辑，避免衣服全叠在一起
                     let maxZ = itemTransforms.values.map({ $0.zIndex }).max() ?? 0
                     var initialOffset = CGSize.zero
@@ -348,11 +363,11 @@ struct AddOutfitRecordView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             do {
                 if let record = existingRecord {
-                    try OutfitService.shared.updateRecord(record, date: date, note: note, items: Array(selectedItems), in: viewContext)
+                    try OutfitService.shared.updateRecord(record, date: date, note: note, items: Array(selectedItems), in: modelContext)
                 } else {
-                    try OutfitService.shared.createRecord(date: date, note: note, items: Array(selectedItems), in: viewContext)
+                    try OutfitService.shared.createRecord(date: date, note: note, items: Array(selectedItems), in: modelContext)
                 }
-                dismiss()
+                if let onDismiss = onDismiss { onDismiss() } else { dismiss() }
             } catch {
                 print("Error saving: \(error)")
                 isCelebrating = false
@@ -405,6 +420,8 @@ struct SelectionCard: View {
 struct CanvasItemView: View {
     let item: ClothingItem
     @Binding var transform: ItemTransform
+    var animation: Namespace.ID? = nil
+    var isHero: Bool = false
     var onBringToFront: () -> Void
     
     @State private var dragOffset: CGSize = .zero
@@ -415,11 +432,20 @@ struct CanvasItemView: View {
         Group {
             // 优先使用抠除背景的图片 (Premium UX)
             if let path = item.cutoutImagePath ?? item.imagePath, let img = ImageManager.shared.loadImage(relativePath: path) {
-                Image(platformImage: img)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 180, height: 180)
-                    .shadow(color: .black.opacity(0.15), radius: 10, y: 5)
+                if isHero, let animation = animation {
+                    Image(platformImage: img)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .matchedGeometryEffect(id: "thumb-\(item.id)", in: animation)
+                        .frame(width: 180, height: 180)
+                        .shadow(color: .black.opacity(0.15), radius: 10, y: 5)
+                } else {
+                    Image(platformImage: img)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 180, height: 180)
+                        .shadow(color: .black.opacity(0.15), radius: 10, y: 5)
+                }
             } else {
                 Color.gray.opacity(0.3)
                     .frame(width: 100, height: 100)

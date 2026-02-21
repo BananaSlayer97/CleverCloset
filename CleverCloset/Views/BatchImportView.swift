@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 import PhotosUI
 
 struct BatchImportView: View {
-    @Environment(\.managedObjectContext) private var viewContext
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @StateObject private var service = BatchAddingService.shared
     
@@ -184,7 +184,7 @@ struct BatchImportView: View {
     }
     
     private func saveAll() {
-        service.saveAll(in: viewContext)
+        service.saveAll(in: modelContext)
         ThemeManager.shared.showToast("批量导入成功！", type: .success)
         if service.items.isEmpty { dismiss() }
     }

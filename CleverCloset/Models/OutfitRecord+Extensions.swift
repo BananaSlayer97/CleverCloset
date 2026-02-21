@@ -6,42 +6,38 @@
 //
 
 import Foundation
-import CoreData
+import SwiftData
 
 extension OutfitRecord {
     
     // MARK: - 便捷初始化
-    
-    /// 创建新的穿搭记录
-    static func create(in context: NSManagedObjectContext) -> OutfitRecord {
-        let record = OutfitRecord(context: context)
-        record.id = UUID()
-        record.date = Date()
-        return record
-    }
+    // (moved to direct init and modelContext.insert())
     
     // MARK: - 衣物访问
     
     /// 获取关联的 ClothingItem 列表 (按创建时间排序)
     var clothingItems: [ClothingItem] {
-        let set = items as? Set<ClothingItem> ?? []
-        return set.sorted { $0.createdAt ?? Date() > ($1.createdAt ?? Date()) }
+        return (items ?? []).sorted { ($0.createdAt ?? Date()) > ($1.createdAt ?? Date()) }
     }
     
     /// 添加衣物
     func addClothingItem(_ item: ClothingItem) {
-        addToItems(item)
+        if items == nil {
+            items = []
+        }
+        if !(items!.contains(where: { $0.id == item.id })) {
+            items!.append(item)
+        }
     }
     
     /// 移除衣物
     func removeClothingItem(_ item: ClothingItem) {
-        removeFromItems(item)
+        items?.removeAll(where: { $0.id == item.id })
     }
     
     /// 检查是否包含某衣物
     func contains(_ item: ClothingItem) -> Bool {
-        let set = items as? Set<ClothingItem> ?? []
-        return set.contains(item)
+        return items?.contains(where: { $0.id == item.id }) ?? false
     }
     
     // MARK: - 日期格式化
@@ -66,40 +62,5 @@ extension OutfitRecord {
     }
     
     // MARK: - 查询辅助
-    
-    /// 获取指定日期的穿搭记录
-    static func fetchRecord(for date: Date, in context: NSManagedObjectContext) -> OutfitRecord? {
-        let calendar = Calendar.current
-        let startOfDay = calendar.startOfDay(for: date)
-        let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay)!
-        
-        let request: NSFetchRequest<OutfitRecord> = OutfitRecord.fetchRequest()
-        request.predicate = NSPredicate(format: "date >= %@ AND date < %@", startOfDay as NSDate, endOfDay as NSDate)
-        request.fetchLimit = 1
-        
-        return try? context.fetch(request).first
-    }
-    
-    /// 获取某月所有穿搭记录
-    static func fetchRecords(for month: Date, in context: NSManagedObjectContext) -> [OutfitRecord] {
-        let calendar = Calendar.current
-        let components = calendar.dateComponents([.year, .month], from: month)
-        let startOfMonth = calendar.date(from: components)!
-        let endOfMonth = calendar.date(byAdding: .month, value: 1, to: startOfMonth)!
-        
-        let request: NSFetchRequest<OutfitRecord> = OutfitRecord.fetchRequest()
-        request.predicate = NSPredicate(format: "date >= %@ AND date < %@", startOfMonth as NSDate, endOfMonth as NSDate)
-        request.sortDescriptors = [NSSortDescriptor(keyPath: \OutfitRecord.date, ascending: false)]
-        
-        return (try? context.fetch(request)) ?? []
-    }
-    
-    /// 获取最近 N 条穿搭记录
-    static func fetchRecentRecords(limit: Int = 30, in context: NSManagedObjectContext) -> [OutfitRecord] {
-        let request: NSFetchRequest<OutfitRecord> = OutfitRecord.fetchRequest()
-        request.sortDescriptors = [NSSortDescriptor(keyPath: \OutfitRecord.date, ascending: false)]
-        request.fetchLimit = limit
-        
-        return (try? context.fetch(request)) ?? []
-    }
+    // (Moved to SwiftData @Query and FetchDescriptor where used)
 }

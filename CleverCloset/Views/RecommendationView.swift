@@ -6,22 +6,17 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 import CoreLocation
 struct RecommendationView: View {
-    @Environment(\.managedObjectContext) private var viewContext
+    @Environment(\.modelContext) private var modelContext
     @StateObject private var locationManager = LocationManager.shared
     
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \ClothingItem.createdAt, ascending: false)],
-        animation: .default)
-    private var allItems: FetchedResults<ClothingItem>
+    @Query(sort: \ClothingItem.createdAt, order: .reverse)
+    private var allItems: [ClothingItem]
     
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \OutfitRecord.date, ascending: false)],
-        predicate: NSPredicate(format: "date >= %@", Calendar.current.date(byAdding: .day, value: -7, to: Date())! as NSDate),
-        animation: .default)
-    private var recentRecords: FetchedResults<OutfitRecord>
+    @Query(sort: \OutfitRecord.date, order: .reverse)
+    private var allRecords: [OutfitRecord]
     
     @State private var weather: WeatherInfo?
     @State private var recommendations: [OutfitRecommendation] = []
@@ -98,7 +93,7 @@ struct RecommendationView: View {
         }
         .sheet(isPresented: $showConfirmSheet) {
             if let selected = selectedRecommendation {
-                WearRecommendationSheet(recommendation: selected, context: viewContext)
+                WearRecommendationSheet(recommendation: selected, context: modelContext)
             }
         }
     }
@@ -198,10 +193,13 @@ struct RecommendationView: View {
         }
         
         if let weather = weather {
+            let weekAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
+            let recentRecords = allRecords.filter { ($0.date ?? Date()) >= weekAgo }
+            
             recommendations = await OutfitRecommendationService.shared.generateRecommendations(
                 weather: weather,
-                items: Array(allItems),
-                recentRecords: Array(recentRecords)
+                items: allItems,
+                recentRecords: recentRecords
             )
         }
         
@@ -218,6 +216,5 @@ struct RecommendationView: View {
 #Preview {
     NavigationStack {
         RecommendationView()
-            .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
     }
 }

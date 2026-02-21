@@ -18,10 +18,19 @@ class DashboardViewModel: ObservableObject {
     @Published var weatherError: String? = nil
     @Published var showMilestoneCelebration = false
     
-    private let viewContext: NSManagedObjectContext
+    // Cached Analyzed Data
+    @Published var styleDNA: [StylePoint] = []
+    @Published var styleTrend: [StyleTrendPoint] = []
+    @Published var achievements: [StyleAchievement] = []
+    @Published var mostWornItems: [ClothingItem] = []
+    @Published var leastWornItems: [ClothingItem] = []
+    @Published var bestValueItems: [ClothingItem] = []
+    @Published var idleItems: [ClothingItem] = []
+    @Published var totalClosetValue: Double = 0
+    @Published var totalWearCount: Int = 0
+    @Published var averageCPW: Double = 0
     
-    init(context: NSManagedObjectContext) {
-        self.viewContext = context
+    init() {
     }
     
     // MARK: - 业务逻辑
@@ -48,7 +57,7 @@ class DashboardViewModel: ObservableObject {
         }
     }
     
-    func updatePredictiveTips(allItems: [ClothingItem], allRecords: [OutfitRecord]) async {
+    func updateDashboardData(allItems: [ClothingItem], allRecords: [OutfitRecord]) async {
         let forecast: [WeatherInfo]
         var currentWeather: WeatherInfo? = nil
         do {
@@ -68,13 +77,40 @@ class DashboardViewModel: ObservableObject {
         // Premium Feature: Daily AI Recommendation
         let recommendations = await OutfitRecommendationService.shared.generateRecommendations(weather: currentWeather, items: allItems, recentRecords: allRecords, count: 1)
         
+        // Async Data Analysis
+        let dna = StyleDNAService.shared.analyzeStyleDNA(items: allItems)
+        let trend = StyleDNAService.shared.analyzeStyleTrend(records: allRecords, clothingItems: allItems)
+        let achs = StyleDNAService.shared.calculateAchievements(items: allItems, records: allRecords)
+        
+        let mostWorn = self.getMostWornItems(items: allItems)
+        let leastWorn = self.getLeastWornItems(items: allItems)
+        let bestValue = self.getBestValueItems(items: allItems)
+        let idle = self.getIdleItems(items: allItems)
+        
+        let totalValue = self.calculateTotalClosetValue(items: allItems)
+        let totalWears = self.calculateTotalWearCount(items: allItems)
+        let avgCPW = totalWears > 0 ? totalValue / Double(totalWears) : 0
+        
         withAnimation {
             self.currentTips = tips
             self.dailyRecommendation = recommendations.first
+            
+            self.styleDNA = dna
+            self.styleTrend = trend
+            self.achievements = achs
+            
+            self.mostWornItems = mostWorn
+            self.leastWornItems = leastWorn
+            self.bestValueItems = bestValue
+            self.idleItems = idle
+            
+            self.totalClosetValue = totalValue
+            self.totalWearCount = totalWears
+            self.averageCPW = avgCPW
         }
     }
     
-    // MARK: - 数据统计分析
+    // MARK: - 数据统计分析 (Helper Methods)
     
     func calculateTotalClosetValue(items: [ClothingItem]) -> Double {
         items.reduce(0) { $0 + $1.price }

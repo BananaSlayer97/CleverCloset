@@ -31,6 +31,8 @@ class ClipboardMonitor: ObservableObject {
     
     /// 当 App 变为活跃状态时调用
     func checkClipboard() {
+        guard UserDefaults.standard.bool(forKey: "isClipboardMonitorEnabled") else { return }
+        
         #if os(macOS)
         let currentCount = NSPasteboard.general.changeCount
         
@@ -42,8 +44,10 @@ class ClipboardMonitor: ObservableObject {
         if NSPasteboard.general.canReadItem(withDataConformingToTypes: NSImage.imageTypes) {
             if let image = NSImage(pasteboard: NSPasteboard.general) {
                 print("📋 [Clipboard] 检测到新图片")
-                self.detectedImage = image
-                self.showImportPrompt = true
+                DispatchQueue.main.async {
+                    self.detectedImage = image
+                    self.showImportPrompt = true
+                }
             }
         }
         #else
@@ -54,8 +58,10 @@ class ClipboardMonitor: ObservableObject {
         if UIPasteboard.general.hasImages {
             if let image = UIPasteboard.general.image {
                 print("📋 [Clipboard] 检测到新图片")
-                self.detectedImage = image
-                self.showImportPrompt = true
+                DispatchQueue.main.async {
+                    self.detectedImage = image
+                    self.showImportPrompt = true
+                }
             }
         }
         #endif

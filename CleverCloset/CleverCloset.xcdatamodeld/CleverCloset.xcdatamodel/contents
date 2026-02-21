@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="1" systemVersion="11A491" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="false" userDefinedModelVersionIdentifier="">
-    <entity name="ClothingItem" representedClassName="ClothingItem" syncable="YES" codeGenerationType="class">
+    <entity name="ClothingItem" representedClassName="ClothingItemCD" syncable="YES" codeGenerationType="class">
         <attribute name="brand" optional="YES" attributeType="String"/>
         <attribute name="category" optional="YES" attributeType="String"/>
         <attribute name="colorsData" optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromData" customClassName="NSArray"/>
@@ -23,7 +23,7 @@
         <attribute name="cutoutImagePath" optional="YES" attributeType="String"/>
         <relationship name="outfits" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="OutfitRecord" inverseName="items" inverseEntity="OutfitRecord"/>
     </entity>
-    <entity name="OutfitRecord" representedClassName="OutfitRecord" syncable="YES" codeGenerationType="class">
+    <entity name="OutfitRecord" representedClassName="OutfitRecordCD" syncable="YES" codeGenerationType="class">
         <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="note" optional="YES" attributeType="String"/>

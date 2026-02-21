@@ -6,25 +6,21 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 import Charts
 
 struct DashboardView: View {
-    @Environment(\.managedObjectContext) private var viewContext
+    @Environment(\.modelContext) private var modelContext
     @StateObject private var viewModel: DashboardViewModel
     
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \ClothingItem.wearCount, ascending: false)],
-        animation: .default)
-    private var allItems: FetchedResults<ClothingItem>
+    @Query(sort: \ClothingItem.wearCount, order: .reverse)
+    private var allItems: [ClothingItem]
     
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \OutfitRecord.date, ascending: false)],
-        animation: .default)
-    private var allRecords: FetchedResults<OutfitRecord>
+    @Query(sort: \OutfitRecord.date, order: .reverse)
+    private var allRecords: [OutfitRecord]
     
-    init(context: NSManagedObjectContext) {
-        _viewModel = StateObject(wrappedValue: DashboardViewModel(context: context))
+    init() {
+        _viewModel = StateObject(wrappedValue: DashboardViewModel())
     }
     
     var body: some View {
@@ -62,7 +58,7 @@ struct DashboardView: View {
         .background(Color.clear) // Clear background to show mesh
         .navigationTitle(L10n.Dashboard.title)
         .task {
-            await viewModel.updatePredictiveTips(allItems: Array(allItems), allRecords: Array(allRecords))
+            await viewModel.updateDashboardData(allItems: allItems, allRecords: allRecords)
         }
         .onAppear {
             viewModel.onAppear(allItemsCount: allItems.count)
@@ -214,7 +210,7 @@ struct DashboardView: View {
                     
                     GradientStatCard(
                         title: L10n.Dashboard.totalWears,
-                        value: "\(viewModel.calculateTotalWearCount(items: Array(allItems)))",
+                        value: "\(viewModel.totalWearCount)",
                         icon: "figure.walk",
                         gradient: AppColors.gradientSecondary
                     )
@@ -224,14 +220,14 @@ struct DashboardView: View {
             HStack(spacing: 12) {
                 GradientStatCard(
                     title: L10n.Dashboard.closetValue,
-                    value: viewModel.calculateTotalClosetValue(items: Array(allItems)).formattedCompactCurrency,
+                    value: viewModel.totalClosetValue.formattedCompactCurrency,
                     icon: "banknote.fill",
                     gradient: AppColors.gradientWarm
                 )
                 
                 GradientStatCard(
                     title: L10n.Dashboard.avgCpv,
-                    value: viewModel.calculateAverageCPW(items: Array(allItems)).formattedCurrency,
+                    value: viewModel.averageCPW.formattedCurrency,
                     icon: "chart.pie.fill",
                     gradient: AppColors.gradientCool
                 )
@@ -241,12 +237,12 @@ struct DashboardView: View {
     
     private var chartsSection: some View {
         GlassEffectContainer(spacing: 16) {
-            WearTrendChart(data: ChartDataProvider.wearTrendData(from: Array(allRecords), days: 30))
+            WearTrendChart(data: ChartDataProvider.wearTrendData(from: allRecords, days: 30))
                 .frame(minHeight: 250)
             
             VStack(spacing: 16) {
-                CategoryDistributionChart(data: ChartDataProvider.categoryData(from: Array(allItems)))
-                SeasonDistributionChart(data: ChartDataProvider.seasonData(from: Array(allItems)))
+                CategoryDistributionChart(data: ChartDataProvider.categoryData(from: allItems))
+                SeasonDistributionChart(data: ChartDataProvider.seasonData(from: allItems))
             }
         }
         .offset(y: viewModel.isLoading ? 30 : 0)
@@ -255,7 +251,6 @@ struct DashboardView: View {
     }
     
     private var styleDNASection: some View {
-        let dnaData = StyleDNAService.shared.analyzeStyleDNA(items: Array(allItems))
         return GlassEffectContainer(spacing: 16) {
             HStack {
                 SectionHeader(L10n.Dashboard.styleDNAFull, icon: "sparkles")
@@ -263,11 +258,11 @@ struct DashboardView: View {
             }
             
             HStack(spacing: 40) {
-                StyleRadarChart(data: dnaData)
+                StyleRadarChart(data: viewModel.styleDNA)
                     .frame(width: 200, height: 200)
                 
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(StyleDNAService.shared.generateStyleSummary(points: dnaData))
+                    Text(StyleDNAService.shared.generateStyleSummary(points: viewModel.styleDNA))
                         .font(AppFonts.body(14))
                         .lineSpacing(4)
                 }
@@ -276,19 +271,18 @@ struct DashboardView: View {
     }
     
     private var styleEvolutionSection: some View {
-        StyleEvolutionView(trendData: StyleDNAService.shared.analyzeStyleTrend(records: Array(allRecords), clothingItems: Array(allItems)))
+        StyleEvolutionView(trendData: viewModel.styleTrend)
             .offset(y: viewModel.isLoading ? 30 : 0)
             .animation(AppAnimations.liquid.delay(1.0), value: viewModel.isLoading)
     }
     
     private var achievementsSection: some View {
-        let achievements = StyleDNAService.shared.calculateAchievements(items: Array(allItems), records: Array(allRecords))
         return GlassEffectContainer(spacing: 16) {
             SectionHeader(L10n.Dashboard.styleAchievement, icon: "medal.fill")
             
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 20) {
-                    ForEach(achievements) { achievement in
+                    ForEach(viewModel.achievements) { achievement in
                         VStack(spacing: 8) {
                             ZStack {
                                 Circle()
@@ -316,22 +310,20 @@ struct DashboardView: View {
     }
     
     private var mostWornSection: some View {
-        let items = viewModel.getMostWornItems(items: Array(allItems))
         return RankingCard(title: L10n.Dashboard.mostWorn, icon: "crown.fill", iconColor: .yellow) {
             VStack(spacing: 0) {
-                ForEach(Array(items.enumerated()), id: \.element) { index, item in
-                    EnhancedRankingRow(rank: index + 1, item: item, valueText: "\(item.wearCount) 次", isLast: index == items.count - 1)
+                ForEach(Array(viewModel.mostWornItems.enumerated()), id: \.element) { index, item in
+                    EnhancedRankingRow(rank: index + 1, item: item, valueText: "\(item.wearCount) 次", isLast: index == viewModel.mostWornItems.count - 1)
                 }
             }
         }
     }
     
     private var leastWornSection: some View {
-        let items = viewModel.getLeastWornItems(items: Array(allItems))
         return RankingCard(title: L10n.Dashboard.leastWorn, icon: "clock.badge.exclamationmark.fill", iconColor: .red) {
             VStack(spacing: 0) {
-                ForEach(Array(items.enumerated()), id: \.element) { index, item in
-                    EnhancedRankingRow(rank: index + 1, item: item, valueText: item.daysSinceLastWorn.map { "\($0) 天" } ?? L10n.Detail.neverWorn, isLast: index == items.count - 1)
+                ForEach(Array(viewModel.leastWornItems.enumerated()), id: \.element) { index, item in
+                    EnhancedRankingRow(rank: index + 1, item: item, valueText: item.daysSinceLastWorn.map { "\($0) 天" } ?? L10n.Detail.neverWorn, isLast: index == viewModel.leastWornItems.count - 1)
                 }
             }
         }
@@ -339,20 +331,18 @@ struct DashboardView: View {
     
     private var valueAnalysisSection: some View {
         VStack(spacing: 20) {
-            let bestValue = viewModel.getBestValueItems(items: Array(allItems))
             RankingCard(title: L10n.Dashboard.highCPV, icon: "star.fill", iconColor: .yellow) {
                 VStack(spacing: 0) {
-                    ForEach(Array(bestValue.enumerated()), id: \.element) { index, item in
-                        EnhancedRankingRow(rank: index + 1, item: item, valueText: item.costPerWearText, isLast: index == bestValue.count - 1)
+                    ForEach(Array(viewModel.bestValueItems.enumerated()), id: \.element) { index, item in
+                        EnhancedRankingRow(rank: index + 1, item: item, valueText: item.costPerWearText, isLast: index == viewModel.bestValueItems.count - 1)
                     }
                 }
             }
             
-            let idle = viewModel.getIdleItems(items: Array(allItems))
             RankingCard(title: L10n.Dashboard.idleItems, icon: "exclamationmark.triangle.fill", iconColor: .orange) {
                 VStack(spacing: 0) {
-                    ForEach(Array(idle.enumerated()), id: \.element) { index, item in
-                        EnhancedRankingRow(rank: index + 1, item: item, valueText: "\(item.daysOwned)天未穿", isLast: index == idle.count - 1)
+                    ForEach(Array(viewModel.idleItems.enumerated()), id: \.element) { index, item in
+                        EnhancedRankingRow(rank: index + 1, item: item, valueText: "\(item.daysOwned)天未穿", isLast: index == viewModel.idleItems.count - 1)
                     }
                 }
             }
@@ -379,9 +369,9 @@ struct DashboardView: View {
     
     private func exportFullReport() {
         let reportView = WardrobeReportView(
-            items: Array(allItems),
-            records: Array(allRecords),
-            dna: StyleDNAService.shared.analyzeStyleDNA(items: Array(allItems))
+            items: allItems,
+            records: allRecords,
+            dna: viewModel.styleDNA
         )
         ExportService.shared.exportToPDF(view: reportView, fileName: "CleverCloset_AnnualReport.pdf")
     }

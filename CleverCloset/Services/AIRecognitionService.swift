@@ -17,8 +17,8 @@ struct AIRecognitionResult: Codable {
     let category: String
     let subCategory: String
     let season: [String]
-    let colors: [String]
-    let materials: [String]
+    var colors: [String]?
+    let materials: [String]?
     let brand: String?
     
     // Enriched fields
@@ -285,10 +285,10 @@ class AIRecognitionService {
         let finalSeasons = validSeasons.isEmpty ? ["spring", "summer", "autumn", "winter"] : validSeasons
         
         // 校验颜色 (将非法颜色剔除或保留)
-        let validColors = result.colors.compactMap { ClothingColor.from(identifier: $0.lowercased())?.identifier }
+        let validColors = (result.colors ?? []).compactMap { ClothingColor.from(identifier: $0.lowercased())?.identifier }
         
         // 校验材质 (匹配中文 rawValue)
-        let validMaterials = result.materials.filter { mat in
+        let validMaterials = (result.materials ?? []).filter { mat in
             ClothingMaterial.allCases.contains { $0.rawValue == mat }
         }
         
@@ -368,8 +368,8 @@ class AIRecognitionService {
         item.category = result.category
         item.subCategory = result.subCategory.isEmpty ? nil : result.subCategory
         item.season = result.season
-        item.colors = result.colors
-        item.materials = result.materials
+        item.colors = result.colors ?? []
+        item.materials = result.materials ?? []
         item.brand = result.brand
         
         // Enriched metadata

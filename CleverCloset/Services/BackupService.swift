@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import CoreData
+import SwiftData
 #if os(macOS)
 import AppKit
 #else
@@ -58,20 +58,17 @@ class BackupService {
     
     /// 导出备份文件 (FileWrapper)
     /// - Returns: 文件目录的 FileWrapper
-    func exportBackup() throws -> FileWrapper {
-        let context = PersistenceController.shared.container.viewContext
+    @MainActor
+    func exportBackup(context: ModelContext) throws -> FileWrapper {
         
         // 1. 获取所有数据
-        let itemsRequest: NSFetchRequest<ClothingItem> = ClothingItem.fetchRequest()
-        let items = try context.fetch(itemsRequest)
-        
-        let recordsRequest: NSFetchRequest<OutfitRecord> = OutfitRecord.fetchRequest()
-        let records = try context.fetch(recordsRequest)
+        let items = try context.fetch(FetchDescriptor<ClothingItem>())
+        let records = try context.fetch(FetchDescriptor<OutfitRecord>())
         
         // 2. 转换为 Backup DTOs
         let backupItems = items.map { item in
             BackupClothingItem(
-                id: item.id ?? UUID(),
+                id: item.id,
                 imageData: nil,
                 imagePath: item.imagePath,
                 brand: item.brand,
@@ -90,10 +87,10 @@ class BackupService {
         
         let backupRecords = records.map { record in
             BackupOutfitRecord(
-                id: record.id ?? UUID(),
+                id: record.id,
                 date: record.date ?? Date(),
                 note: record.note,
-                itemIDs: (record.items as? Set<ClothingItem>)?.compactMap { $0.id } ?? []
+                itemIDs: record.items?.map { $0.id } ?? []
             )
         }
         
@@ -147,7 +144,8 @@ class BackupService {
     
     /// 从文件恢复 (合并模式)
     /// - Parameter url: 备份文件 URL (目录)
-    func restoreBackup(from url: URL) async throws {
+    @MainActor
+    func restoreBackup(from url: URL, context: ModelContext) async throws {
         // 1. 读取 FileWrapper
         let rootWrapper = try FileWrapper(url: url, options: [])
         
@@ -162,22 +160,19 @@ class BackupService {
         decoder.dateDecodingStrategy = .iso8601
         let backupData = try decoder.decode(BackupData.self, from: jsonData)
         
-        let context = PersistenceController.shared.container.newBackgroundContext()
-        
-        try await context.perform {
-            // 3. 恢复衣物 (使用 Upsert 逻辑)
-            // 先获取所有现有 ID 映射
-            let existingItemsRequest: NSFetchRequest<ClothingItem> = ClothingItem.fetchRequest()
-            let existingItems = try context.fetch(existingItemsRequest)
-            var itemMap = Dictionary(uniqueKeysWithValues: existingItems.compactMap { ($0.id, $0) })
+        // 3. 恢复衣物 (使用 Upsert 逻辑)
+        // 先获取所有现有 ID 映射
+        let existingItems = try context.fetch(FetchDescriptor<ClothingItem>())
+        var itemMap = Dictionary(uniqueKeysWithValues: existingItems.compactMap { ($0.id, $0) })
             
             for backupItem in backupData.items {
                 let item: ClothingItem
                 if let existing = itemMap[backupItem.id] {
                     item = existing
                 } else {
-                    item = ClothingItem(context: context)
+                    item = ClothingItem()
                     item.id = backupItem.id
+                    context.insert(item)
                     itemMap[backupItem.id] = item
                 }
                 
@@ -192,24 +187,25 @@ class BackupService {
                 item.price = backupItem.price
                 item.purchaseDate = backupItem.purchaseDate
                 item.season = backupItem.seasonsData ?? []
-                item.wearCount = Int32(backupItem.wearCount)
+                item.wearCount = Int(backupItem.wearCount)
                 item.lastWornAt = backupItem.lastWornAt
                 item.createdAt = backupItem.createdAt
             }
             
             // 4. 恢复穿搭记录
             // 先获取现有记录 ID
-            let existingRecordsRequest: NSFetchRequest<OutfitRecord> = OutfitRecord.fetchRequest()
-            let existingRecords = try context.fetch(existingRecordsRequest)
-            let recordMap = Dictionary(uniqueKeysWithValues: existingRecords.compactMap { ($0.id, $0) })
+            let existingRecords = try context.fetch(FetchDescriptor<OutfitRecord>())
+            var recordMap = Dictionary(uniqueKeysWithValues: existingRecords.compactMap { ($0.id, $0) })
             
             for backupRecord in backupData.records {
                 let record: OutfitRecord
                 if let existing = recordMap[backupRecord.id] {
                     record = existing
                 } else {
-                    record = OutfitRecord(context: context)
+                    record = OutfitRecord()
                     record.id = backupRecord.id
+                    context.insert(record)
+                    recordMap[backupRecord.id] = record
                 }
                 
                 record.date = backupRecord.date
@@ -217,14 +213,13 @@ class BackupService {
                 
                 // 重建关系
                 let relatedItems = backupRecord.itemIDs.compactMap { itemMap[$0] }
-                record.items = NSSet(array: relatedItems)
+                record.items = relatedItems
             }
             
             // 5. 保存数据
             if context.hasChanges {
                 try context.save()
             }
-        }
         
         // 6. 恢复图片资源
         if let imagesWrapper = fileWrappers["images"],

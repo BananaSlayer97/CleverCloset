@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 import UniformTypeIdentifiers
 import PhotosUI
 #if os(macOS)
@@ -16,7 +16,7 @@ import UIKit
 #endif
 
 struct AddClothingView: View {
-    @Environment(\.managedObjectContext) private var viewContext
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     
     let initialImage: PlatformImage?
@@ -288,8 +288,9 @@ struct AddClothingView: View {
         lowConfidenceWarning = false
         isRecognizing = true; recognitionError = nil
         Task {
+            let dominantColor = await VisualColorService.shared.extractDominantColorHex(from: image)
             if let result = await AIRecognitionService.shared.recognizeClothing(image: image) {
-                await MainActor.run { applyRecognitionResult(result); isRecognizing = false }
+                await MainActor.run { applyRecognitionResult(result, dominantColor: dominantColor); isRecognizing = false }
             } else {
                 await MainActor.run { recognitionError = L10n.AddClothing.errorAIRecognitionFailed; isRecognizing = false }
             }
@@ -301,9 +302,10 @@ struct AddClothingView: View {
         lowConfidenceWarning = false
         isRecognizing = true; recognitionError = nil
         Task {
+            let dominantColor = await VisualColorService.shared.extractDominantColorHex(from: image)
             if let result = await LocalVisionService.shared.recognize(image: image) {
                 await MainActor.run { 
-                    applyLocalResult(result)
+                    applyLocalResult(result, dominantColor: dominantColor)
                     lowConfidenceWarning = !result.isConfident
                     isRecognizing = false 
                 }
@@ -313,12 +315,13 @@ struct AddClothingView: View {
         }
     }
     
-    private func applyLocalResult(_ result: LocalVisionResult) {
+    private func applyLocalResult(_ result: LocalVisionResult, dominantColor: String?) {
         if let cat = ClothingCategory.from(identifier: result.category) { category = cat }
         if let subCat = ClothingSubCategory.from(identifier: result.subCategory) {
             subCategory = subCat.displayName
         }
         selectedColors = Set(result.colors)
+        if let hex = dominantColor { selectedColors.insert(hex) }
     }
     
     private func handlePhotosPickerChange(_ item: PhotosPickerItem?) {
@@ -340,7 +343,7 @@ struct AddClothingView: View {
         }
     }
     
-    private func applyRecognitionResult(_ result: AIRecognitionResult) {
+    private func applyRecognitionResult(_ result: AIRecognitionResult, dominantColor: String? = nil) {
         if let cat = ClothingCategory.from(identifier: result.category) { category = cat }
         
         // Try to match subCategory identifier to our enum for localization
@@ -352,8 +355,9 @@ struct AddClothingView: View {
         
         brand = result.brand ?? ""
         selectedSeasons = Set(result.season)
-        selectedColors = Set(result.colors)
-        selectedMaterials = Set(result.materials)
+        selectedColors = Set(result.colors ?? [])
+        if let hex = dominantColor { selectedColors.insert(hex) }
+        selectedMaterials = Set(result.materials ?? [])
         
         // Populate enriched fields
         style = result.style ?? ""
@@ -380,7 +384,7 @@ struct AddClothingView: View {
         particleVM.emit(at: center, count: 40)
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            let item = ClothingItem.create(in: viewContext)
+            let item = ClothingItem()
             item.imagePath = path; item.category = category.identifier
             item.subCategory = subCategory.isEmpty ? nil : subCategory
             item.brand = brand.isEmpty ? nil : brand
@@ -398,7 +402,9 @@ struct AddClothingView: View {
                 item.cutoutImagePath = cutoutPath
             }
             
-            try? viewContext.save()
+            modelContext.insert(item)
+            try? modelContext.save()
+            Task { await SpotlightService.shared.indexItem(item) }
             onSaveSuccess?()
             dismiss()
         }

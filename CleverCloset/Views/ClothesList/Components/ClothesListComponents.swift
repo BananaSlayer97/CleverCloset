@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 #if os(macOS)
 import AppKit
 #else
@@ -26,7 +26,7 @@ struct ClothingThumbnailView: View {
                     Image(platformImage: image)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
-                        .matchedGeometryEffect(id: "thumb-\(item.objectID)", in: animation)
+                        .matchedGeometryEffect(id: "thumb-\(item.id)", in: animation)
                 } else {
                     Image(platformImage: image)
                         .resizable()
@@ -70,7 +70,9 @@ struct EnhancedClothingRow: View {
     var index: Int = 0
     
     @State private var isHovered = false
+    @State private var isVisible = false
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.modelContext) private var modelContext
     
     var body: some View {
         HStack(spacing: 16) {
@@ -135,21 +137,29 @@ struct EnhancedClothingRow: View {
         )
         .padding(.vertical, 6).padding(.horizontal, 4)
         .scaleEffect(isHovered ? 1.02 : 1.0)
+        .opacity(isVisible ? 1.0 : 0.0)
+        .offset(y: isVisible ? 0 : 20)
         .animation(.spring(response: 0.3), value: isHovered)
         .onHover { isHovered = $0 }
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7).delay(Double(index) * 0.05)) {
+                isVisible = true
+            }
+        }
         .contextMenu {
-            Button { item.recordWear(); try? item.managedObjectContext?.save() } label: { Label("记录今日穿着", systemImage: "plus.circle") }
+            Button { item.recordWear(); try? modelContext.save() } label: { Label("记录今日穿着", systemImage: "plus.circle") }
             Divider()
             Button { deleteItem() } label: { Label("删除", systemImage: "trash") }.foregroundColor(.red)
         }
     }
     
     private func deleteItem() {
-        if let context = item.managedObjectContext {
-            if let imagePath = item.imagePath { ImageManager.shared.deleteImage(relativePath: imagePath) }
-            context.delete(item)
-            try? context.save()
-        }
+        HapticManager.shared.rigid()
+        if let imagePath = item.imagePath { ImageManager.shared.deleteImage(relativePath: imagePath) }
+        let idToUnindex = item.id
+        modelContext.delete(item)
+        try? modelContext.save()
+        Task { await SpotlightService.shared.unindexItem(id: idToUnindex) }
     }
 }
 
@@ -157,6 +167,9 @@ struct EnhancedClothingRow: View {
 struct GridClothingCard: View {
     let item: ClothingItem
     var animation: Namespace.ID
+    var index: Int = 0
+    
+    @State private var isVisible = false
     
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -223,5 +236,12 @@ struct GridClothingCard: View {
         .background(AppColors.cardBackground)
         .cornerRadius(16)
         .appShadow(.medium)
+        .opacity(isVisible ? 1.0 : 0.0)
+        .offset(y: isVisible ? 0 : 20)
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7).delay(Double(index) * 0.05)) {
+                isVisible = true
+            }
+        }
     }
 }

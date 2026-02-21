@@ -11,49 +11,6 @@ import Foundation
 //  OutfitGenerator.swift
 //  CleverCloset
 class OutfitGenerator {
-    /// 基于评分生成推荐组合 (Async + DTO)
-    static func generate(
-        tops: [ScoringItem],
-        bottoms: [ScoringItem],
-        outers: [ScoringItem],
-        weather: WeatherInfo?,
-        recentIDs: Set<String>,
-        limit: Int = 3
-    ) async -> [OutfitRecommendation] {
-        var results: [OutfitRecommendation] = []
-        
-        // 并发计算所有候选单品的得分
-        // 注意：这里数据量通常不大 (几十到几百)，直接 map 计算即可
-        // 如果数据量巨大，可以考虑 TaskGroup 分块
-        
-        let topCandidates = scoreCandidates(tops, weather: weather, recentIDs: recentIDs)
-        let bottomCandidates = scoreCandidates(bottoms, weather: weather, recentIDs: recentIDs)
-        let outerCandidates = scoreCandidates(outers, weather: weather, recentIDs: recentIDs)
-        
-        // 生成推荐
-        for _ in 0..<limit {
-            var outfit: [ClothingItem] = [] // 最终结果还是需要 ClothingItem? 不，这里只返回 DTO 组合或 ID，Service 层再映射回 Core Data 对象
-            // 为了保持 generator 的纯粹性，我们这里返回一个中间结构，Service 层负责重组
-            // 但为了兼容现有架构，我们假设 Service 会处理 ID 映射
-            // 稍等，generators 应该返回带 ID 的结果
-            
-            // 这里我们修改返回值，返回 (ids: [String], reason: String, score: Double)
-            // 但为了不破坏太多，我们暂定返回一个 DTO 版的 Recommendation
-            
-            // 实际上，Service 层传进来的已经是 DTO 了，Generator 不应该碰 Core Data
-            // 所以 generator 返回的应该是 [ScoringItem] 的组合
-            // 我们需要修改 OutfitRecommendation 的定义或者由 Service 层重新组装
-            
-            // 策略：Generator 返回 (items: [ScoringItem], score: Double, reason: String)
-            // Service 层再转回 OutfitRecommendation
-        }
-        
-        // 重新思考：OutfitRecommendation 依赖 ClothingItem (Core Data)
-        // Generator 应该返回 helper struct
-        
-        return [] // 占位，下面的实现会替代这里
-    }
-    
     // 定义中间产物
     struct GeneratedOutfit {
         let items: [ScoringItem]

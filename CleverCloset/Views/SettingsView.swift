@@ -9,6 +9,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
+    @Environment(\.modelContext) private var modelContext
     @State private var weatherAPIKey = KeychainManager.shared.weatherAPIKey ?? ""
     @State private var showSaveAlert = false
     @State private var alertMessage = ""
@@ -18,6 +19,8 @@ struct SettingsView: View {
     @State private var selectedProvider = AIConfigManager.shared.currentProvider
     @State private var defaultRecognitionMode = AIConfigManager.shared.defaultRecognitionMode
     @State private var aiConfigs: [AIProvider: EditableAIConfig] = [:]
+    
+    @AppStorage("isClipboardMonitorEnabled") private var isClipboardMonitorEnabled = true
     
     @State private var showBackupExporter = false
     @State private var showRestoreImporter = false
@@ -96,6 +99,16 @@ struct SettingsView: View {
                             }
                             .pickerStyle(.segmented)
                         }
+                        
+                        Divider().opacity(0.1)
+                        
+                        Toggle("剪贴板极速录入", isOn: $isClipboardMonitorEnabled)
+                            .font(AppFonts.body(16))
+                            .tint(AppColors.primary)
+                        
+                        Text("开启后将在您复制图片并打开 App 时自动提醒导入。")
+                            .font(AppFonts.caption(12))
+                            .foregroundColor(.secondary)
                         
                         if aiConfigs[selectedProvider] != nil {
                             Divider().opacity(0.1)
@@ -287,7 +300,7 @@ struct SettingsView: View {
     
     private func prepareBackup() {
         do {
-            let wrapper = try BackupService.shared.exportBackup()
+            let wrapper = try BackupService.shared.exportBackup(context: modelContext)
             self.backupDocument = BackupDocument(fileWrapper: wrapper)
             self.showBackupExporter = true
         } catch {
@@ -317,7 +330,7 @@ struct SettingsView: View {
             guard url.startAccessingSecurityScopedResource() else { isRestoring = false; return }
             defer { url.stopAccessingSecurityScopedResource() }
             do {
-                try await BackupService.shared.restoreBackup(from: url)
+                try await BackupService.shared.restoreBackup(from: url, context: modelContext)
                 await MainActor.run { isRestoring = false; alertMessage = "恢复成功！建议重启应用。"; showSaveAlert = true }
             } catch {
                 await MainActor.run { isRestoring = false; alertMessage = "恢复失败: \(error.localizedDescription)"; showSaveAlert = true }

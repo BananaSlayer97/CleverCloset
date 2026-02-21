@@ -6,8 +6,9 @@
 //
 
 import Foundation
-import SwiftUI
 import Combine
+import SwiftUI
+import SwiftData
 
 class ClothingFilter: ObservableObject {
     @Published var searchText: String = ""
@@ -163,19 +164,50 @@ class ClothingFilter: ObservableObject {
         return NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
     }
     
-    // 生成排序描述符
-    var sortDescriptors: [NSSortDescriptor] {
+    // 生成 SwiftData 排序描述符
+    var swiftDataSortDescriptors: [SortDescriptor<ClothingItem>] {
         switch sortOption {
         case .dateDesc:
-            return [NSSortDescriptor(keyPath: \ClothingItem.createdAt, ascending: false)]
+            return [SortDescriptor(\.createdAt, order: .reverse)]
         case .dateAsc:
-            return [NSSortDescriptor(keyPath: \ClothingItem.createdAt, ascending: true)]
+            return [SortDescriptor(\.createdAt, order: .forward)]
         case .wearCountDesc:
-            return [NSSortDescriptor(keyPath: \ClothingItem.wearCount, ascending: false)]
+            return [SortDescriptor(\.wearCount, order: .reverse)]
         case .priceDesc:
-            return [NSSortDescriptor(keyPath: \ClothingItem.price, ascending: false)]
+            return [SortDescriptor(\.price, order: .reverse)]
         case .priceAsc:
-            return [NSSortDescriptor(keyPath: \ClothingItem.price, ascending: true)]
+            return [SortDescriptor(\.price, order: .forward)]
+        }
+    }
+    
+    // 在内存中执行过滤，避开 iOS 17 #Predicate 的编译复杂度限制
+    func applyFilter(to items: [ClothingItem]) -> [ClothingItem] {
+        let search = searchText.lowercased()
+        let hasSearch = !search.isEmpty
+        let isHighValue = activeQuickFilter == .highValue
+        let isPopular = activeQuickFilter == .popular
+        let isIdle = activeQuickFilter == .idle
+        
+        let idleDate = Calendar.current.date(byAdding: .day, value: -90, to: Date()) ?? Date()
+        
+        return items.filter { item in
+            if hasSearch {
+                let matchBrand = item.brand?.lowercased().contains(search) == true
+                let matchSub = item.subCategory?.lowercased().contains(search) == true
+                if !matchBrand && !matchSub { return false }
+            }
+            if !selectedCategories.isEmpty && !selectedCategories.contains(item.category ?? "") { return false }
+            if !selectedSubCategories.isEmpty && !selectedSubCategories.contains(item.subCategory ?? "") { return false }
+            if !selectedSeasons.isEmpty && selectedSeasons.isDisjoint(with: Set(item.season)) { return false }
+            if !selectedColors.isEmpty && selectedColors.isDisjoint(with: Set(item.colors)) { return false }
+            
+            if isHighValue && item.price < 500 { return false }
+            if isPopular && item.wearCount < 5 { return false }
+            if isIdle {
+                if let lastWorn = item.lastWornAt, lastWorn >= idleDate { return false }
+            }
+            
+            return true
         }
     }
 }

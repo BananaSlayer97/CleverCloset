@@ -6,18 +6,21 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 
 struct FilteredList: View {
-    @Environment(\.managedObjectContext) private var viewContext
+    @Environment(\.modelContext) private var modelContext
     @ObservedObject var filter: ClothingFilter
     @Binding var selection: ClothingItem?
     var animation: Namespace.ID
     @Binding var viewMode: ClothesListView.ViewMode
     var onAdd: () -> Void
     
-    @FetchRequest private var clothItems: FetchedResults<ClothingItem>
+    @Query private var clothItems: [ClothingItem]
     @State private var weatherCondition: WeatherInfo.WeatherCondition?
+    
+    // Performance: Cache the grouped result to avoid O(N) grouping during scroll
+    @State private var cachedGroupedItems: [(category: ClothingCategory, items: [ClothingItem])] = []
     
     init(filter: ClothingFilter, selection: Binding<ClothingItem?>, animation: Namespace.ID, viewMode: Binding<ClothesListView.ViewMode>, onAdd: @escaping () -> Void) {
         self.filter = filter
@@ -26,11 +29,14 @@ struct FilteredList: View {
         self._viewMode = viewMode
         self.onAdd = onAdd
         
-        _clothItems = FetchRequest<ClothingItem>(
-            sortDescriptors: filter.sortDescriptors,
-            predicate: filter.predicate,
-            animation: .default
-        )
+        // Fetch all items sorted, we will filter in memory due to #Predicate limitations
+        let sortDescriptors = filter.swiftDataSortDescriptors
+        _clothItems = Query(sort: sortDescriptors, animation: .default)
+    }
+    
+    // Computed property for filtered items
+    private var filteredItems: [ClothingItem] {
+        filter.applyFilter(to: clothItems)
     }
     
     var body: some View {
@@ -38,7 +44,7 @@ struct FilteredList: View {
             QuickFilterBar(filter: filter).divider()
             
             Group {
-                if clothItems.isEmpty {
+                if filteredItems.isEmpty {
                     emptyStateView
                 } else {
                     contentView
@@ -47,6 +53,12 @@ struct FilteredList: View {
         }
         .task {
             weatherCondition = try? await OutfitRecommendationService.shared.getCurrentWeather().condition
+        }
+        .onAppear {
+            updateGroupedItems(items: filteredItems)
+        }
+        .onChange(of: filteredItems) { _, newItems in
+            updateGroupedItems(items: newItems)
         }
     }
     
@@ -83,7 +95,7 @@ struct FilteredList: View {
     
     private var filterStatsHeader: some View {
         HStack {
-            Text("找到 \(clothItems.count) 件符合条件的衣物").font(AppFonts.caption(11)).foregroundColor(.secondary)
+            Text("找到 \(filteredItems.count) 件符合条件的衣物").font(AppFonts.caption(11)).foregroundColor(.secondary)
             Spacer()
             Button("清除筛选") { 
                 HapticManager.shared.light()
@@ -96,7 +108,7 @@ struct FilteredList: View {
     
     private var listView: some View {
         List(selection: $selection) {
-            ForEach(groupedItems, id: \.category.identifier) { group in
+            ForEach(cachedGroupedItems, id: \.category.identifier) { group in
                 Section {
                     ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
                         EnhancedClothingRow(item: item, animation: animation, index: index)
@@ -124,8 +136,8 @@ struct FilteredList: View {
     private var gridView: some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 144, maximum: 200), spacing: 12)], spacing: 12) {
-                ForEach(Array(clothItems.enumerated()), id: \.element.id) { index, item in
-                    GridClothingCard(item: item, animation: animation)
+                ForEach(Array(filteredItems.enumerated()), id: \.element.id) { index, item in
+                    GridClothingCard(item: item, animation: animation, index: index)
                         .onTapGesture { 
                             HapticManager.shared.selection()
                             withAnimation(.spring()) { selection = item } 
@@ -137,12 +149,12 @@ struct FilteredList: View {
         }
     }
     
-    private var groupedItems: [(category: ClothingCategory, items: [ClothingItem])] {
-        let grouped = Dictionary(grouping: clothItems) { $0.categoryEnum ?? .accessory }
+    private func updateGroupedItems(items: [ClothingItem]) {
+        let grouped = Dictionary(grouping: items) { $0.categoryEnum ?? .accessory }
         let order: [ClothingCategory] = [.top, .bottom, .dress, .outer, .shoes, .accessory]
-        return order.compactMap { category in
-            guard let items = grouped[category], !items.isEmpty else { return nil }
-            return (category, Array(items))
+        cachedGroupedItems = order.compactMap { category in
+            guard let categoryItems = grouped[category], !categoryItems.isEmpty else { return nil }
+            return (category, Array(categoryItems))
         }
     }
     

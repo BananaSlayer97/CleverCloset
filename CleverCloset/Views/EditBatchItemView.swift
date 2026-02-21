@@ -111,8 +111,8 @@ struct EditBatchItemView: View {
                         subCategory = item.manualSubCategory ?? result.subCategory
                         brand = result.brand ?? ""
                         season = result.season
-                        colors = result.colors
-                        materials = result.materials
+                        colors = result.colors ?? []
+                        materials = result.materials ?? []
                     }
                 }
             } else {

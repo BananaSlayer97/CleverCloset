@@ -1,7 +1,15 @@
 Command line invocation:
-    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build -scheme CleverCloset -destination "platform=iOS Simulator,name=iPhone 17 Pro"
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project CleverCloset.xcodeproj -scheme CleverCloset -destination "platform=iOS Simulator,name=iPhone 17 Pro,OS=latest" clean build
 
-2026-02-20 21:38:51.922 xcodebuild[34266:1195486] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-02-20 22:24:34.339 xcodebuild[41594:1245153] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+** CLEAN SUCCEEDED **
+
 ComputePackagePrebuildTargetDependencyGraph
 
 Prepare packages
@@ -33,20 +41,787 @@ ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeD
 
 ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
 
-Build description signature: 6cd9f2b2473eca0040bf94dca1558d1c
-Build description path: /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/XCBuildData/6cd9f2b2473eca0040bf94dca1558d1c.xcbuilddata
+Build description signature: eedab17f1ae39a2ed35863e732b7be23
+Build description path: /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/XCBuildData/eedab17f1ae39a2ed35863e732b7be23.xcbuilddata
 ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk /Users/liuya/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator26.1-23B77-90cf18a4295e390e64c810bc6bd7acbc.sdkstatcache
     cd /Users/liuya/SwiftProject/CleverCloset/CleverCloset.xcodeproj
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk -o /Users/liuya/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator26.1-23B77-90cf18a4295e390e64c810bc6bd7acbc.sdkstatcache
 
-note: Disabling hardened runtime with ad-hoc codesigning. (in target 'CleverCloset' from project 'CleverCloset')
+CreateBuildDirectory /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex
+    cd /Users/liuya/SwiftProject/CleverCloset/CleverCloset.xcodeproj
+    builtin-create-build-directory /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex
+
+CreateBuildDirectory /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products
+    cd /Users/liuya/SwiftProject/CleverCloset/CleverCloset.xcodeproj
+    builtin-create-build-directory /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products
+
+CreateBuildDirectory /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/liuya/SwiftProject/CleverCloset/CleverCloset.xcodeproj
+    builtin-create-build-directory /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/liuya/SwiftProject/CleverCloset/CleverCloset.xcodeproj
+    builtin-create-build-directory /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/liuya/SwiftProject/CleverCloset/CleverCloset.xcodeproj
+    builtin-create-build-directory /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset-c27a398a51892f8e2b198f79e6f1afe5-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/liuya/SwiftProject/CleverCloset/CleverCloset.xcodeproj
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset-c27a398a51892f8e2b198f79e6f1afe5-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator
+    cd /Users/liuya/SwiftProject/CleverCloset/CleverCloset.xcodeproj
+    builtin-create-build-directory /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.hmap (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.hmap
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/Entitlements-Simulated.plist (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/Entitlements-Simulated.plist
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset-OutputFileMap.json (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.SwiftConstValuesFileList (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.LinkFileList (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.LinkFileList
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset_const_extract_protocols.json (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.SwiftFileList (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.SwiftFileList
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.DependencyStaticMetadataFileList (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.DependencyMetadataFileList (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-project-headers.hmap (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-project-headers.hmap
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-own-target-headers.hmap (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-generated-files.hmap (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-generated-files.hmap
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-all-target-headers.hmap (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-all-non-framework-target-headers.hmap (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-DebugDylibPath-normal-arm64.txt (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-DebugDylibInstallName-normal-arm64.txt (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    write-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-DebugDylibInstallName-normal-arm64.txt
+
+MkDir /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    /bin/mkdir -p /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app
+
+ProcessProductPackaging "" /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.app-Simulated.xcent (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "W8F2GLQAAA.com.banana.CleverCloset";
+}
+    
+    builtin-productPackagingUtility -entitlements -format xml -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.app-Simulated.xcent
+
+ProcessProductPackagingDER /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.app-Simulated.xcent /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.app-Simulated.xcent.der (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    /usr/bin/derq query -f xml -i /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.app-Simulated.xcent -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.app-Simulated.xcent.der --raw
+
+Ld /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/__preview.dylib normal (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.1-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk -O0 -L/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator -F/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator -install_name @rpath/CleverCloset.debug.dylib -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset_dependency_info.dat -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset.app-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/__preview.dylib
+
+MkDir /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_output/thinned (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    /bin/mkdir -p /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_output/thinned
+
+MkDir /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_output/unthinned (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    /bin/mkdir -p /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_output/unthinned
+
+GenerateAssetSymbols /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Assets.xcassets (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    /Applications/Xcode.app/Contents/Developer/usr/bin/actool /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Assets.xcassets --compile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_dependencies --output-partial-info-plist /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_generated_info.plist --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 26.1 --platform iphonesimulator --bundle-identifier com.banana.CleverCloset --generate-swift-asset-symbols /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+DataModelCompile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/ /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverCloset.xcdatamodeld (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    /Applications/Xcode.app/Contents/Developer/usr/bin/momc --sdkroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk --iphonesimulator-deployment-target 26.1 --module CleverCloset /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverCloset.xcdatamodeld /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/
+CleverCloset.xcdatamodel: note: Model CleverCloset version checksum: oQirfyPZcRsLZ2zKK4ybtoQ8K/Nb+aVEO0TDuyFHePM=
+
+DataModelCodegen /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverCloset.xcdatamodeld (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    /Applications/Xcode.app/Contents/Developer/usr/bin/momc --action generate --swift-version 5.0 --sdkroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk --iphonesimulator-deployment-target 26.1 --module CleverCloset /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverCloset.xcdatamodeld /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset
+
+CopyStringsFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/zh-Hans.lproj/Localizable.stringsdict /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Resources/zh-Hans.lproj/Localizable.stringsdict (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.stringsdict --outdir /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/zh-Hans.lproj -- /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Resources/zh-Hans.lproj/Localizable.stringsdict
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Resources/zh-Hans.lproj/Localizable.stringsdict:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'CleverCloset' from project 'CleverCloset')
+
+CopyStringsFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/zh-Hans.lproj/Localizable.strings /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Resources/zh-Hans.lproj/Localizable.strings (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/zh-Hans.lproj -- /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Resources/zh-Hans.lproj/Localizable.strings
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Resources/zh-Hans.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'CleverCloset' from project 'CleverCloset')
+
+CopyStringsFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/en.lproj/Localizable.stringsdict /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Resources/en.lproj/Localizable.stringsdict (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.stringsdict --outdir /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/en.lproj -- /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Resources/en.lproj/Localizable.stringsdict
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Resources/en.lproj/Localizable.stringsdict:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'CleverCloset' from project 'CleverCloset')
+
+CopyStringsFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/en.lproj/Localizable.strings /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Resources/en.lproj/Localizable.strings (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    builtin-copyStrings --validate --outputencoding binary --outfilename Localizable.strings --outdir /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/en.lproj -- /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Resources/en.lproj/Localizable.strings
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Resources/en.lproj/Localizable.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'CleverCloset' from project 'CleverCloset')
+
+CompileAssetCatalogVariant thinned /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Assets.xcassets (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    /Applications/Xcode.app/Contents/Developer/usr/bin/actool /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Assets.xcassets --compile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --accent-color AccentColor --compress-pngs --enable-on-demand-resources YES --filter-for-thinning-device-configuration iPhone18,1 --filter-for-device-os-version 26.1 --development-region en --target-device iphone --minimum-deployment-target 26.1 --platform iphonesimulator
+/* com.apple.actool.compilation-results */
+/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_generated_info.plist_thinned
+/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver CleverCloset normal arm64 com.apple.xcode.tools.swift.compiler (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name CleverCloset -Onone -enforce-exclusivity\=checked @/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.SwiftFileList -DDEBUG -default-isolation\=MainActor -enable-bare-slash-regex -enable-upcoming-feature DisableOutwardActorInference -enable-upcoming-feature InferSendableFromCaptures -enable-upcoming-feature GlobalActorIsolatedTypesUsability -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature InferIsolatedConformances -enable-upcoming-feature NonisolatedNonsendingByDefault -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk -target arm64-apple-ios26.1-simulator -g -module-cache-path /Users/liuya/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator -F /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator -emit-localized-strings -emit-localized-strings-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64 -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/liuya/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator26.1-23B77-90cf18a4295e390e64c810bc6bd7acbc.sdkstatcache -output-file-map /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/liuya/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/liuya/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/liuya/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset_const_extract_protocols.json -Xcc -iquote -Xcc /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-generated-files.hmap -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-own-target-headers.hmap -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-all-target-headers.hmap -Xcc -iquote -Xcc /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-project-headers.hmap -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources-normal/arm64 -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/arm64 -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset-Swift.h -working-directory /Users/liuya/SwiftProject/CleverCloset -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal arm64 Compiling\ MeshGradientView.swift,\ ObjectCaptureContainer.swift,\ ParallaxImageView.swift,\ ParticleSystem.swift,\ SkeletonView.swift,\ StatCards.swift,\ TagButtons.swift,\ ToastView.swift,\ ViewModifiers.swift,\ ClothingFilter.swift,\ ClothingItem.swift,\ ClothingItem+Extensions.swift,\ ClothingTypes.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/MeshGradientView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ObjectCaptureContainer.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ParallaxImageView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ParticleSystem.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/SkeletonView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/StatCards.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/TagButtons.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ToastView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ViewModifiers.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingFilter.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingItem.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingItem+Extensions.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingTypes.swift (in target 'CleverCloset' from project 'CleverCloset')
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/MeshGradientView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ObjectCaptureContainer.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ObjectCaptureContainer.swift:88:9: warning: code after 'return' will never be executed
+        let fileURL = ModelManager.shared.modelURL(for: itemID)
+        ^
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ParallaxImageView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ParticleSystem.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/SkeletonView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/StatCards.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/TagButtons.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ToastView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ViewModifiers.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingFilter.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingItem.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingItem+Extensions.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingItem+Extensions.swift:234:27: warning: cast from '[OutfitRecord]?' to unrelated type 'Set<OutfitRecord>' always fails
+        let set = outfits as? Set<OutfitRecord> ?? []
+                  ~~~~~~~ ^   ~~~~~~~~~~~~~~~~~
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingTypes.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 Compiling\ OutfitRecord.swift,\ OutfitRecord+Extensions.swift,\ WeatherModels.swift,\ OutfitGenerator.swift,\ OutfitScoringEngine.swift,\ ScoringItem.swift,\ AIProvider.swift,\ AIRecognitionService.swift,\ AppShortcuts.swift,\ BackupService.swift,\ BatchAddingService.swift,\ ClipboardMonitor.swift,\ ErrorHandler.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/OutfitRecord.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/OutfitRecord+Extensions.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/WeatherModels.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/OutfitGenerator.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/OutfitScoringEngine.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/ScoringItem.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/AIProvider.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/AIRecognitionService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/AppShortcuts.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/BackupService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/BatchAddingService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ClipboardMonitor.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ErrorHandler.swift (in target 'CleverCloset' from project 'CleverCloset')
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/OutfitRecord.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/OutfitRecord+Extensions.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/WeatherModels.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/OutfitGenerator.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/OutfitGenerator.swift:23:13: warning: variable 'results' was never used; consider replacing with '_' or removing it
+        var results: [OutfitRecommendation] = []
+            ^~~~~~~
+            _
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/OutfitGenerator.swift:29:13: warning: initialization of immutable value 'topCandidates' was never used; consider replacing with assignment to '_' or removing it
+        let topCandidates = scoreCandidates(tops, weather: weather, recentIDs: recentIDs)
+        ~~~~^~~~~~~~~~~~~
+        _
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/OutfitGenerator.swift:30:13: warning: initialization of immutable value 'bottomCandidates' was never used; consider replacing with assignment to '_' or removing it
+        let bottomCandidates = scoreCandidates(bottoms, weather: weather, recentIDs: recentIDs)
+        ~~~~^~~~~~~~~~~~~~~~
+        _
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/OutfitGenerator.swift:31:13: warning: initialization of immutable value 'outerCandidates' was never used; consider replacing with assignment to '_' or removing it
+        let outerCandidates = scoreCandidates(outers, weather: weather, recentIDs: recentIDs)
+        ~~~~^~~~~~~~~~~~~~~
+        _
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/OutfitGenerator.swift:35:17: warning: variable 'outfit' was never used; consider replacing with '_' or removing it
+            var outfit: [ClothingItem] = [] // 最终结果还是需要 ClothingItem? 不，这里只返回 DTO 组合或 ID，Service 层再映射回 Core Data 对象
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/OutfitScoringEngine.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/ScoringItem.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/AIProvider.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/AIRecognitionService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/AppShortcuts.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/BackupService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/BackupService.swift:71:29: warning: left side of nil coalescing operator '??' has non-optional type 'UUID', so the right side is never used
+                id: item.id ?? UUID(),
+                    ~~~~~~~~^~~~~~~~~
+                           
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/BatchAddingService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/BatchAddingService.swift:114:37: warning: main actor-isolated property 'isConfident' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+                        if localRes.isConfident {
+                           ~~~~~~~~~^~~~~~~~~~~
+                           await 
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ClipboardMonitor.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ErrorHandler.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 Compiling\ Provider.swift,\ WidgetView.swift,\ AsyncClothingImage.swift,\ ConfettiView.swift,\ DesignComponents.swift,\ DesignExtensions.swift,\ EmptyStateView.swift,\ GlassCard.swift,\ GlassEffectContainer.swift,\ ImageViewer.swift,\ InteractiveModelViewer.swift,\ LiquidGlass.swift,\ MeshGradientBackground.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverClosetWidget/Provider.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverClosetWidget/WidgetView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/AsyncClothingImage.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ConfettiView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/DesignComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/DesignExtensions.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/EmptyStateView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/GlassCard.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/GlassEffectContainer.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ImageViewer.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/InteractiveModelViewer.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/LiquidGlass.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/MeshGradientBackground.swift (in target 'CleverCloset' from project 'CleverCloset')
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverClosetWidget/Provider.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverClosetWidget/WidgetView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/AsyncClothingImage.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ConfettiView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/DesignComponents.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/DesignExtensions.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/EmptyStateView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/GlassCard.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/GlassEffectContainer.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ImageViewer.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/InteractiveModelViewer.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/LiquidGlass.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/MeshGradientBackground.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 Compiling\ ClothesListComponents.swift,\ QuickFilterBar.swift,\ FilteredList.swift,\ FlowLayout.swift,\ RankingComponents.swift,\ StyleRadarChart.swift,\ OnboardingView.swift,\ OutfitTimelineComponents.swift,\ RecommendationComponents.swift,\ SettingsComponents.swift,\ AddClothingView.swift,\ AddOutfitRecordView.swift,\ BatchImportView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesList/Components/ClothesListComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesList/Components/QuickFilterBar.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesList/FilteredList.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Components/FlowLayout.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Dashboard/Components/RankingComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Dashboard/Components/StyleRadarChart.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Onboarding/OnboardingView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/OutfitTimeline/Components/OutfitTimelineComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Recommendation/RecommendationComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Settings/SettingsComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/AddClothingView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/AddOutfitRecordView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/BatchImportView.swift (in target 'CleverCloset' from project 'CleverCloset')
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesList/Components/ClothesListComponents.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesList/Components/QuickFilterBar.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesList/FilteredList.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Components/FlowLayout.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Dashboard/Components/RankingComponents.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Dashboard/Components/StyleRadarChart.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Onboarding/OnboardingView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/OutfitTimeline/Components/OutfitTimelineComponents.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Recommendation/RecommendationComponents.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Settings/SettingsComponents.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/AddClothingView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/AddOutfitRecordView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/BatchImportView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 Compiling\ ExportService.swift,\ HapticManager.swift,\ ImageAnalysisService.swift,\ ImageManager.swift,\ ImageProcessingService.swift,\ KeychainManager.swift,\ LocalVisionService.swift,\ LocationManager.swift,\ ModelManager.swift,\ MotionManager.swift,\ OutfitRecommendationService.swift,\ OutfitService.swift,\ SemanticSearchService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ExportService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/HapticManager.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageAnalysisService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageManager.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageProcessingService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/KeychainManager.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/LocalVisionService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/LocationManager.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ModelManager.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/MotionManager.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/OutfitRecommendationService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/OutfitService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/SemanticSearchService.swift (in target 'CleverCloset' from project 'CleverCloset')
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ExportService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/HapticManager.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageAnalysisService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageManager.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageManager.swift:27:5: warning: 'nonisolated' can not be applied to variable with non-'Sendable' type 'NSCache<NSString, PlatformImage>' (aka 'NSCache<NSString, UIImage>'); this is an error in the Swift 6 language mode
+    nonisolated static let imageCache: NSCache<NSString, PlatformImage> = {
+    ^
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSCache.h:13:12: note: generic class 'NSCache' does not conform to the 'Sendable' protocol
+@interface NSCache <KeyType, ObjectType> : NSObject
+           ^
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageManager.swift:35:5: warning: 'nonisolated' can not be applied to variable with non-'Sendable' type 'NSCache<NSString, PlatformImage>' (aka 'NSCache<NSString, UIImage>'); this is an error in the Swift 6 language mode
+    nonisolated static let thumbnailCache: NSCache<NSString, PlatformImage> = {
+    ^
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSCache.h:13:12: note: generic class 'NSCache' does not conform to the 'Sendable' protocol
+@interface NSCache <KeyType, ObjectType> : NSObject
+           ^
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageManager.swift:212:30: warning: 'main' was deprecated in iOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.
+        let scale = UIScreen.main.scale
+                             ^
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageManager.swift:212:35: warning: main actor-isolated property 'scale' can not be referenced from a nonisolated context
+        let scale = UIScreen.main.scale
+                                  ^
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIScreen.h:60:39: note: property declared here
+@property(nonatomic,readonly) CGFloat scale API_AVAILABLE(ios(4.0));
+                                      ^
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageManager.swift:212:30: warning: main actor-isolated class property 'main' can not be referenced from a nonisolated context
+        let scale = UIScreen.main.scale
+                             ^
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIScreen.h:57:49: note: class property declared here
+@property(class, nonatomic, readonly) UIScreen *mainScreen API_DEPRECATED("Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context.", ios(2.0, 26.0), tvos(9.0, 26.0), visionos(1.0, 26.0)) API_UNAVAILABLE(watchos);
+                                                ^
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageProcessingService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/KeychainManager.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/LocalVisionService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/LocalVisionService.swift:109:59: warning: main actor-isolated property 'identifier' can not be referenced from a nonisolated context
+        let validColors = ClothingColor.allCases.map { $0.identifier }
+                                                          ^
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingTypes.swift:94:9: note: property declared here
+    var identifier: String { rawValue }
+        ^
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/LocationManager.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/LocationManager.swift:80:28: warning: 'CLGeocoder' was deprecated in iOS 26.0: Use MapKit
+            let geocoder = CLGeocoder()
+                           ^
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/LocationManager.swift:82:53: warning: 'reverseGeocodeLocation' was deprecated in iOS 26.0: Use MKReverseGeocodingRequest
+                let placemarks = try await geocoder.reverseGeocodeLocation(location)
+                                                    ^
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ModelManager.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/MotionManager.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/OutfitRecommendationService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/OutfitService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/SemanticSearchService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 Compiling\ ChartsView.swift,\ ClothDetailView.swift,\ ClothesListView.swift,\ DashboardView.swift,\ EditBatchItemView.swift,\ FilterSheetView.swift,\ LaunchView.swift,\ OutfitTimelineView.swift,\ RecommendationView.swift,\ SemanticSearchSheet.swift,\ SettingsView.swift,\ SidebarView.swift,\ StyleEvolutionView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ChartsView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothDetailView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesListView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/DashboardView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/EditBatchItemView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/FilterSheetView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/LaunchView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/OutfitTimelineView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/RecommendationView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/SemanticSearchSheet.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/SettingsView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/SidebarView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/StyleEvolutionView.swift (in target 'CleverCloset' from project 'CleverCloset')
+Failed frontend command:
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverClosetWidget/Provider.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverClosetWidget/WidgetView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/AsyncClothingImage.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ConfettiView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/DesignComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/DesignExtensions.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/EmptyStateView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/GlassCard.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/GlassEffectContainer.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ImageViewer.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/InteractiveModelViewer.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/LiquidGlass.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/MeshGradientBackground.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/MeshGradientView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ObjectCaptureContainer.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ParallaxImageView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ParticleSystem.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/SkeletonView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/StatCards.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/TagButtons.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ToastView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Components/ViewModifiers.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingFilter.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingItem.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingItem+Extensions.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/ClothingTypes.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/OutfitRecord.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/OutfitRecord+Extensions.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Models/WeatherModels.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/OutfitGenerator.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/OutfitScoringEngine.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/Recommendation/ScoringItem.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/AIProvider.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/AIRecognitionService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/AppShortcuts.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/BackupService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/BatchAddingService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ClipboardMonitor.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ErrorHandler.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ExportService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/HapticManager.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageAnalysisService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageManager.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageProcessingService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/KeychainManager.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/LocalVisionService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/LocationManager.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ModelManager.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/MotionManager.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/OutfitRecommendationService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/OutfitService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/SemanticSearchService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/SpotlightDelegate.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/StyleDNAService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/VisualColorService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/WeatherService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Utils/Accessibility.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Utils/Formatters.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Utils/Localization.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Utils/MagneticHoverEffect.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/ViewModels/DashboardViewModel.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/AddClothing/AddClothingComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/AddOutfitRecord/Components/AddOutfitComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/BatchImport/Components/BatchImportComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothDetail/ClothDetailComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesList/Components/ClothesListComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesList/Components/QuickFilterBar.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesList/FilteredList.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Components/FlowLayout.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Dashboard/Components/RankingComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Dashboard/Components/StyleRadarChart.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Onboarding/OnboardingView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/OutfitTimeline/Components/OutfitTimelineComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Recommendation/RecommendationComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/Settings/SettingsComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/AddClothingView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/AddOutfitRecordView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/BatchImportView.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ChartsView.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothDetailView.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesListView.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/DashboardView.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/EditBatchItemView.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/FilterSheetView.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/LaunchView.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/OutfitTimelineView.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/RecommendationView.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/SemanticSearchSheet.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/SettingsView.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/SidebarView.swift -primary-file /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/StyleEvolutionView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/StylePassportView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/WardrobeReportView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverClosetApp.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/ContentView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/DesignSystem.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Persistence.swift /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/ClothingItemCD+CoreDataClass.swift /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/ClothingItemCD+CoreDataProperties.swift /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/OutfitRecordCD+CoreDataClass.swift /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/OutfitRecordCD+CoreDataProperties.swift /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/CleverCloset+CoreDataModel.swift /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/GeneratedAssetSymbols.swift -supplementary-output-file-map /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/supplementaryOutputs-7 -emit-localized-strings -emit-localized-strings-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64 -target arm64-apple-ios26.1-simulator -module-can-import-version DeveloperToolsSupport 23.0.4 23.0.4 -module-can-import-version RealityKit 403.40.7.2 0 -module-can-import-version SwiftUI 7.1.13.1 7.1.13 -module-can-import-version UIKit 9126.1.12.1 9126.1.12 -disable-cross-import-overlay-search -swift-module-cross-import AppIntents /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/AppIntents.framework/Modules/AppIntents.swiftcrossimport/SwiftUI.swiftoverlay -swift-module-cross-import AppIntents /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/AppIntents.framework/Modules/AppIntents.swiftcrossimport/UIKit.swiftoverlay -swift-module-cross-import AppIntents /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/AppIntents.framework/Modules/AppIntents.swiftcrossimport/SwiftUI.swiftoverlay -swift-module-cross-import AppIntents /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/AppIntents.framework/Modules/AppIntents.swiftcrossimport/UIKit.swiftoverlay -swift-module-cross-import CoreData /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/CoreData.framework/Modules/CoreData.swiftcrossimport/CloudKit.swiftoverlay -swift-module-cross-import CoreData /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/CoreData.framework/Modules/CoreData.swiftcrossimport/CloudKit.swiftoverlay -swift-module-cross-import PhotosUI /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/PhotosUI.framework/Modules/PhotosUI.swiftcrossimport/SwiftUI.swiftoverlay -swift-module-cross-import PhotosUI /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/PhotosUI.framework/Modules/PhotosUI.swiftcrossimport/WidgetKit.swiftoverlay -swift-module-cross-import PhotosUI /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/PhotosUI.framework/Modules/PhotosUI.swiftcrossimport/SwiftUI.swiftoverlay -swift-module-cross-import PhotosUI /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/PhotosUI.framework/Modules/PhotosUI.swiftcrossimport/WidgetKit.swiftoverlay -swift-module-cross-import QuickLook /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/QuickLook.framework/Modules/QuickLook.swiftcrossimport/SwiftUI.swiftoverlay -swift-module-cross-import QuickLook /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/QuickLook.framework/Modules/QuickLook.swiftcrossimport/SwiftUI.swiftoverlay -swift-module-cross-import RealityKit /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/RealityKit.framework/Modules/RealityKit.swiftcrossimport/SwiftUI.swiftoverlay -swift-module-cross-import RelevanceKit /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/RelevanceKit.framework/Modules/RelevanceKit.swiftcrossimport/MapKit.swiftoverlay -swift-module-cross-import RelevanceKit /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/RelevanceKit.framework/Modules/RelevanceKit.swiftcrossimport/MapKit.swiftoverlay -swift-module-cross-import SceneKit /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/SceneKit.framework/Modules/SceneKit.swiftcrossimport/SwiftUI.swiftoverlay -swift-module-cross-import SwiftData /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/SwiftData.framework/Modules/SwiftData.swiftcrossimport/CoreData.swiftoverlay -swift-module-cross-import SwiftData /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/SwiftData.framework/Modules/SwiftData.swiftcrossimport/SwiftUI.swiftoverlay -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libAppIntentsMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#AppIntentsMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftDataMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftDataMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk -I /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator -F /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator -no-color-diagnostics -Xcc -fno-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=5 -module-cache-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -swift-version 5 -enforce-exclusivity\=checked -Onone -D DEBUG -serialize-debugging-options -const-gather-protocols-file /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset_const_extract_protocols.json -enable-upcoming-feature DisableOutwardActorInference -enable-upcoming-feature InferSendableFromCaptures -enable-upcoming-feature GlobalActorIsolatedTypesUsability -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature InferIsolatedConformances -enable-upcoming-feature NonisolatedNonsendingByDefault -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -default-isolation\=MainActor -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /Users/liuya/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/liuya/SwiftProject/CleverCloset -enable-anonymous-context-mangled-names -file-compilation-dir /Users/liuya/SwiftProject/CleverCloset -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc /Users/liuya/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator26.1-23B77-90cf18a4295e390e64c810bc6bd7acbc.sdkstatcache -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/swift-overrides.hmap -Xcc -iquote -Xcc /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-generated-files.hmap -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-own-target-headers.hmap -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-all-target-headers.hmap -Xcc -iquote -Xcc /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-project-headers.hmap -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources-normal/arm64 -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/arm64 -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name CleverCloset -frontend-parseable-output -disable-clang-spi -target-sdk-version 26.1 -target-sdk-name iphonesimulator26.1 -clang-target arm64-apple-ios26.1-simulator -in-process-plugin-server-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/ChartsView.o -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/ClothDetailView.o -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/ClothesListView.o -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/DashboardView.o -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/EditBatchItemView.o -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/FilterSheetView.o -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/LaunchView.o -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/OutfitTimelineView.o -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/RecommendationView.o -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/SemanticSearchSheet.o -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/SettingsView.o -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/SidebarView.o -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/StyleEvolutionView.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/ChartsView.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/ClothDetailView.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/ClothesListView.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/DashboardView.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/EditBatchItemView.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/FilterSheetView.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/LaunchView.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/OutfitTimelineView.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/RecommendationView.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/SemanticSearchSheet.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/SettingsView.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/SidebarView.o -index-unit-output-path /CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/StyleEvolutionView.o -index-store-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Index.noindex/DataStore -index-system-modules
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ChartsView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothDetailView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothDetailView.swift:99:16: error: initializer for conditional binding must have Optional type, not 'UUID'
+            if let id = item.id {
+               ^        ~~~~~~~
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothDetailView.swift:278:26: error: initializer for conditional binding must have Optional type, not 'UUID'
+            if is3DMode, let id = item.id, ModelManager.shared.modelExists(for: id) {
+                         ^        ~~~~~~~
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothDetailView.swift:354:12: error: initializer for conditional binding must have Optional type, not 'UUID'
+        if let id = item.id {
+           ^        ~~~~~~~
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesListView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/DashboardView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/DashboardView.swift:23:67: error: missing argument for parameter 'context' in call
+        _viewModel = StateObject(wrappedValue: DashboardViewModel())
+                                                                  ^
+                                                                  context: <#NSManagedObjectContext#>
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/ViewModels/DashboardViewModel.swift:23:5: note: 'init(context:)' declared here
+    init(context: NSManagedObjectContext) {
+    ^
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/EditBatchItemView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/FilterSheetView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/LaunchView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/OutfitTimelineView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/OutfitTimelineView.swift:52:9: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+        ScrollView {
+        ^~~~~~~~~~~~
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/RecommendationView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/SemanticSearchSheet.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/SettingsView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/SidebarView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/StyleEvolutionView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ CleverCloset (in target 'CleverCloset' from project 'CleverCloset')
+
+EmitSwiftModule normal arm64 (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageManager.swift:27:5: warning: 'nonisolated' can not be applied to variable with non-'Sendable' type 'NSCache<NSString, PlatformImage>' (aka 'NSCache<NSString, UIImage>'); this is an error in the Swift 6 language mode
+    nonisolated static let imageCache: NSCache<NSString, PlatformImage> = {
+    ^
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSCache.h:13:12: note: generic class 'NSCache' does not conform to the 'Sendable' protocol
+@interface NSCache <KeyType, ObjectType> : NSObject
+           ^
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/ImageManager.swift:35:5: warning: 'nonisolated' can not be applied to variable with non-'Sendable' type 'NSCache<NSString, PlatformImage>' (aka 'NSCache<NSString, UIImage>'); this is an error in the Swift 6 language mode
+    nonisolated static let thumbnailCache: NSCache<NSString, PlatformImage> = {
+    ^
+/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSCache.h:13:12: note: generic class 'NSCache' does not conform to the 'Sendable' protocol
+@interface NSCache <KeyType, ObjectType> : NSObject
+           ^
+
+SwiftCompile normal arm64 Compiling\ StylePassportView.swift,\ WardrobeReportView.swift,\ CleverClosetApp.swift,\ ContentView.swift,\ DesignSystem.swift,\ Persistence.swift,\ ClothingItemCD+CoreDataClass.swift,\ ClothingItemCD+CoreDataProperties.swift,\ OutfitRecordCD+CoreDataClass.swift,\ OutfitRecordCD+CoreDataProperties.swift,\ CleverCloset+CoreDataModel.swift,\ GeneratedAssetSymbols.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/StylePassportView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/WardrobeReportView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverClosetApp.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/ContentView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/DesignSystem.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Persistence.swift /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/ClothingItemCD+CoreDataClass.swift /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/ClothingItemCD+CoreDataProperties.swift /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/OutfitRecordCD+CoreDataClass.swift /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/OutfitRecordCD+CoreDataProperties.swift /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/CleverCloset+CoreDataModel.swift /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'CleverCloset' from project 'CleverCloset')
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/StylePassportView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/WardrobeReportView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/CleverClosetApp.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/ContentView.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/DesignSystem.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Persistence.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/ClothingItemCD+CoreDataClass.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/ClothingItemCD+CoreDataProperties.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/OutfitRecordCD+CoreDataClass.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/OutfitRecordCD+CoreDataProperties.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CoreDataGenerated/CleverCloset/CleverCloset+CoreDataModel.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for CleverCloset (in target 'CleverCloset' from project 'CleverCloset')
+
+SwiftDriver\ Compilation\ Requirements CleverCloset normal arm64 com.apple.xcode.tools.swift.compiler (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name CleverCloset -Onone -enforce-exclusivity\=checked @/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.SwiftFileList -DDEBUG -default-isolation\=MainActor -enable-bare-slash-regex -enable-upcoming-feature DisableOutwardActorInference -enable-upcoming-feature InferSendableFromCaptures -enable-upcoming-feature GlobalActorIsolatedTypesUsability -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature InferIsolatedConformances -enable-upcoming-feature NonisolatedNonsendingByDefault -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.1.sdk -target arm64-apple-ios26.1-simulator -g -module-cache-path /Users/liuya/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator -F /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator -emit-localized-strings -emit-localized-strings-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64 -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/liuya/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/iphonesimulator26.1-23B77-90cf18a4295e390e64c810bc6bd7acbc.sdkstatcache -output-file-map /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/liuya/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/liuya/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/liuya/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset_const_extract_protocols.json -Xcc -iquote -Xcc /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-generated-files.hmap -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-own-target-headers.hmap -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-all-target-headers.hmap -Xcc -iquote -Xcc /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/CleverCloset-project-headers.hmap -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources-normal/arm64 -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/arm64 -Xcc -I/Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset-Swift.h -working-directory /Users/liuya/SwiftProject/CleverCloset -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling ExportService.swift, HapticManager.swift, ImageAnalysisService.swift, ImageManager.swift, ImageProcessingService.swift, KeychainManager.swift, LocalVisionService.swift, LocationManager.swift, ModelManager.swift, MotionManager.swift, OutfitRecommendationService.swift, OutfitService.swift, SemanticSearchService.swift (in target 'CleverCloset' from project 'CleverCloset')
+
+SwiftCompile normal arm64 Compiling\ SpotlightDelegate.swift,\ StyleDNAService.swift,\ VisualColorService.swift,\ WeatherService.swift,\ Accessibility.swift,\ Formatters.swift,\ Localization.swift,\ MagneticHoverEffect.swift,\ DashboardViewModel.swift,\ AddClothingComponents.swift,\ AddOutfitComponents.swift,\ BatchImportComponents.swift,\ ClothDetailComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/SpotlightDelegate.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/StyleDNAService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/VisualColorService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/WeatherService.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Utils/Accessibility.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Utils/Formatters.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Utils/Localization.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Utils/MagneticHoverEffect.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/ViewModels/DashboardViewModel.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/AddClothing/AddClothingComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/AddOutfitRecord/Components/AddOutfitComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/BatchImport/Components/BatchImportComponents.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothDetail/ClothDetailComponents.swift (in target 'CleverCloset' from project 'CleverCloset')
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/SpotlightDelegate.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+/Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/SpotlightDelegate.swift:69:33: warning: capture of 'context' with non-Sendable type 'ModelContext' in a '@Sendable' closure
+                let items = try context.fetch(fetchRequest)
+                                ^
+SwiftData.ModelContext:3:14: note: class 'ModelContext' does not conform to the 'Sendable' protocol
+public class ModelContext : Equatable, SendableMetatype {
+             ^
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/StyleDNAService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/VisualColorService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Services/WeatherService.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Utils/Accessibility.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Utils/Formatters.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Utils/Localization.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Utils/MagneticHoverEffect.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/ViewModels/DashboardViewModel.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/AddClothing/AddClothingComponents.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/AddOutfitRecord/Components/AddOutfitComponents.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/BatchImport/Components/BatchImportComponents.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothDetail/ClothDetailComponents.swift (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    
+
+SwiftMergeGeneratedHeaders /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CleverCloset-Swift.h /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset-Swift.h (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    builtin-swiftHeaderTool -arch arm64 /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset-Swift.h -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/DerivedSources/CleverCloset-Swift.h
+
+SwiftDriverJobDiscovery normal arm64 Compiling Provider.swift, WidgetView.swift, AsyncClothingImage.swift, ConfettiView.swift, DesignComponents.swift, DesignExtensions.swift, EmptyStateView.swift, GlassCard.swift, GlassEffectContainer.swift, ImageViewer.swift, InteractiveModelViewer.swift, LiquidGlass.swift, MeshGradientBackground.swift (in target 'CleverCloset' from project 'CleverCloset')
+
+Copy /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.swiftmodule (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.swiftmodule /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.swiftdoc (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.swiftdoc /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.abi.json (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.abi.json /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.swiftsourceinfo (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/Objects-normal/arm64/CleverCloset.swiftsourceinfo /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling OutfitRecord.swift, OutfitRecord+Extensions.swift, WeatherModels.swift, OutfitGenerator.swift, OutfitScoringEngine.swift, ScoringItem.swift, AIProvider.swift, AIRecognitionService.swift, AppShortcuts.swift, BackupService.swift, BatchAddingService.swift, ClipboardMonitor.swift, ErrorHandler.swift (in target 'CleverCloset' from project 'CleverCloset')
+
+SwiftDriverJobDiscovery normal arm64 Compiling MeshGradientView.swift, ObjectCaptureContainer.swift, ParallaxImageView.swift, ParticleSystem.swift, SkeletonView.swift, StatCards.swift, TagButtons.swift, ToastView.swift, ViewModifiers.swift, ClothingFilter.swift, ClothingItem.swift, ClothingItem+Extensions.swift, ClothingTypes.swift (in target 'CleverCloset' from project 'CleverCloset')
+
+SwiftDriverJobDiscovery normal arm64 Compiling StylePassportView.swift, WardrobeReportView.swift, CleverClosetApp.swift, ContentView.swift, DesignSystem.swift, Persistence.swift, ClothingItemCD+CoreDataClass.swift, ClothingItemCD+CoreDataProperties.swift, OutfitRecordCD+CoreDataClass.swift, OutfitRecordCD+CoreDataProperties.swift, CleverCloset+CoreDataModel.swift, GeneratedAssetSymbols.swift (in target 'CleverCloset' from project 'CleverCloset')
+
+LinkAssetCatalog /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Assets.xcassets (in target 'CleverCloset' from project 'CleverCloset')
+    cd /Users/liuya/SwiftProject/CleverCloset
+    builtin-linkAssetCatalog --thinned /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_output/thinned --thinned-dependencies /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_generated_info.plist_unthinned --output /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app --plist-output /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/AppIcon60x60@2x.png (in target 'CleverCloset' from project 'CleverCloset')
+note: Emplaced /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/AppIcon76x76@2x~ipad.png (in target 'CleverCloset' from project 'CleverCloset')
+note: Emplaced /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/Assets.car (in target 'CleverCloset' from project 'CleverCloset')
+
 ProcessInfoPlistFile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/Info.plist /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Info.plist (in target 'CleverCloset' from project 'CleverCloset')
     cd /Users/liuya/SwiftProject/CleverCloset
     builtin-infoPlistUtility /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/assetcatalog_generated_info.plist -o /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/Info.plist
 
-CopySwiftLibs /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app (in target 'CleverCloset' from project 'CleverCloset')
-    cd /Users/liuya/SwiftProject/CleverCloset
-    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/CleverCloset.debug.dylib --scan-folder /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/Frameworks --scan-folder /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/PlugIns --scan-folder /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/SystemExtensions --scan-folder /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Products/Debug-iphonesimulator/CleverCloset.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/liuya/Library/Developer/Xcode/DerivedData/CleverCloset-ffbgvbmkmxtigbfpmrxwjodvyznu/Build/Intermediates.noindex/CleverCloset.build/Debug-iphonesimulator/CleverCloset.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+SwiftDriverJobDiscovery normal arm64 Compiling SpotlightDelegate.swift, StyleDNAService.swift, VisualColorService.swift, WeatherService.swift, Accessibility.swift, Formatters.swift, Localization.swift, MagneticHoverEffect.swift, DashboardViewModel.swift, AddClothingComponents.swift, AddOutfitComponents.swift, BatchImportComponents.swift, ClothDetailComponents.swift (in target 'CleverCloset' from project 'CleverCloset')
 
-** BUILD SUCCEEDED **
+note: Disabling hardened runtime with ad-hoc codesigning. (in target 'CleverCloset' from project 'CleverCloset')
+** BUILD FAILED **
 
+
+The following build commands failed:
+	SwiftCompile normal arm64 Compiling\ ChartsView.swift,\ ClothDetailView.swift,\ ClothesListView.swift,\ DashboardView.swift,\ EditBatchItemView.swift,\ FilterSheetView.swift,\ LaunchView.swift,\ OutfitTimelineView.swift,\ RecommendationView.swift,\ SemanticSearchSheet.swift,\ SettingsView.swift,\ SidebarView.swift,\ StyleEvolutionView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ChartsView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothDetailView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothesListView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/DashboardView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/EditBatchItemView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/FilterSheetView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/LaunchView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/OutfitTimelineView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/RecommendationView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/SemanticSearchSheet.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/SettingsView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/SidebarView.swift /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/StyleEvolutionView.swift (in target 'CleverCloset' from project 'CleverCloset')
+	SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/ClothDetailView.swift (in target 'CleverCloset' from project 'CleverCloset')
+	SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/DashboardView.swift (in target 'CleverCloset' from project 'CleverCloset')
+	SwiftCompile normal arm64 /Users/liuya/SwiftProject/CleverCloset/CleverCloset/Views/OutfitTimelineView.swift (in target 'CleverCloset' from project 'CleverCloset')
+	Building project CleverCloset with scheme CleverCloset
+(5 failures)

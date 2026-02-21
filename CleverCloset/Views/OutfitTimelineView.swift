@@ -6,12 +6,12 @@
 //
 
 import SwiftUI
-import CoreData
+import SwiftData
 
 struct OutfitTimelineView: View {
-    @Environment(\.managedObjectContext) private var viewContext
-    @FetchRequest(sortDescriptors: [NSSortDescriptor(keyPath: \OutfitRecord.date, ascending: false)], animation: .default)
-    private var records: FetchedResults<OutfitRecord>
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \OutfitRecord.date, order: .reverse, animation: .default)
+    private var records: [OutfitRecord]
     
     @State private var showAddSheet = false
     @State private var selectedRecord: OutfitRecord?
@@ -39,10 +39,10 @@ struct OutfitTimelineView: View {
             }
         }
         .sheet(isPresented: $showAddSheet) {
-            AddOutfitRecordView().environment(\.managedObjectContext, viewContext)
+            AddOutfitRecordView().environment(\.modelContext, modelContext)
         }
         .sheet(item: $selectedRecord) { record in
-            AddOutfitRecordView(existingRecord: record).environment(\.managedObjectContext, viewContext)
+            AddOutfitRecordView(existingRecord: record).environment(\.modelContext, modelContext)
         }
     }
     
@@ -53,8 +53,8 @@ struct OutfitTimelineView: View {
             LazyVStack(spacing: 0) {
                 ForEach(groupedRecords, id: \.0) { month, monthRecords in
                     Section(header: sectionHeader(month: month, count: monthRecords.count)) {
-                        ForEach(monthRecords) { record in
-                            EnhancedOutfitRecordRow(record: record, context: viewContext)
+                        ForEach(Array(monthRecords.enumerated()), id: \.element.id) { index, record in
+                            EnhancedOutfitRecordRow(record: record, index: index)
                                 .contentShape(Rectangle())
                                 .onTapGesture { selectedRecord = record }
                                 .contextMenu {
@@ -99,14 +99,14 @@ struct OutfitTimelineView: View {
     }
     
     private func deleteRecord(_ record: OutfitRecord) {
+        HapticManager.shared.rigid()
         withAnimation {
-            viewContext.delete(record)
-            try? viewContext.save()
+            modelContext.delete(record)
+            try? modelContext.save()
         }
     }
 }
 
 #Preview {
     OutfitTimelineView()
-        .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
 }

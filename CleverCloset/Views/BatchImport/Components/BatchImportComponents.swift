@@ -87,10 +87,10 @@ struct BatchItemCard: View {
                             Text(brand).font(.caption).padding(.horizontal, 6).padding(.vertical, 2).background(Color.orange.opacity(0.1)).cornerRadius(4)
                         }
                     }
-                    if !result.colors.isEmpty {
+                    if let colors = result.colors, !colors.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 4) {
-                                ForEach(result.colors, id: \.self) { color in
+                                ForEach(result.colors ?? [], id: \.self) { color in
                                     Circle().fill(Color(hex: color)).frame(width: 12, height: 12).overlay(Circle().stroke(Color.secondary.opacity(0.2), lineWidth: 1))
                                 }
                             }

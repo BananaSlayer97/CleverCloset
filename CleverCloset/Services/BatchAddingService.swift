@@ -7,7 +7,7 @@
 
 import SwiftUI
 import Combine
-import CoreData
+import SwiftData
 #if os(macOS)
 import AppKit
 #else
@@ -110,13 +110,21 @@ class BatchAddingService: ObservableObject {
                 group.addTask {
                     var result: AIRecognitionResult?
                     
-                    if let localRes = await LocalVisionService.shared.recognize(image: image) {
-                        if localRes.isConfident {
+                    let dominantColor = await VisualColorService.shared.extractDominantColorHex(from: image)
+                    
+                    let localRes = await LocalVisionService.shared.recognize(image: image)
+                    if let localRes = localRes {
+                        let confident = await MainActor.run { localRes.isConfident }
+                        if confident {
+                            let category = await MainActor.run { localRes.category }
+                            let subCategory = await MainActor.run { localRes.subCategory }
+                            let colors = await MainActor.run { localRes.colors }
+                            
                             result = AIRecognitionResult(
-                                category: localRes.category,
-                                subCategory: localRes.subCategory,
+                                category: category,
+                                subCategory: subCategory,
                                 season: ["spring", "summer", "autumn", "winter"],
-                                colors: localRes.colors,
+                                colors: colors + (dominantColor != nil ? [dominantColor!] : []),
                                 materials: [],
                                 brand: nil,
                                 style: nil,
@@ -140,6 +148,16 @@ class BatchAddingService: ObservableObject {
                     if result == nil {
                         // 使用云端 AI 识别 (假设允许 fallback)
                         result = await AIRecognitionService.shared.recognizeClothing(image: image)
+                    }
+                    
+                    // 追加主色调到最终结果
+                    if var finalResult = result, let hex = dominantColor {
+                        var updatedColors = finalResult.colors ?? []
+                        if !updatedColors.contains(hex) {
+                            updatedColors.append(hex)
+                        }
+                        finalResult.colors = updatedColors
+                        result = finalResult
                     }
                     
                     // 目前批量不包含后台抠图
@@ -178,8 +196,8 @@ class BatchAddingService: ObservableObject {
         isProcessing = false
     }
     
-    /// 保存所有成功的项目到 Core Data
-    func saveAll(in context: NSManagedObjectContext) {
+    /// 保存所有成功的项目到 SwiftData
+    func saveAll(in context: ModelContext) {
         let successfulItems = items.filter { $0.status == .success }
         if successfulItems.isEmpty { return }
         
@@ -195,36 +213,29 @@ class BatchAddingService: ObservableObject {
                 processedData.append((item, path))
             }
             
-            // 2. 手动创建 Core Data 对象
-            await context.perform {
+            // 2. 将数据写入 SwiftData context
+            await MainActor.run {
                 for (item, path) in processedData {
                     guard let result = item.result else { continue }
                     
-                    // 使用标准的 init 避免扩展方法不存在的风险
-                    let entity = NSEntityDescription.entity(forEntityName: "ClothingItem", in: context)!
-                    let newItem = ClothingItem(entity: entity, insertInto: context)
+                    let newItem = ClothingItem(
+                        imagePath: path,
+                        category: item.manualCategory ?? result.category,
+                        subCategory: item.manualSubCategory ?? result.subCategory,
+                        brand: result.brand,
+                        createdAt: Date(),
+                        colorsData: result.colors,
+                        materialsData: result.materials,
+                        seasonData: result.season
+                    )
                     
-                    newItem.id = UUID()
-                    newItem.imagePath = path
-                    
-                    newItem.category = item.manualCategory ?? result.category
-                    newItem.subCategory = item.manualSubCategory ?? result.subCategory
-                    newItem.season = result.season
-                    newItem.colors = result.colors
-                    newItem.materials = result.materials
-                    newItem.brand = result.brand
-                    
-                    newItem.createdAt = Date()
-                    newItem.wearCount = 0
-                    
-                    SpotlightDelegate.shared.indexItem(newItem)
+                    context.insert(newItem)
+                    Task { await SpotlightService.shared.indexItem(newItem) }
                 }
                 
                 try? context.save()
-            }
-            
-            // 3. 更新 UI 状态
-            await MainActor.run {
+                
+                // 3. 更新 UI 状态
                 self.items.removeAll { $0.status == .success }
                 self.isProcessing = false
             }

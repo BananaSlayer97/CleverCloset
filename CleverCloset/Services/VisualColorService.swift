@@ -38,9 +38,23 @@ class VisualColorService {
         colorCache[path] = color
         return color
     }
+    /// 从原图直接提取主导色HEX字符串 (用于自动录入衣物颜色标签)
+    func extractDominantColorHex(from image: PlatformImage) async -> String? {
+        let rgb = self.analyzeImageRaw(image)
+        let r = Int(rgb.r * 255.0)
+        let g = Int(rgb.g * 255.0)
+        let b = Int(rgb.b * 255.0)
+        return String(format: "#%02X%02X%02X", r, g, b)
+    }
+    
+    /// 获取 Color
+    private func analyzeImage(_ image: PlatformImage) -> Color {
+        let rgb = analyzeImageRaw(image)
+        return Color(red: rgb.r, green: rgb.g, blue: rgb.b)
+    }
     
     /// 核心算法：对图片进行极低像素缩放，然后计算平均色彩
-    private func analyzeImage(_ image: PlatformImage) -> Color {
+    private func analyzeImageRaw(_ image: PlatformImage) -> (r: CGFloat, g: CGFloat, b: CGFloat) {
         #if os(macOS)
         // macOS 实现：利用 NSBitmapImageRep
         let targetSize = NSSize(width: 8, height: 8)
@@ -56,7 +70,7 @@ class VisualColorService {
             colorSpaceName: .deviceRGB,
             bytesPerRow: 0,
             bitsPerPixel: 0
-        ) else { return .clear }
+        ) else { return (0, 0, 0) }
         
         let context = NSGraphicsContext(bitmapImageRep: bitmap)
         NSGraphicsContext.saveGraphicsState()
@@ -86,7 +100,7 @@ class VisualColorService {
         let avgG = totalG / CGFloat(pixelCount)
         let avgB = totalB / CGFloat(pixelCount)
         
-        return Color(red: avgR, green: avgG, blue: avgB)
+        return (avgR, avgG, avgB)
         
         #else
         // iOS 实现：利用 CoreGraphics
@@ -100,7 +114,7 @@ class VisualColorService {
         guard let cgImage = resizedImage?.cgImage,
               let data = cgImage.dataProvider?.data,
               let ptr = CFDataGetBytePtr(data) else {
-            return .clear
+            return (0, 0, 0)
         }
         
         var totalR: CGFloat = 0
@@ -122,7 +136,7 @@ class VisualColorService {
         let avgG = totalG / CGFloat(pixelCount)
         let avgB = totalB / CGFloat(pixelCount)
         
-        return Color(red: avgR, green: avgG, blue: avgB)
+        return (avgR, avgG, avgB)
         #endif
     }
     
